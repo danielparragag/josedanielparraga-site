@@ -1,0 +1,125 @@
+/* Movimiento de Isonomy: entradas y piezas animadas. La coreografía vive en motion.js; aquí están los estados de reposo.
+   Regla de la casa: cada cosa entra desde un lugar con sentido, frena largo, y nada se mueve sin motivo. */
+:root{--e-sale:cubic-bezier(.16,1,.3,1);--e-va:cubic-bezier(.65,0,.35,1);--e-rebote:cubic-bezier(.34,1.56,.64,1)}
+
+/* ── Títulos que suben línea por línea detrás de una máscara */
+.m-l{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.m-l>span{display:block}
+.m-hero .m-l>span{animation:m-sube 1.05s var(--e-sale) both;animation-delay:calc(var(--i,0)*95ms + 80ms)}
+.m-hero .m-tras{animation:m-aparece .9s var(--e-sale) both;animation-delay:calc(var(--i,0)*90ms + 380ms)}
+@keyframes m-sube{from{translate:0 112%}to{translate:0 0}}
+@keyframes m-aparece{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.m-js [data-m="lineas"] .m-l>span{translate:0 112%}
+.m-js [data-m="lineas"].is-in .m-l>span{translate:0 0;transition:translate 1.05s var(--e-sale) calc(var(--i,0)*95ms)}
+/* Antes de que el guion parta el título en líneas, no se ve a medias */
+.m-js [data-m="lineas"]:not(:has(.m-l)){opacity:0}
+
+/* ── Bloques que entran escalonados */
+.m-js [data-m="sube"],.m-js [data-m-grupo]>*{opacity:0;translate:0 26px}
+.m-js [data-m="sube"].is-in,.m-js [data-m-grupo].is-in>*{opacity:1;translate:0 0;
+  transition:opacity .7s var(--e-sale) calc(var(--i,0)*80ms),translate 1s var(--e-sale) calc(var(--i,0)*80ms)}
+/* Al terminar de entrar, el retardo no debe frenar el hover */
+.m-js [data-m-grupo].is-in>*:hover{transition-delay:0s}
+.m-js [data-m="regla"]{scale:0 1;transform-origin:left}
+.m-js [data-m="regla"].is-in{scale:1 1;transition:scale 1.2s var(--e-va)}
+
+/* ── Detalles al pasar el cursor */
+.button .link-icon,.text-link .link-icon{transition:translate .5s var(--e-rebote)}
+.button:hover .link-icon,.text-link:hover .link-icon{translate:5px 0}
+.button{transition:scale .35s var(--e-rebote),box-shadow .3s,background .25s,translate .35s var(--e-sale)!important}
+.button:active{scale:.97}
+.service-card:not([hidden]){animation:m-aparece .6s var(--e-sale) both}
+
+/* ── Piezas animadas (.mg). Todo se mide en cqw: la pieza escala entera con su ancho. */
+.mg{--mg-fondo:#E9E9E5;--mg-papel:#FFFFFF;--mg-tinta:#14161A;--mg-sobre-tinta:#FFFFFF;--mg-cobre:#CE8D58;--mg-cobre-t:#8A5326;--mg-texto:#14161A;
+  --mg-tenue:#5A5E66;--mg-borde:#14161a2e;--mg-vacio:#E9E9E5;--mg-paso:#14161a8c;--mg-pildora:#FFFFFF;--mg-renglon:#14161a24;--mg-resalte:#ce8d5859;
+  position:relative;container-type:inline-size;overflow:hidden;border-radius:clamp(18px,2.2vw,28px);background:var(--mg-fondo);
+  aspect-ratio:100/82;width:100%;isolation:isolate;user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+[data-theme="dark"] .mg{--mg-fondo:color-mix(in srgb,#fff 6%,var(--bg));--mg-tinta:#F4F4F2;--mg-sobre-tinta:#14161A;--mg-texto:#F4F4F2;--mg-tenue:#A9ADB4;--mg-borde:#f4f4f238;--mg-vacio:color-mix(in srgb,#fff 6%,var(--bg));
+  --mg-paso:#f4f4f299;--mg-pildora:#2A2E33;--mg-cobre-t:#E0A873}
+html:not(.m-js) .mg{display:none}
+.mg *{box-sizing:border-box}
+
+/* Hojas: el papel es papel en claro y en oscuro */
+.mg-hoja{position:absolute;background:#FFFFFF;border-radius:1.5cqw;padding:4.4cqw 4.2cqw;color:#14161A;
+  box-shadow:0 0 0 .5px #14161a1f,0 .6cqw 1.2cqw #14161a0f,0 3cqw 5cqw -2.4cqw #14161a40;transform-origin:50% 60%;will-change:translate,rotate}
+.mg-tag{display:block;font-size:max(11px,2.35cqw);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8A5326;margin-bottom:3.4cqw;opacity:0}
+.mg-tag-tinta{color:#14161A}
+.mg-r{display:block;height:1.45cqw;border-radius:99px;background:#14161a24;width:var(--w,100%);margin-top:2.5cqw;transform-origin:left;scale:0 1}
+.mg-r.gruesa{height:2.1cqw;background:#14161a52}
+.mg-marca{position:relative;background:#14161a3d}
+.mg-marca u{position:absolute;inset:-1.1cqw -.9cqw;border-radius:.7cqw;background:#ce8d5859;transform-origin:left;scale:0 1;z-index:-1}
+
+/* ── Pieza «plazo» */
+.mg-pildora{position:absolute;left:7cqw;top:6.4cqw;height:8cqw;padding:0 3.4cqw;border-radius:99px;background:var(--mg-pildora);color:var(--mg-texto);
+  box-shadow:0 0 0 .5px var(--mg-borde),0 1.2cqw 2.4cqw -1.4cqw #14161a40;font-size:max(12px,3cqw);font-weight:600;letter-spacing:-.01em;opacity:0;transform-origin:20% 50%}
+.mg-rueda{display:block;height:8cqw;overflow:hidden}
+.mg-rueda span{display:block}
+.mg-rueda b{display:flex;align-items:center;gap:1.4cqw;height:8cqw;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mg-rueda svg{width:3.2cqw;height:3.2cqw;min-width:13px;min-height:13px}
+.mg-dias{position:absolute;left:11cqw;right:11cqw;top:22cqw;height:12cqw}
+.mg-via{position:absolute;left:0;right:0;top:5.6cqw;height:.4cqw;min-height:1.5px;border-radius:9px;background:var(--mg-borde);transform-origin:left;scale:0 1}
+.mg-avance{position:absolute;left:0;top:0;height:100%;width:75%;border-radius:9px;background:var(--mg-cobre);transform-origin:left;scale:0 1}
+.mg-dia{position:absolute;left:calc(var(--d)*25%);top:0;width:0;display:flex;flex-direction:column;align-items:center}
+.mg-dia b{font-size:max(11px,2.5cqw);font-weight:700;color:var(--mg-tenue);line-height:1;height:3.6cqw;opacity:0}
+.mg-dia i{display:grid;place-items:center;width:3.6cqw;height:3.6cqw;min-width:12px;min-height:12px;margin-top:.4cqw;border-radius:50%;background:var(--mg-vacio);
+  box-shadow:inset 0 0 0 .4cqw var(--mg-borde);scale:0}
+.mg-dia i svg{width:62%;height:62%;color:var(--mg-sobre-tinta)}
+.mg-dia path{stroke-dasharray:1;stroke-dashoffset:1}
+.mg-dia em{font-style:normal;white-space:nowrap;margin-top:1.5cqw;font-size:max(11px,2.4cqw);font-weight:600;color:var(--mg-texto);opacity:0}
+.mg-hoja-a{left:8cqw;top:38cqw;width:43cqw;height:56cqw;translate:0 78cqw}
+.mg-hoja-b{left:46cqw;top:43cqw;width:45cqw;height:52cqw;translate:58cqw 14cqw;z-index:2}
+.mg-sello{position:absolute;right:3.6cqw;top:22cqw;padding:1.3cqw 2.2cqw;border:.45cqw solid #8A5326;border-radius:1cqw;color:#8A5326;background:#ffffffd9;
+  font-size:max(10px,2.5cqw);font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:0;transform-origin:50% 50%}
+.mg-onda{position:absolute;right:5.4cqw;top:17.6cqw;width:15cqw;height:15cqw;border-radius:50%;border:.4cqw solid #8A5326;opacity:0;pointer-events:none}
+
+/* ── Pieza «trabajo»: tres actos en el mismo escenario */
+.mg-trabajo{aspect-ratio:100/78}
+.mg-acto{position:absolute;inset:0;visibility:hidden}
+.mg-acto.es-actual{visibility:visible}
+.mg-globo-a{position:absolute;left:9cqw;top:10cqw;width:52cqw;padding:3.4cqw 4.4cqw 5cqw;border-radius:5cqw 5cqw 5cqw 1.4cqw;background:var(--mg-papel);
+  box-shadow:0 0 0 .5px #14161a1f,0 2.6cqw 4.4cqw -2.4cqw #14161a40;transform-origin:0 100%;opacity:0}
+.mg-globo-a .mg-r:first-child{margin-top:1.4cqw}
+.mg-vuelo-x{position:absolute;left:11cqw;top:33cqw;translate:62cqw 0}
+.mg-vuelo-y{translate:0 26cqw}
+.mg-adjunto{position:relative;width:13cqw;height:16.5cqw;background:#fff;border-radius:1.1cqw;padding:2.4cqw 1.8cqw 0;
+  box-shadow:0 0 0 .5px #14161a1f,0 2.2cqw 3.6cqw -2cqw #14161a52}
+.mg-adjunto::before{content:"";position:absolute;right:0;top:0;width:3.4cqw;height:3.4cqw;background:linear-gradient(225deg,var(--mg-fondo) 50%,#14161a1f 50%);border-radius:0 1.1cqw 0 .6cqw}
+.mg-adjunto .mg-r{scale:1 1;margin-top:1.5cqw;height:1.05cqw}
+.mg-vence{position:absolute;left:27cqw;top:37cqw;display:flex;align-items:center;gap:1.5cqw;height:7.4cqw;padding:0 3cqw;border-radius:99px;background:var(--mg-cobre);color:#14161A;
+  font-size:max(11px,2.7cqw);font-weight:650;white-space:nowrap;opacity:0;transform-origin:0 50%}
+.mg-vence svg{width:3.2cqw;height:3.2cqw;min-width:12px;min-height:12px}
+.mg-globo-b{position:absolute;right:9cqw;top:50cqw;width:40cqw;min-height:14cqw;padding:3.4cqw 4.4cqw 5cqw;border-radius:5cqw 5cqw 1.4cqw 5cqw;background:var(--mg-tinta);
+  transform-origin:100% 100%;opacity:0}
+.mg-globo-b .mg-r{background:color-mix(in srgb,var(--mg-sobre-tinta) 55%,transparent)}
+.mg-globo-b .mg-r:first-of-type{margin-top:1.4cqw}
+.mg-puntos{position:absolute;left:4.4cqw;top:5.4cqw;display:flex;gap:1.5cqw}
+.mg-puntos i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:var(--mg-sobre-tinta);opacity:.35}
+
+.mg-pila{position:absolute;left:37cqw;top:8cqw;width:26cqw;height:35cqw;opacity:0}
+.mg-pila .mg-hoja{inset:0;padding:3.4cqw 3cqw;transform-origin:50% 120%}
+.mg-pila .mg-r{height:1.15cqw;margin-top:2cqw}
+.mg-pila .mg-r:first-child{margin-top:0}
+.mg-linea-hechos{position:absolute;left:14cqw;right:14cqw;top:59cqw;height:12cqw}
+.mg-eje{position:absolute;left:0;right:0;top:1.2cqw;height:.4cqw;min-height:1.5px;border-radius:9px;background:var(--mg-borde);transform-origin:left;scale:0 1}
+.mg-clavo{position:absolute;top:0;left:var(--x);width:2.8cqw;height:2.8cqw;min-width:10px;min-height:10px;margin-left:-1.4cqw;border-radius:50%;background:var(--mg-cobre);opacity:0;transform-origin:50% 100%}
+.mg-clavo.es-hoy{background:var(--mg-tinta)}
+.mg-hecho{position:absolute;top:5cqw;left:var(--x);translate:-50% 0;font-size:max(11px,2.5cqw);font-weight:600;color:var(--mg-texto);white-space:nowrap;opacity:0}
+
+.mg-propuesta{left:26cqw;top:14cqw;width:48cqw;height:50cqw;translate:0 70cqw;padding:5.4cqw 5cqw}
+.mg-renglon{display:grid;grid-template-columns:auto 1fr;gap:0 2.6cqw;align-items:center;margin-top:3.6cqw;opacity:0}
+.mg-renglon strong{font-size:max(12px,3cqw);font-weight:650;letter-spacing:-.01em;color:#14161A}
+.mg-renglon .mg-r{grid-column:2;margin-top:1.6cqw;height:1.2cqw}
+.mg-caja{grid-row:1/3;display:grid;place-items:center;width:5cqw;height:5cqw;min-width:16px;min-height:16px;border-radius:1.4cqw;border:.4cqw solid var(--mg-borde);--mg-borde:#14161a3d;--mg-tinta:#14161A}
+.mg-caja svg{width:64%;height:64%;color:#fff}
+.mg-caja path{stroke-dasharray:1;stroke-dashoffset:1}
+.mg-boton{position:relative;margin-top:6cqw;height:8.6cqw;border-radius:99px;box-shadow:inset 0 0 0 .4cqw #14161a3d;font-size:max(12px,2.9cqw);font-weight:650;color:#14161A;opacity:0}
+.mg-boton span{position:absolute;inset:0;display:grid;place-items:center}
+.mg-boton-lleno{background:#14161A;color:#fff;border-radius:99px;clip-path:inset(0 100% 0 0 round 99px)}
+
+/* ── Menos movimiento: las entradas no ocurren; las piezas quedan fijas (lo decide motion.js) */
+@media(prefers-reduced-motion:reduce){
+  .m-hero .m-l>span,.m-hero .m-tras,.service-card:not([hidden]){animation:none}
+  .m-js [data-m],.m-js [data-m-grupo]>*,.m-js [data-m="lineas"] .m-l>span{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
+  .button,.button .link-icon,.text-link .link-icon{transition:none!important}
+}
