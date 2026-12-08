@@ -1,0 +1,22 @@
+/* Marketing jurídico conserva su dirección de arte. Aquí solo va lo que la medición marcó como difícil de leer o de tocar
+   (~/workspace/isonomy-web-og/auditar.py): rótulos de 6 a 10 px, texto claro sobre la tarjeta terracota y botones chicos. */
+.edition-line span,.production-signature span,.production-slug span,.film-cover>span,.brief-label,.production-brief dt,.production-figure figcaption span,
+.section-top .eyebrow,.format-cover>span:not(.format-ratio),.format-number,.format-use,.process-intro .eyebrow,.process-paper figcaption span,.process-paper figcaption a,
+.production-tools>span,.step-no,.project-copy .eyebrow,.ticket-top span,.ticket-bottom span,.production-brief dd,.production-brief>a{font-size:11px!important}
+.edition-line span,.production-signature span,.production-slug span,.brief-label,.production-figure figcaption span,.format-cover>span:not(.format-ratio),.format-number,
+.process-paper figcaption span,.production-tools>span,.ticket-top span,.ticket-bottom span{letter-spacing:.06em!important}
+.links>a:not(.button){font-size:14px!important}
+footer{font-size:13px!important}
+@media(max-width:1000px){
+  .menu-toggle,.theme-toggle{width:44px!important;height:44px!important;flex-shrink:0}
+  .collaboration a{display:flex;align-items:center;min-height:44px}
+  .text-link,.production-brief>a{padding-top:21px}
+  details>summary{padding-block:10px}
+  footer a{padding:12px 0;display:inline-block}
+}
+/* Contraste: el texto crema sobre la tarjeta terracota daba 3,9 a 1 (el mínimo es 4,5); el tono baja apenas y el texto va pleno */
+.format-card:nth-child(3){background:#a55539!important}
+.format-card:nth-child(3) .format-body p,.format-card:nth-child(3) .format-use,.format-card:nth-child(3) .format-number{opacity:1!important}
+.production-brief dt{color:#74553f!important}
+/* Celular: un solo logo arriba, como en el resto de Isonomy (The Lawyerist sigue en el menú) */
+@media(max-width:650px){.brand-separator,.partner-brand{display:none!important}}

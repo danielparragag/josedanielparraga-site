@@ -40,7 +40,7 @@ p{line-height:1.6}
 .hero-rutas>span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .hero-rutas a{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .hero-rutas a:first-of-type{border-top:0}
-.hero-rutas i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:13px;font-weight:600}
+.hero-rutas i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#14161A;font-size:13px;font-weight:600}
 .hero-rutas b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .hero-rutas small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .hero-rutas a::after{content:"→";color:var(--copper);transition:transform .2s}
@@ -81,5 +81,46 @@ p{line-height:1.6}
 .privacidad .page-intro .eyebrow{display:block}
 .privacidad>section{max-width:1400px;margin-left:auto;margin-right:auto;padding-left:8%!important;padding-right:8%!important}
 .privacidad .priv-texto{max-width:none}.privacidad .priv-texto>*{max-width:720px}
-.branch-status{font-size:10px!important;letter-spacing:.1em!important}
 .about picture{display:block}
+
+/* ── Pulido medido (diciembre 2026). Cada regla responde a un dato de ~/workspace/isonomy-web-og/auditar.py ── */
+
+/* Tableta: el botón del menú crecía y la fila se caía a una segunda línea (entre 651 y 1000 px) */
+@media(max-width:1000px){
+  .links .button{font-size:13px!important;padding:10px 14px!important;white-space:nowrap}
+  .links .button .link-icon{display:none}
+  nav{flex-wrap:nowrap!important}
+}
+
+/* Letra mínima: había rótulos de 7 a 10 px; ninguno baja de 11 */
+.map-heading,.branch-status,.identity-progress span,.door-bottom span,.personal-preview>div>span,.studio-capabilities span,
+.map-caption span,.case-route small,.map-footer,.practice-assurance span,.service-index,.case-steps span,.scene-caption,.step-number,
+.notebook-copy .status,.notebook-index a>span,.paper-legend span,.paper-legend b,.academy-shelves a>span,.notebook-stamp,
+.learning-outline b,.outline-note,.feature-copy .status,.board-top,.board-entry span,.board-bottom{font-size:11px!important}
+.door-bottom span,.personal-preview>div>span,.studio-capabilities span,.map-caption span,.case-route small,.academy-shelves a>span,.notebook-stamp,.branch-status{letter-spacing:.07em!important}
+.scroll-invitation{font-size:12px!important}
+
+/* Dedo: lo que se toca mide al menos 44 px de alto en celular y tableta */
+@media(max-width:1000px){
+  .menu-toggle,.theme-toggle{width:44px!important;height:44px!important;flex-shrink:0}
+  .collaboration a{display:flex;align-items:center;min-height:44px}
+  .text-link,.breadcrumb,.scroll-invitation{padding-top:21px}
+  .scroll-invitation{padding-bottom:6px;margin-top:0!important}
+  .faq summary,details>summary{padding-block:9px}
+  .service-detail summary{padding-block:15px!important}
+  .button{min-height:44px}
+  footer a{border-bottom:0!important;padding:14px 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+}
+
+/* Página de «no encontrado» */
+.no-encontrada .page-intro{min-height:62svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.no-encontrada .hero-actions{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:34px}
+
+/* Entre celular y tableta (651 a 790 px) no caben los dos logos y el botón: queda el de Isonomy, como en celular */
+@media(max-width:790px){.brand-separator,.partner-brand{display:none!important}}
+
+/* Academy conserva su papel: las tarjetas van en papel claro, no en blanco puro */
+[data-theme="light"] body.page-academy{--sup:#faf4e6}
+/* Preguntas frecuentes: la segunda línea se alinea con el texto, no debajo de la flecha */
+.faq summary{list-style-position:outside;margin-left:1.15em}
+.faq details{padding-left:18px!important;padding-right:18px!important}
