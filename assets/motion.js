@@ -61,54 +61,78 @@
     document.addEventListener('visibilitychange', () => (visible && !document.hidden ? alVer : alOcultar)());
   }
 
-  /* ── Pieza 1 (inicio): llega una notificación, corren los días, se revisa, se responde y se presenta a tiempo. */
-  function plazo(el) {
-    const L = new Linea(el), T = { a: 300, b: 2500, c: 3500, d: 5700, e: 8900 };
-    const fuera = '0 78cqw';
-    // Golpe 0 · aparece la semana
-    L.a('.mg-via', [{ scale: '0 1' }, { scale: '1 1' }], { at: 0, dur: 800 })
-     .a('.mg-dia b', [{ opacity: 0, translate: '0 1.6cqw' }, { opacity: 1, translate: '0 0' }], { at: 120, dur: 500, paso: 55 })
-     .a('.mg-dia i', [{ scale: 0 }, { scale: 1 }], { at: 160, dur: 700, paso: 55, e: E.golpe });
-    // Golpe 1 · llega la notificación
-    L.a('.mg-hoja-a', [{ translate: fuera, rotate: '5deg' }, { translate: '0 0', rotate: '-1.5deg' }], { at: T.a + 300, dur: 1000, e: E.suave })
-     .a('.mg-hoja-a .mg-tag', [{ opacity: 0, translate: '0 1.4cqw' }, { opacity: 1, translate: '0 0' }], { at: T.a + 800, dur: 500 })
-     .a('.mg-hoja-a .mg-r', [{ scale: '0 1' }, { scale: '1 1' }], { at: T.a + 860, dur: 520, paso: 45 })
-     .a('.mg-d0 i', [{ scale: 1, background: 'var(--mg-vacio)' }, { scale: 1.5, background: 'var(--mg-cobre)', offset: 0.35 }, { scale: 1, background: 'var(--mg-cobre)' }], { at: T.a + 1150, dur: 700, e: E.va })
-     .a('.mg-d0 em', [{ opacity: 0, translate: '0 -1cqw' }, { opacity: 1, translate: '0 0' }], { at: T.a + 1300, dur: 500 })
-     .a('.mg-pildora', [{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { at: T.a + 1350, dur: 700, e: E.golpe });
-    // Golpe 2 · se revisa: dos pasajes marcados; pasa un día
-    L.a('.mg-marca u', [{ scale: '0 1' }, { scale: '1 1' }], { at: T.b, dur: 480, paso: 330, e: E.va })
-     .a('.mg-avance', [{ scale: '0 1' }, { scale: '.3333 1' }], { at: T.b + 500, dur: 600, e: E.va })
-     .a('.mg-d1 i', [{ scale: 1 }, { scale: 1.45, offset: 0.4 }, { scale: 1 }], { at: T.b + 950, dur: 520, e: E.va })
-     .a('.mg-d1 i', [{ background: 'var(--mg-vacio)' }, { background: 'var(--mg-paso)' }], { at: T.b + 950, dur: 300 })
-     .a('.mg-rueda span', [{ translate: '0 0' }, { translate: '0 -8cqw' }], { at: T.b + 900, dur: 620, e: E.suave });
-    // Golpe 3 · se escribe la respuesta; pasa otro día
-    L.a('.mg-hoja-a', [{ translate: '0 0', scale: 1 }, { translate: '-2.5cqw .8cqw', scale: 0.975 }], { at: T.c, dur: 900, e: E.sale })
-     .a('.mg-hoja-b', [{ translate: '58cqw 14cqw', rotate: '10deg' }, { translate: '0 0', rotate: '2.5deg' }], { at: T.c, dur: 1050, e: E.suave })
-     .a('.mg-hoja-b .mg-tag', [{ opacity: 0, translate: '0 1.4cqw' }, { opacity: 1, translate: '0 0' }], { at: T.c + 520, dur: 500 })
-     .a('.mg-hoja-b .mg-r', [{ scale: '0 1' }, { scale: '1 1' }], { at: T.c + 640, dur: 430, paso: 150, e: E.va })
-     .a('.mg-avance', [{ scale: '.3333 1' }, { scale: '.6667 1' }], { at: T.c + 900, dur: 600, e: E.va })
-     .a('.mg-d2 i', [{ scale: 1 }, { scale: 1.45, offset: 0.4 }, { scale: 1 }], { at: T.c + 1350, dur: 520, e: E.va })
-     .a('.mg-d2 i', [{ background: 'var(--mg-vacio)' }, { background: 'var(--mg-paso)' }], { at: T.c + 1350, dur: 300 })
-     .a('.mg-rueda span', [{ translate: '0 -8cqw' }, { translate: '0 -16cqw' }], { at: T.c + 1300, dur: 620, e: E.suave });
-    // Golpe 4 · se presenta: cae el sello, la hoja acusa el golpe, el día se cierra y el aviso cambia
-    L.a('.mg-avance', [{ scale: '.6667 1' }, { scale: '1 1' }], { at: T.d, dur: 600, e: E.va })
-     .a('.mg-sello', [{ opacity: 0, scale: 1.9, rotate: '-16deg' }, { opacity: 1, offset: 0.18 }, { opacity: 1, scale: 1, rotate: '-7deg' }], { at: T.d + 380, dur: 620, e: E.golpe })
-     .a('.mg-hoja-b', [{ translate: '0 0' }, { translate: '0 .9cqw', offset: 0.3 }, { translate: '0 0' }], { at: T.d + 470, dur: 420, e: E.va })
-     .a('.mg-onda', [{ opacity: 0.5, scale: 0.55 }, { opacity: 0, scale: 1.45 }], { at: T.d + 480, dur: 750 })
-     .a('.mg-d3 i', [{ scale: 1, background: 'var(--mg-vacio)' }, { scale: 1.6, background: 'var(--mg-tinta)', offset: 0.35 }, { scale: 1, background: 'var(--mg-tinta)' }], { at: T.d + 520, dur: 700, e: E.va })
-     .a('.mg-d3 path', [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { at: T.d + 760, dur: 380, e: E.va })
-     .a('.mg-d3 em', [{ opacity: 0, translate: '0 -1cqw' }, { opacity: 1, translate: '0 0' }], { at: T.d + 800, dur: 500 })
-     .a('.mg-rueda span', [{ translate: '0 -16cqw' }, { translate: '0 -24cqw' }], { at: T.d + 700, dur: 620, e: E.suave })
-     .a('.mg-pildora', [{ background: 'var(--mg-pildora)', color: 'var(--mg-texto)' }, { background: 'var(--mg-tinta)', color: 'var(--mg-sobre-tinta)' }], { at: T.d + 760, dur: 420 })
-     .a('.mg-pildora', [{ scale: 1 }, { scale: 1.08, offset: 0.35 }, { scale: 1 }], { at: T.d + 760, dur: 520, e: E.va });
-    L.poster = T.e - 200;
-    // Salida · todo se retira en orden inverso antes de volver a empezar
-    L.a('.mg-hoja-b', [{ translate: '0 0', rotate: '2.5deg' }, { translate: '6cqw 80cqw', rotate: '9deg' }], { at: T.e, dur: 620, e: E.entra })
-     .a('.mg-hoja-a', [{ translate: '-2.5cqw .8cqw', rotate: '-1.5deg' }, { translate: '-6cqw 80cqw', rotate: '-8deg' }], { at: T.e + 90, dur: 620, e: E.entra })
-     .a('.mg-pildora', [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.8 }], { at: T.e + 120, dur: 380, e: E.entra })
-     .a('.mg-dias', [{ opacity: 1 }, { opacity: 0 }], { at: T.e + 260, dur: 420 });
-    return L.cerrar(450);
+  /* ── Secuencia: varios actos en el mismo escenario; avanzan solos y se pueden elegir. */
+  function secuencia(el, actosEl, pasos, construir) {
+    let lineas = [], actual = 0, visible = false;
+    function armar() {
+      lineas.forEach(L => L.an.forEach(x => x.cancel()));
+      lineas = actosEl.map((acto, i) => {
+        const L = new Linea(acto);
+        construir(L, acto, i);
+        L.cerrar(350, () => ir((i + 1) % actosEl.length));
+        const barra = pasos[i] && pasos[i].querySelector('.pt-avance');
+        if (barra) {
+          const b = barra.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: L.total, fill: 'forwards', easing: 'linear' });
+          b.pause(); if (b.persist) b.persist(); L.an.push(b);
+        }
+        return L;
+      });
+    }
+    function ir(i, quieto) {
+      lineas.forEach((L, k) => { L.pause(); L.seek(0); L.el.classList.toggle('es-actual', k === i); });
+      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+      actual = i;
+      if (menos.matches || quieto) lineas[i].seek(lineas[i].poster); else if (visible) lineas[i].play();
+    }
+    armar();
+    pasos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    ir(0, true);
+    if (!menos.matches) {
+      lineas[0].seek(0);
+      vigilar(el, () => { visible = true; lineas[actual].play(); }, () => { visible = false; lineas[actual].pause(); });
+    }
+    return { ir, rearmar() { armar(); ir(actual, !visible); if (!visible && !menos.matches) lineas[actual].seek(0); }, get lineas() { return lineas; }, get actual() { return actual; } };
+  }
+
+  /* ── Pieza 1 (inicio): lo que dice el papel y lo que significa.
+     El texto legal entra, el cobre lo tacha línea por línea y debajo aparece la misma idea en palabras de todos los días. */
+  function partir(p) {          // agrupa las palabras en las líneas reales que formó el navegador a este ancho
+    const filas = []; let alto = null;
+    p.querySelectorAll('.w').forEach(w => {
+      if (alto === null || Math.abs(w.offsetTop - alto) > 4) { filas.push([]); alto = w.offsetTop; }
+      filas[filas.length - 1].push(w);
+    });
+    p.textContent = '';
+    filas.forEach(f => {
+      const l = document.createElement('span'), s = document.createElement('span');
+      l.className = 'tr-l';
+      f.forEach((w, i) => { if (i) s.append(' '); s.append(w); });
+      if (p.classList.contains('tr-legal')) { const u = document.createElement('i'); u.className = 'tr-tacha'; s.append(u); }
+      l.append(s); p.append(l);
+    });
+  }
+  function traductor(el) {
+    const parrafos = [...el.querySelectorAll('.tr-par p')], original = parrafos.map(p => p.innerHTML);
+    const cortar = () => { el.classList.remove('es-lista'); parrafos.forEach((p, i) => { p.innerHTML = original[i]; }); parrafos.forEach(partir); el.classList.add('es-lista'); };
+    cortar();
+    const S = secuencia(el, [...el.querySelectorAll('.tr-par')], [...el.querySelectorAll('.tr-tab')], L => {
+      const n = L.el.querySelectorAll('.tr-legal .tr-l').length, t = 1500 + n * 230;
+      L.a('.tr-legal .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: 60, dur: 950, paso: 90 })
+       .a('.tr-tacha', [{ scale: '0 1' }, { scale: '1 1' }], { at: 1500, dur: 520, paso: 230, e: E.va })
+       .a('.tr-legal .w', [{ opacity: 1 }, { opacity: 0.3 }], { at: 1640, dur: 700 })
+       .a('.tr-rot.es-claro', [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { at: t + 380, dur: 500 })
+       .a('.tr-claro .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: t + 420, dur: 1050, paso: 110 });
+      L.poster = t + 3200;
+      L.a('.tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 4700, dur: 520, paso: 35, e: E.entra })
+       .a('.tr-rot', [{ opacity: 1 }, { opacity: 0 }], { at: t + 4700, dur: 300 });
+    });
+    let ancho = el.clientWidth, espera;
+    new ResizeObserver(() => {
+      if (Math.abs(el.clientWidth - ancho) < 2) return;
+      ancho = el.clientWidth; clearTimeout(espera);
+      espera = setTimeout(() => { S.lineas.forEach(L => L.an.forEach(x => x.cancel())); cortar(); S.rearmar(); }, 180);
+    }).observe(el);
+    return S;
   }
 
   /* ── Pieza 2 (estudio): cómo trabajamos, en tres actos que avanzan solos y se pueden elegir. */
@@ -163,28 +187,7 @@
   };
 
   function trabajo(el) {
-    const pasos = [...document.querySelectorAll('[data-mg-paso]')], nombres = ['cuentas', 'revisamos', 'acordamos'];
-    const lineas = nombres.map((n, i) => {
-      const acto = el.querySelector(`[data-acto="${n}"]`), L = new Linea(acto);
-      actos[n](L);
-      const barra = pasos[i] && pasos[i].querySelector('.pt-avance');
-      L.cerrar(350, () => ir((i + 1) % 3));
-      if (barra) L.an.push((b => (b.pause(), b.persist && b.persist(), b))(barra.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: L.total, fill: 'forwards', easing: 'linear' })));
-      return L;
-    });
-    let actual = 0, visible = false;
-    function ir(i, quieto) {
-      lineas.forEach((L, k) => { L.pause(); L.seek(0); L.el.classList.toggle('es-actual', k === i); });
-      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
-      actual = i;
-      if (menos.matches || quieto) lineas[i].seek(lineas[i].poster); else if (visible) lineas[i].play();
-    }
-    pasos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
-    ir(0, true);
-    if (menos.matches) return { ir, lineas };
-    lineas[0].seek(0);
-    vigilar(el, () => { visible = true; lineas[actual].play(); }, () => { visible = false; lineas[actual].pause(); });
-    return { ir, lineas };
+    return secuencia(el, [...el.querySelectorAll('.mg-acto')], [...document.querySelectorAll('[data-mg-paso]')], (L, acto) => actos[acto.dataset.acto](L));
   }
 
   /* ── Arranque */
@@ -200,11 +203,8 @@
     }), { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
     document.querySelectorAll('[data-m],[data-m-grupo]').forEach(x => io.observe(x));
 
-    const p1 = document.querySelector('[data-mg="plazo"]');
-    if (p1) {
-      const L = plazo(p1); window.__motion.piezas.plazo = L;
-      if (menos.matches) L.seek(L.poster); else vigilar(p1, () => L.play(), () => L.pause());
-    }
+    const p1 = document.querySelector('[data-mg="traductor"]');
+    if (p1) window.__motion.piezas.traductor = traductor(p1);
     const p2 = document.querySelector('[data-mg="trabajo"]');
     if (p2) window.__motion.piezas.trabajo = trabajo(p2);
     document.documentElement.classList.add('m-listo');

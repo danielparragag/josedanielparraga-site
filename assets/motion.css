@@ -50,29 +50,6 @@ html:not(.m-js) .mg{display:none}
 .mg-marca{position:relative;background:#14161a3d}
 .mg-marca u{position:absolute;inset:-1.1cqw -.9cqw;border-radius:.7cqw;background:#ce8d5859;transform-origin:left;scale:0 1;z-index:-1}
 
-/* ── Pieza «plazo» */
-.mg-pildora{position:absolute;left:7cqw;top:6.4cqw;height:8cqw;padding:0 3.4cqw;border-radius:99px;background:var(--mg-pildora);color:var(--mg-texto);
-  box-shadow:0 0 0 .5px var(--mg-borde),0 1.2cqw 2.4cqw -1.4cqw #14161a40;font-size:max(12px,3cqw);font-weight:600;letter-spacing:-.01em;opacity:0;transform-origin:20% 50%}
-.mg-rueda{display:block;height:8cqw;overflow:hidden}
-.mg-rueda span{display:block}
-.mg-rueda b{display:flex;align-items:center;gap:1.4cqw;height:8cqw;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mg-rueda svg{width:3.2cqw;height:3.2cqw;min-width:13px;min-height:13px}
-.mg-dias{position:absolute;left:11cqw;right:11cqw;top:22cqw;height:12cqw}
-.mg-via{position:absolute;left:0;right:0;top:5.6cqw;height:.4cqw;min-height:1.5px;border-radius:9px;background:var(--mg-borde);transform-origin:left;scale:0 1}
-.mg-avance{position:absolute;left:0;top:0;height:100%;width:75%;border-radius:9px;background:var(--mg-cobre);transform-origin:left;scale:0 1}
-.mg-dia{position:absolute;left:calc(var(--d)*25%);top:0;width:0;display:flex;flex-direction:column;align-items:center}
-.mg-dia b{font-size:max(11px,2.5cqw);font-weight:700;color:var(--mg-tenue);line-height:1;height:3.6cqw;opacity:0}
-.mg-dia i{display:grid;place-items:center;width:3.6cqw;height:3.6cqw;min-width:12px;min-height:12px;margin-top:.4cqw;border-radius:50%;background:var(--mg-vacio);
-  box-shadow:inset 0 0 0 .4cqw var(--mg-borde);scale:0}
-.mg-dia i svg{width:62%;height:62%;color:var(--mg-sobre-tinta)}
-.mg-dia path{stroke-dasharray:1;stroke-dashoffset:1}
-.mg-dia em{font-style:normal;white-space:nowrap;margin-top:1.5cqw;font-size:max(11px,2.4cqw);font-weight:600;color:var(--mg-texto);opacity:0}
-.mg-hoja-a{left:8cqw;top:38cqw;width:43cqw;height:56cqw;translate:0 78cqw}
-.mg-hoja-b{left:46cqw;top:43cqw;width:45cqw;height:52cqw;translate:58cqw 14cqw;z-index:2}
-.mg-sello{position:absolute;right:3.6cqw;top:22cqw;padding:1.3cqw 2.2cqw;border:.45cqw solid #8A5326;border-radius:1cqw;color:#8A5326;background:#ffffffd9;
-  font-size:max(10px,2.5cqw);font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:0;transform-origin:50% 50%}
-.mg-onda{position:absolute;right:5.4cqw;top:17.6cqw;width:15cqw;height:15cqw;border-radius:50%;border:.4cqw solid #8A5326;opacity:0;pointer-events:none}
-
 /* ── Pieza «trabajo»: tres actos en el mismo escenario */
 .mg-trabajo{aspect-ratio:100/78}
 .mg-acto{position:absolute;inset:0;visibility:hidden}
