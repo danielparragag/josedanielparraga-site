@@ -207,6 +207,9 @@
     if (p1) window.__motion.piezas.traductor = traductor(p1);
     const p2 = document.querySelector('[data-mg="trabajo"]');
     if (p2) window.__motion.piezas.trabajo = trabajo(p2);
+    // Un enlace a #contratos (o a cualquier fila que se abre) la deja abierta al llegar
+    const abrir = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; };
+    abrir(); addEventListener('hashchange', abrir);
     document.documentElement.classList.add('m-listo');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
