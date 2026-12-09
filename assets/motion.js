@@ -116,15 +116,16 @@
     const cortar = () => { el.classList.remove('es-lista'); parrafos.forEach((p, i) => { p.innerHTML = original[i]; }); parrafos.forEach(partir); el.classList.add('es-lista'); };
     cortar();
     const S = secuencia(el, [...el.querySelectorAll('.tr-par')], [...el.querySelectorAll('.tr-tab')], L => {
-      const n = L.el.querySelectorAll('.tr-legal .tr-l').length, t = 1500 + n * 230;
-      L.a('.tr-legal .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: 60, dur: 950, paso: 90 })
-       .a('.tr-tacha', [{ scale: '0 1' }, { scale: '1 1' }], { at: 1500, dur: 520, paso: 230, e: E.va })
-       .a('.tr-legal .w', [{ opacity: 1 }, { opacity: 0.3 }], { at: 1640, dur: 700 })
-       .a('.tr-rot.es-claro', [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { at: t + 380, dur: 500 })
-       .a('.tr-claro .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: t + 420, dur: 1050, paso: 110 });
-      L.poster = t + 3200;
-      L.a('.tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 4700, dur: 520, paso: 35, e: E.entra })
-       .a('.tr-rot', [{ opacity: 1 }, { opacity: 0 }], { at: t + 4700, dur: 300 });
+      const n = L.el.querySelectorAll('.tr-legal .tr-l').length, t = 950 + n * 240;
+      // Llega la hoja, el resaltador marca la frase y recién entonces aparece lo que significa
+      L.a('.tr-hoja', [{ opacity: 0, translate: '0 46px', rotate: '1.5deg' }, { opacity: 1, translate: '0 0', rotate: '-1.6deg' }], { at: 0, dur: 950, e: E.suave })
+       .a('.tr-tacha', [{ scale: '0 1' }, { scale: '1 1' }], { at: 950, dur: 520, paso: 240, e: E.va })
+       .a('.tr-rot.es-claro', [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { at: t + 250, dur: 500 })
+       .a('.tr-claro .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: t + 300, dur: 1050, paso: 110 });
+      L.poster = t + 3000;
+      L.a('.tr-claro .tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 4700, dur: 520, paso: 35, e: E.entra })
+       .a('.tr-rot.es-claro', [{ opacity: 1 }, { opacity: 0 }], { at: t + 4700, dur: 300 })
+       .a('.tr-hoja', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -34px' }], { at: t + 4760, dur: 460, e: E.entra });
     });
     let ancho = el.clientWidth, espera;
     new ResizeObserver(() => {
@@ -210,6 +211,13 @@
     // Un enlace a #contratos (o a cualquier fila que se abre) la deja abierta al llegar
     const abrir = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; };
     abrir(); addEventListener('hashchange', abrir);
+    // Índice de la página: marca la sección que se está leyendo
+    const enlaces = [...document.querySelectorAll('.ed-indice a')];
+    if (enlaces.length) {
+      const marcar = id => enlaces.forEach(x => x.classList.toggle('es-actual', x.hash === '#' + id));
+      const ojo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) marcar(e.target.id); }), { rootMargin: '-35% 0px -60% 0px' });
+      enlaces.forEach(x => { const s = document.getElementById(x.hash.slice(1)); if (s) ojo.observe(s); });
+    }
     document.documentElement.classList.add('m-listo');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
