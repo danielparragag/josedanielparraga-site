@@ -6,10 +6,10 @@
 body{font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 :root[data-theme="light"] body{background:var(--bg);color:var(--ink)}
 
-/* Títulos: una sola letra, firmes; lo destacado va en cobre, sin serifa ni cursiva */
-h1,h2,.practice-title{font-weight:650!important;letter-spacing:-.035em!important}
-h1 em,h2 em,h3 em{font-family:inherit!important;font-style:normal!important;font-weight:650!important;color:var(--copper)}
-h3{font-weight:600}
+/* Títulos (10 dic 2026): en serifa, la misma de The Lawyerist y de los logos; lo destacado va en cobre, sin cursiva */
+h1,h2,.practice-title{font-weight:400!important;letter-spacing:-.022em!important}
+h1 em,h2 em,h3 em{font-family:inherit!important;font-style:normal!important;font-weight:400!important;color:var(--copper)}
+h3{font-weight:400}
 
 /* Letras chicas que costaba leer */
 .links{font-size:14px!important}
@@ -69,8 +69,8 @@ p{line-height:1.6}
 .nota-priv{font-size:13.5px;color:var(--muted);margin-top:18px}.nota-priv a{color:var(--copper);text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.button,.portal-door,.hero-rutas a::after{transition:none}}
 
-/* Una sola letra en las páginas de Isonomy: sin Georgia en los títulos. The Lawyerist conserva su serifa, que es parte de su marca. */
-:is(h1,h2,h3,.studio-copy h2,.feature-copy h2):not(.personal-bridge *):not(.personal-preview *):not(.map-parent){font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif!important;font-weight:650!important;letter-spacing:-.03em!important}
+/* Todo el sitio comparte la serifa de los títulos (lo pidió el 10 dic 2026); el texto corrido sigue sin serifa. */
+:is(h1,h2,h3,.studio-copy h2,.feature-copy h2):not(.personal-bridge *):not(.personal-preview *):not(.map-parent):not(.ed-nota){font-family:Georgia,"Times New Roman",Times,serif!important;font-weight:400!important;letter-spacing:-.022em!important}
 /* Sin azul: el estudio va en tinta, con el cobre como acento */
 :root[data-theme="light"],[data-theme="light"] body,[data-theme="light"] .identity-story{--study-accent:#8A5326!important}
 .identity-story{--study-accent:#CE8D58}
