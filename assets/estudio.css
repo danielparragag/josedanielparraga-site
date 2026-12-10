@@ -3,13 +3,13 @@
 :root[data-theme="light"],[data-theme="light"] body.page-home,[data-theme="light"] body.page-practice{--bg:#F4F4F2;--ink:#14161A;--muted:#5A5E66;--copper:#8A5326;--accent:#CE8D58;--line:#14161A1f;--nav:#F4F4F2f2;--panel:#FFFFFF;
   --sup:#FFFFFF;--sombra:0 0 0 .5px #14161a14,0 1px 2px #14161a0a,0 10px 26px -18px #14161a3d;--sombra-alta:0 0 0 .5px #14161a1a,0 2px 6px #14161a12,0 22px 44px -22px #14161a59}
 :root[data-theme="dark"]{--sup:#1E2124;--sombra:0 0 0 .5px #ffffff14,0 10px 26px -18px #000a;--sombra-alta:0 0 0 .5px #ffffff22,0 22px 44px -22px #000c}
-body{font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 :root[data-theme="light"] body{background:var(--bg);color:var(--ink)}
 
-/* Títulos (10 dic 2026): en serifa, la misma de The Lawyerist y de los logos; lo destacado va en cobre, sin cursiva */
-h1,h2,.practice-title{font-weight:400!important;letter-spacing:-.022em!important}
-h1 em,h2 em,h3 em{font-family:inherit!important;font-style:normal!important;font-weight:400!important;color:var(--copper)}
-h3{font-weight:400}
+/* Títulos: la letra del sistema (San Francisco en Mac y iPhone), firmes; lo destacado va en cobre, sin serifa ni cursiva */
+h1,h2,.practice-title{font-weight:600!important;letter-spacing:-.022em!important}
+h1 em,h2 em,h3 em{font-family:inherit!important;font-style:normal!important;font-weight:600!important;color:var(--copper)}
+h3{font-weight:600}
 
 /* Letras chicas que costaba leer */
 .links{font-size:14px!important}
@@ -69,8 +69,8 @@ p{line-height:1.6}
 .nota-priv{font-size:13.5px;color:var(--muted);margin-top:18px}.nota-priv a{color:var(--copper);text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.button,.portal-door,.hero-rutas a::after{transition:none}}
 
-/* Todo el sitio comparte la serifa de los títulos (lo pidió el 10 dic 2026); el texto corrido sigue sin serifa. */
-:is(h1,h2,h3,.studio-copy h2,.feature-copy h2):not(.personal-bridge *):not(.personal-preview *):not(.map-parent):not(.ed-nota){font-family:Georgia,"Times New Roman",Times,serif!important;font-weight:400!important;letter-spacing:-.022em!important}
+/* Una sola letra en las páginas de Isonomy: la del sistema (lo pidió el 10 dic 2026). The Lawyerist conserva su serifa. */
+:is(h1,h2,h3,.studio-copy h2,.feature-copy h2):not(.personal-bridge *):not(.personal-preview *):not(.map-parent):not(.ed-nota){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-weight:600!important;letter-spacing:-.022em!important}
 /* Sin azul: el estudio va en tinta, con el cobre como acento */
 :root[data-theme="light"],[data-theme="light"] body,[data-theme="light"] .identity-story{--study-accent:#8A5326!important}
 .identity-story{--study-accent:#CE8D58}
