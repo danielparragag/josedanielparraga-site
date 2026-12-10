@@ -374,3 +374,21 @@ body.page-marketing{--sup:color-mix(in srgb,#fff 42%,var(--bg))}
 }
 .ed-trabajo .mg{border-radius:18px;overflow:hidden}
 .ed-pieza-v .film-preview,.estante{border-radius:0}
+
+/* Repaso con la lista de oficio (10 dic 2026): sin etiqueta sobre el título, contraste, foco, selección y áreas en filas */
+.portada-firma{margin:clamp(18px,2vw,26px) 0 0;font-size:14px;color:var(--muted)}
+.ed-tit,.ed-cierre h2,.dirige h3{text-wrap:balance}
+.ed-palabra{letter-spacing:-.04em!important}
+:root:not([data-theme="dark"]) .ed-palabra .iso{color:#A9642F}
+::selection{background:#CE8D5852;color:inherit}
+.ed :focus-visible,.portada :focus-visible{outline:2px solid #CE8D58;outline-offset:3px;border-radius:4px}
+.ed input,.ed textarea{caret-color:#CE8D58}
+.ed-enlace,.text-link{text-underline-offset:4px}
+.ed-tabla dd,.ed-ficha .ed-tel{font-variant-numeric:tabular-nums}
+.casas{border-top:1px solid var(--line)}
+.casas>a{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) auto;gap:8px clamp(20px,4vw,56px);align-items:baseline;padding:clamp(20px,2.2vw,30px) clamp(8px,1.2vw,16px);border-bottom:1px solid var(--line);color:var(--ink);transition:background-color .3s}
+.casas>a:hover,.casas>a:focus-visible{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.casas strong{font-size:clamp(19px,1.6vw,23px);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.casas p{margin:0;font-size:16px;line-height:1.5;color:var(--muted)}
+.casas .ir{margin:0;white-space:nowrap}
+@media(max-width:820px){.casas>a{grid-template-columns:minmax(0,1fr);padding-left:0;padding-right:0}.casas .ir{margin-top:4px}}
