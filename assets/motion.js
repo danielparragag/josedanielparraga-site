@@ -9,7 +9,7 @@
   /* ── Curvas. Los resortes se calculan (amortiguación ζ) y se pasan como linear(): rebote real, no una aproximación. */
   const hayLinear = window.CSS && CSS.supports('animation-timing-function', 'linear(0, 1)');
   function resorte(z, n = 40) {
-    if (!hayLinear) return z < 0.65 ? 'cubic-bezier(.34,1.56,.64,1)' : 'cubic-bezier(.3,1.25,.5,1)';
+    if (!hayLinear) return z < 0.65 ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.22,1,.36,1)';
     const w = 6.6 / z, wd = w * Math.sqrt(1 - z * z), p = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n;
@@ -63,13 +63,13 @@
 
   /* ── Secuencia: varios actos en el mismo escenario; avanzan solos y se pueden elegir. */
   function secuencia(el, actosEl, pasos, construir) {
-    let lineas = [], actual = 0, visible = false;
+    let lineas = [], actual = 0, visible = false, manual = false, reloj;
     function armar() {
       lineas.forEach(L => L.an.forEach(x => x.cancel()));
       lineas = actosEl.map((acto, i) => {
         const L = new Linea(acto);
         construir(L, acto, i);
-        L.cerrar(350, () => ir((i + 1) % actosEl.length));
+        L.cerrar(350, () => { if (!manual) ir((i + 1) % actosEl.length); });
         const barra = pasos[i] && pasos[i].querySelector('.pt-avance');
         if (barra) {
           const b = barra.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: L.total, fill: 'forwards', easing: 'linear' });
@@ -80,18 +80,27 @@
     }
     function ir(i, quieto) {
       lineas.forEach((L, k) => { L.pause(); L.seek(0); L.el.classList.toggle('es-actual', k === i); });
-      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); if (p.getAttribute('role') === 'tab') p.setAttribute('aria-selected', k === i ? 'true' : 'false'); else p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
       actual = i;
       if (menos.matches || quieto) lineas[i].seek(lineas[i].poster); else if (visible) lineas[i].play();
     }
     armar();
-    pasos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    // Si el visitante elige un acto, la pieza deja de avanzar sola: lo muestra y se queda ahí
+    pasos.forEach((p, i) => p.addEventListener('click', () => {
+      manual = true; el.classList.add('es-manual'); clearTimeout(reloj); ir(i);
+      if (!menos.matches && visible) reloj = setTimeout(() => { if (actual === i) { lineas[i].pause(); lineas[i].seek(lineas[i].poster); } }, lineas[i].poster + 60);
+    }));
+    // Con el cursor encima o el foco dentro, se detiene para dejar leer
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !manual) lineas[actual].pause(); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !manual && visible && !menos.matches) lineas[actual].play(); });
+    el.addEventListener('focusin', () => { if (!manual) lineas[actual].pause(); });
+    el.addEventListener('focusout', () => { if (!manual && visible && !menos.matches) lineas[actual].play(); });
     ir(0, true);
     if (!menos.matches) {
       lineas[0].seek(0);
-      vigilar(el, () => { visible = true; lineas[actual].play(); }, () => { visible = false; lineas[actual].pause(); });
+      vigilar(el, () => { visible = true; if (manual) lineas[actual].seek(lineas[actual].poster); else lineas[actual].play(); }, () => { visible = false; lineas[actual].pause(); });
     }
-    return { ir, rearmar() { armar(); ir(actual, !visible); if (!visible && !menos.matches) lineas[actual].seek(0); }, get lineas() { return lineas; }, get actual() { return actual; } };
+    return { ir, rearmar() { armar(); ir(actual, !visible || manual); if (!visible && !manual && !menos.matches) lineas[actual].seek(0); }, get lineas() { return lineas; }, get actual() { return actual; } };
   }
 
   /* ── Pieza 1 (inicio): lo que dice el papel y lo que significa.
@@ -123,9 +132,9 @@
        .a('.tr-rot.es-claro', [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { at: t + 250, dur: 500 })
        .a('.tr-claro .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: t + 300, dur: 1050, paso: 110 });
       L.poster = t + 3000;
-      L.a('.tr-claro .tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 4700, dur: 520, paso: 35, e: E.entra })
-       .a('.tr-rot.es-claro', [{ opacity: 1 }, { opacity: 0 }], { at: t + 4700, dur: 300 })
-       .a('.tr-hoja', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -34px' }], { at: t + 4760, dur: 460, e: E.entra });
+      L.a('.tr-claro .tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 7200, dur: 520, paso: 35, e: E.entra })
+       .a('.tr-rot.es-claro', [{ opacity: 1 }, { opacity: 0 }], { at: t + 7200, dur: 300 })
+       .a('.tr-hoja', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -34px' }], { at: t + 7260, dur: 460, e: E.entra });
     });
     let ancho = el.clientWidth, espera;
     new ResizeObserver(() => {
