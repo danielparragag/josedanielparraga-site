@@ -441,3 +441,10 @@ footer.pie a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padd
 footer.pie a:hover{text-decoration-color:var(--accent)}
 footer.pie span{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:560px){.pie-casas>span{flex-basis:100%;justify-content:center;min-height:0;padding-top:8px}.pie-base>span:first-child{flex-basis:100%;justify-content:center;min-height:0;order:9;padding:4px 0 10px}}
+
+/* Lo que frena antes de escribir: costo, plazo de respuesta y reserva (dato confirmado por el estudio, 10 dic 2026) */
+.portada-datos{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:clamp(18px,2vw,26px) 0 0;padding:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.portada-datos li{padding:0 clamp(12px,1.4vw,18px)}
+.portada-datos li+li{border-left:1px solid var(--line)}
+.portada-datos b{color:var(--ink);font-weight:600}
+@media(max-width:560px){.portada-datos{flex-direction:column;align-items:center;gap:3px}.portada-datos li+li{border-left:0}}
