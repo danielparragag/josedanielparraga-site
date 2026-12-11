@@ -17,3 +17,32 @@ main{max-width:1600px;margin:auto;padding:0 6%;background-image:linear-gradient(
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.connection-layer path{transition:none}}
 /* Intrinsic image dimensions must not stretch the photographic frames. */
 .intro-paper>img,.paper-detail img{height:auto}.video-explorer,.reading-spread,.personal-publications{scroll-margin-top:0}
+
+/* 10 dic 2026 · Isonomy junto a The Lawyerist en la barra, para volver al inicio */
+.personal-brands{display:flex;align-items:center;gap:16px;flex-shrink:0;min-width:0}
+.personal-isonomy{display:flex;align-items:center;min-height:44px}
+.personal-isonomy .isonomy-lockup{display:block;width:168px}
+.brand-x{font-size:13px;line-height:1;color:var(--muted)}
+@media(max-width:900px){.personal-brands{gap:10px}.personal-isonomy .isonomy-lockup{width:128px}}
+@media(max-width:480px){.personal-brands{gap:8px}.personal-brands .lawyerist-lockup{width:138px}.personal-isonomy .isonomy-lockup{width:96px}}
+
+/* 10 dic 2026 · Portadas tipográficas en el mapa de videos: el título en serifa sobre papel, sin la foto de cada video */
+.video-node .node-image{display:none}
+.video-node{--cover:var(--panel);--tinta:var(--ink);--tenue:var(--muted);background:var(--cover);color:var(--tinta);overflow:hidden;transition:box-shadow .18s,border-color .18s}
+.video-node[data-topic="Argumentación"],.video-node[data-topic="Lecturas"],.video-node[data-topic="Tecnología"]{--cover:var(--paper);--tinta:#29352f;--tenue:#5b645e}
+.video-node[data-topic="Derecho"]{--glifo:"§"}
+.video-node[data-topic="Argumentación"]{--glifo:"¶"}
+.video-node[data-topic="Lecturas"]{--glifo:"“"}
+.video-node[data-topic="Economía"]{--glifo:"%"}
+.video-node[data-topic="Tecnología"]{--glifo:"@"}
+.video-node::after{content:var(--glifo,"§");position:absolute;right:8%;top:17%;font:400 clamp(56px,6.2vw,104px)/1 Georgia,"Times New Roman",serif;color:var(--tinta);opacity:.09;pointer-events:none}
+.video-map:not([data-view=list]) .video-node{display:flex;aspect-ratio:.8}
+.video-map:not([data-view=list]) .node-copy{display:flex;flex-direction:column;width:100%;min-height:0;padding:clamp(9px,1vw,15px) clamp(9px,1vw,15px) clamp(11px,1.15vw,17px)}
+.node-label{color:var(--tenue);font-size:clamp(8px,.62vw,10px);letter-spacing:.07em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--tinta) 18%,transparent)}
+.video-map:not([data-view=list]) .node-label{display:flex}
+.node-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,1.3vw,20px);line-height:1.16;letter-spacing:-.01em;margin-top:auto;min-height:0;-webkit-line-clamp:5;color:var(--tinta)}
+.video-node:hover{box-shadow:2px 8px 14px #0002}
+.video-map[data-view=list] .video-node{grid-template-columns:1fr}
+.video-map[data-view=list] .video-node::after{font-size:44px;top:50%;translate:0 -50%;right:14px}
+.video-map[data-view=list] .node-title{font-size:16px;margin-top:8px}
+.video-map[data-view=list] .node-label{font-size:9px;border-bottom:0;padding-bottom:0}

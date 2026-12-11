@@ -496,3 +496,36 @@ footer .pie-fotos{flex-basis:100%;text-align:center;font-size:12px;opacity:.85}
   .cierre-foto img{aspect-ratio:16/9;border-radius:16px}
 }
 footer:has(.pie-fotos){flex-wrap:wrap;row-gap:4px}
+
+/* Tras sus críticas del 10 dic 2026: frases en vez de hojitas, el nombre como entrada de diccionario, retrato centrado */
+.cuadro>a{display:block}
+.cita{display:block;margin:0 0 14px;font-family:var(--legal);font-size:clamp(17px,1.4vw,20px);line-height:1.5;letter-spacing:-.004em;color:var(--ink)}
+.cita>span{padding:.08em .18em;background:linear-gradient(#CE8D5875,#CE8D5875) no-repeat 0 50%/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-theme="dark"] .cita>span{background-image:linear-gradient(#CE8D584d,#CE8D584d)}
+@keyframes cita-traza{from{background-size:0 100%}to{background-size:100% 100%}}
+@media(prefers-reduced-motion:no-preference){.cuadro>a:hover .cita>span,.cuadro>a:focus-visible .cita>span{animation:cita-traza .5s cubic-bezier(.22,1,.36,1) both}}
+.dirige img{object-position:49% 50%}
+.etimo{display:inline-grid;grid-template-columns:auto auto;align-items:start}
+.etimo>div{display:grid}
+.etimo .iso,.etimo .nomia{font-size:clamp(46px,5.4vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.etimo .nomia{color:var(--ink)}
+:root:not([data-theme="dark"]) .etimo .iso{color:#A9642F}
+[data-theme="dark"] .etimo .iso{color:#CE8D58}
+.etimo small{display:block;margin-top:16px;padding-top:11px;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);font-size:14px;line-height:1.35;text-align:center;color:var(--muted)}
+.etimo small b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.et-a small{margin-right:7px}.et-b small{margin-left:7px}
+.ed-nombre .ed-def{margin-top:22px}
+.etimo.es-prep>div{transition:translate .9s cubic-bezier(.22,1,.36,1),opacity .6s}
+.etimo.es-prep small{transition:opacity .6s .5s}
+.etimo.es-prep:not(.es-vista) .et-a{translate:-22px 0;opacity:0}
+.etimo.es-prep:not(.es-vista) .et-b{translate:22px 0;opacity:0}
+.etimo.es-prep:not(.es-vista) small{opacity:0}
+
+/* Perfil con ficha en la página del estudio */
+.dirige.es-ficha{grid-template-columns:minmax(0,340px) minmax(0,1fr);max-width:900px;align-items:center}
+.dirige .ed-tabla{display:block;margin:18px 0 0;border-top:1px solid var(--line)}
+.dirige .ed-tabla>div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.dirige .ed-tabla dt{margin:0;font-size:14px;font-weight:600;color:var(--ink)}
+.dirige .ed-tabla dd{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.dirige .ed-tabla a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+@media(max-width:640px){.dirige.es-ficha{grid-template-columns:minmax(0,1fr)}}

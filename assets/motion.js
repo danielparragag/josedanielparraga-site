@@ -136,12 +136,17 @@
        .a('.tr-rot.es-claro', [{ opacity: 1 }, { opacity: 0 }], { at: t + 7200, dur: 300 })
        .a('.tr-hoja', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -34px' }], { at: t + 7260, dur: 460, e: E.entra });
     });
-    let ancho = el.clientWidth, espera;
-    new ResizeObserver(() => {
-      if (Math.abs(el.clientWidth - ancho) < 2) return;
-      ancho = el.clientWidth; clearTimeout(espera);
+    // Las líneas se recortan de nuevo si cambia el ancho de la pieza o el tamaño de la letra (que depende de la ventana)
+    const letras = () => parrafos.map(p => getComputedStyle(p).fontSize).join();
+    let ancho = el.clientWidth, letra = letras(), espera;
+    const revisar = () => {
+      const l = letras();
+      if (Math.abs(el.clientWidth - ancho) < 2 && l === letra) return;
+      ancho = el.clientWidth; letra = l; clearTimeout(espera);
       espera = setTimeout(() => { S.lineas.forEach(L => L.an.forEach(x => x.cancel())); cortar(); S.rearmar(); }, 180);
-    }).observe(el);
+    };
+    new ResizeObserver(revisar).observe(el);
+    addEventListener('resize', revisar);
     return S;
   }
 
@@ -215,6 +220,8 @@
 
     const p1 = document.querySelector('[data-mg="traductor"]');
     if (p1) window.__motion.piezas.traductor = traductor(p1);
+    // El nombre: las dos mitades de la palabra se juntan cuando la banda entra en pantalla
+    document.querySelectorAll('.etimo').forEach(e => { if (menos.matches) return; e.classList.add('es-prep'); vigilar(e, () => e.classList.add('es-vista'), () => {}); });
     const p2 = document.querySelector('[data-mg="trabajo"]');
     if (p2) window.__motion.piezas.trabajo = trabajo(p2);
     // Un enlace a #contratos (o a cualquier fila que se abre) la deja abierta al llegar
