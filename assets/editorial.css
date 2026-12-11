@@ -448,3 +448,36 @@ footer.pie span{display:inline-flex;align-items:center;min-height:44px}
 .portada-datos li+li{border-left:1px solid var(--line)}
 .portada-datos b{color:var(--ink);font-weight:600}
 @media(max-width:560px){.portada-datos{flex-direction:column;align-items:center;gap:3px}.portada-datos li+li{border-left:0}}
+
+/* Servicios con su papel, entrada de la portada y respuesta al cursor (10 dic 2026) */
+.cuadro>a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,2.4vw,32px);align-items:center}
+.cuadro-t{display:block;min-width:0}
+.cuadro-t p{display:block}
+.hojita{display:block;width:clamp(92px,7.6vw,108px);aspect-ratio:5/6;padding:12px 11px 0;background:#FCFBF8;border-radius:3px;box-shadow:0 0 0 .5px #14161a24,0 2px 5px #14161a12,0 16px 24px -16px #14161a52;rotate:-1.8deg;transition:rotate .3s cubic-bezier(.22,1,.36,1),translate .3s cubic-bezier(.22,1,.36,1)}
+.cuadro>a:nth-child(even) .hojita{rotate:1.4deg}
+.hj-tag{display:block;margin-bottom:10px;font-size:12px;font-weight:600;line-height:1;letter-spacing:0;color:#8A5326}
+.hojita i{display:block;height:4px;margin-top:8px;border-radius:2px;background:#14161a1c}
+.hojita i:nth-of-type(1){width:92%}.hojita i:nth-of-type(2){width:100%}.hojita i:nth-of-type(3){width:84%}.hojita i:nth-of-type(4){width:56%}
+.hojita i.hj-marca{height:10px;margin-top:6px;margin-bottom:-2px;border-radius:1px;background:#CE8D58;opacity:.5;transform-origin:left}
+.cuadro>a:hover .hojita,.cuadro>a:focus-visible .hojita{rotate:0deg;translate:0 -2px}
+.cuadro>a:hover,.cuadro>a:focus-visible{background:transparent}
+.ed .button,.links .button{transition:background-color .15s,translate .15s,scale .09s}
+.ed .button:hover,.links .button:hover{translate:0 -1px}
+.ed .button:active,.links .button:active{translate:0 1px;scale:.985}
+@media(min-width:651px){
+  nav .links>a:not(.button){background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 calc(50% + .95em)/0 1px;transition:background-size .15s}
+  nav .links>a:not(.button):hover,nav .links>a:not(.button):focus-visible{background-size:100% 1px}
+}
+@keyframes hj-traza{from{scale:0 1}to{scale:1 1}}
+@keyframes entra{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes entra-t{from{translate:0 14px}to{translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  .cuadro>a:hover .hj-marca,.cuadro>a:focus-visible .hj-marca{animation:hj-traza .45s cubic-bezier(.22,1,.36,1) both}
+  .portada h1{animation:entra-t .7s cubic-bezier(.22,1,.36,1) both}
+  .portada .portada-que{animation:entra .7s cubic-bezier(.22,1,.36,1) .08s both}
+  .portada .t-acc{animation:entra .7s cubic-bezier(.22,1,.36,1) .16s both}
+  .portada .portada-datos{animation:entra .7s cubic-bezier(.22,1,.36,1) .24s both}
+  #papel .panel{animation:entra .8s cubic-bezier(.22,1,.36,1) .3s both}
+}
+@media(prefers-reduced-motion:reduce){.hojita,.ed .button,.links .button{transition:none}}
+@media(max-width:640px){.cuadro>a{align-items:start;gap:18px}.hojita{width:84px}}
