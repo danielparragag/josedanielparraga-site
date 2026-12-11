@@ -430,3 +430,14 @@ body.page-marketing{--sup:color-mix(in srgb,#fff 42%,var(--bg))}
 @media(min-width:561px){.t-acc .button{flex:0 0 auto}}
 @media(max-width:640px){.casas>a{grid-template-columns:minmax(0,1fr)}.casas .ir{text-align:left}.dirige{grid-template-columns:minmax(0,1fr)}.dirige img{max-width:340px}}
 @media(max-width:360px){.tr-tabs{gap:12px}.tr-tab{font-size:13px}}
+
+/* Barra del estudio y pie con las otras casas (10 dic 2026) */
+footer.pie{display:block!important;padding:0 var(--pag,6vw)!important;border-top:1px solid var(--line);font-size:13px!important;line-height:1.5;color:var(--muted)}
+.pie-casas,.pie-base{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 clamp(18px,2.6vw,34px);max-width:var(--ancho,1080px);margin-inline:auto}
+.pie-casas{padding:clamp(14px,1.6vw,20px) 0 0}
+.pie-base{padding:0 0 clamp(14px,1.6vw,20px)}
+.pie-casas a{color:var(--ink);font-weight:600}
+footer.pie a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0!important;border-bottom:0!important;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+footer.pie a:hover{text-decoration-color:var(--accent)}
+footer.pie span{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:560px){.pie-casas>span{flex-basis:100%;justify-content:center;min-height:0;padding-top:8px}.pie-base>span:first-child{flex-basis:100%;justify-content:center;min-height:0;order:9;padding:4px 0 10px}}
