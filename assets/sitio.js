@@ -19,14 +19,30 @@
 
   const menu = document.querySelector('.menu-toggle');
   const abierto = () => barra.classList.contains('menu-open');
+  const cta = document.querySelector('#site-links>.button');
   function poner(si) {
+    if (si === abierto()) return;
+    // Al abrirse, los enlaces bajan a un panel. Lo que ya se veía en la barra se queda en el mismo punto.
+    const b = barra.getBoundingClientRect(), antes = menu.getBoundingClientRect().right;
+    const sitios = [boton, cta].filter(Boolean).map(e => [e, e.getBoundingClientRect()]);
+    menu.style.marginRight = '';
     barra.classList.toggle('menu-open', si);
+    sitios.forEach(([e, r]) => {
+      const queda = si && r.width > 0;
+      e.classList.toggle('en-barra', queda);
+      e.style.right = queda ? b.right - r.right + 'px' : '';
+      e.style.top = queda ? r.top - b.top - barra.clientHeight + 'px' : '';
+    });
+    if (si) menu.style.marginRight = Math.max(0, menu.getBoundingClientRect().right - antes) + 'px';
     menu.setAttribute('aria-expanded', String(si)); menu.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú');
   }
   menu.addEventListener('click', () => poner(!abierto()));
   document.querySelectorAll('#site-links a').forEach(a => a.addEventListener('click', () => poner(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && abierto()) { poner(false); menu.focus(); } });
   document.addEventListener('pointerdown', e => { if (abierto() && !barra.contains(e.target)) poner(false); });
+
+  let ancho = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } });
 
   const alto = () => raiz.style.setProperty('--nav-height', barra.offsetHeight + 'px');
   alto(); if ('ResizeObserver' in window) new ResizeObserver(alto).observe(barra);

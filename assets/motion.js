@@ -80,7 +80,7 @@
     }
     function ir(i, quieto) {
       lineas.forEach((L, k) => { L.pause(); L.seek(0); L.el.classList.toggle('es-actual', k === i); });
-      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); if (p.getAttribute('role') === 'tab') p.setAttribute('aria-selected', k === i ? 'true' : 'false'); else p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+      pasos.forEach((p, k) => { p.classList.toggle('es-actual', k === i); if (p.getAttribute('role') === 'tab') { p.setAttribute('aria-selected', k === i ? 'true' : 'false'); p.tabIndex = k === i ? 0 : -1; } else p.setAttribute('aria-current', k === i ? 'step' : 'false'); });
       actual = i;
       if (menos.matches || quieto) lineas[i].seek(lineas[i].poster); else if (visible) lineas[i].play();
     }
@@ -91,6 +91,15 @@
       if (!menos.matches && visible) reloj = setTimeout(() => { if (actual === i) { lineas[i].pause(); lineas[i].seek(lineas[i].poster); } }, lineas[i].poster + 60);
     }
     pasos.forEach((p, i) => p.addEventListener('click', () => elegir(i)));
+    if (pasos[0] && pasos[0].getAttribute('role') === 'tab') pasos.forEach((p, i) => {
+      const panel = actosEl[i]; panel.id = panel.id || 'ejemplo-' + (i + 1); p.id = p.id || 'pestana-' + (i + 1);
+      panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', p.id); p.setAttribute('aria-controls', panel.id);
+      p.addEventListener('keydown', e => {
+        const n = pasos.length, k = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault(); elegir(k); pasos[k].focus();
+      });
+    });
     // Con el cursor encima o el foco dentro, se detiene para dejar leer
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !manual) lineas[actual].pause(); });
     el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !manual && visible && !menos.matches) lineas[actual].play(); });
@@ -155,7 +164,6 @@
   const actos = {
     cuentas(L) {
       L.a('.mg-globo-a', [{ opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1 }], { at: 150, dur: 800, e: E.golpe })
-       .a('.mg-globo-a .mg-r', [{ scale: '0 1' }, { scale: '1 1' }], { at: 480, dur: 480, paso: 90 })
        .a('.mg-vuelo-x', [{ translate: '62cqw 0' }, { translate: '0 0' }], { at: 1050, dur: 950, e: E.sale })
        .a('.mg-vuelo-y', [{ translate: '0 26cqw', rotate: '24deg' }, { translate: '0 -3cqw', rotate: '-5deg', offset: 0.6, easing: 'cubic-bezier(.3,0,.6,1)' }, { translate: '0 0', rotate: '-3deg' }], { at: 1050, dur: 950, e: 'cubic-bezier(.2,.7,.3,1)' })
        .a('.mg-vence', [{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1 }], { at: 1900, dur: 700, e: E.golpe })
@@ -163,7 +171,7 @@
        .a('.mg-puntos i', [{ translate: '0 0', opacity: 0.35 }, { translate: '0 -1.1cqw', opacity: 1, offset: 0.5 }, { translate: '0 0', opacity: 0.35 }], { at: 2750, dur: 460, paso: 130, e: E.va })
        .a('.mg-puntos i', [{ translate: '0 0', opacity: 0.35 }, { translate: '0 -1.1cqw', opacity: 1, offset: 0.5 }, { translate: '0 0', opacity: 0.35 }], { at: 3300, dur: 460, paso: 130, e: E.va })
        .a('.mg-puntos', [{ opacity: 1 }, { opacity: 0 }], { at: 3950, dur: 220 })
-       .a('.mg-globo-b .mg-r', [{ scale: '0 1' }, { scale: '1 1' }], { at: 4080, dur: 460, paso: 110 });
+       .a('.mg-globo-b .mg-dice', [{ opacity: 0 }, { opacity: 1 }], { at: 4080, dur: 400 });
       L.poster = 4700;
       L.a('.mg-globo-a,.mg-vuelo-x,.mg-vence,.mg-globo-b', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -3cqw' }], { at: 5400, dur: 420, paso: 50, e: E.entra });
     },
@@ -178,7 +186,7 @@
         const t = 2450 + i * 330;
         L.a(`.mg-clavo${i}`, [{ opacity: 0, translate: '0 -17cqw', scale: 0.6 }, { opacity: 1, translate: '0 -15cqw', scale: 1, offset: 0.2, easing: E.entra }, { opacity: 1, translate: '0 0', scale: 1 }], { at: t, dur: 560, e: E.sale })
          .a(`.mg-clavo${i}`, [{ scale: '1.35 .7' }, { scale: '1 1' }], { at: t + 560, dur: 520, e: E.golpe })
-         .a(`.mg-hecho${i}`, [{ opacity: 0, translate: '0 1.2cqw' }, { opacity: 1, translate: '0 0' }], { at: t + 620, dur: 450 });
+         .a(`.mg-hecho${i}`, [{ opacity: 0, translate: '-50% 1.2cqw' }, { opacity: 1, translate: '-50% 0' }], { at: t + 620, dur: 450 });
       });
       L.poster = 4500;
       L.a('.mg-pila,.mg-linea-hechos', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -3cqw' }], { at: 5300, dur: 420, paso: 80, e: E.entra });
@@ -186,8 +194,7 @@
     acordamos(L) {
       L.a('.mg-propuesta', [{ translate: '0 70cqw', rotate: '4deg' }, { translate: '0 0', rotate: '0deg' }], { at: 100, dur: 1000, e: E.suave })
        .a('.mg-propuesta .mg-tag', [{ opacity: 0, translate: '0 1.4cqw' }, { opacity: 1, translate: '0 0' }], { at: 600, dur: 450 })
-       .a('.mg-renglon', [{ opacity: 0, translate: '-2.4cqw 0' }, { opacity: 1, translate: '0 0' }], { at: 760, dur: 600, paso: 140 })
-       .a('.mg-renglon .mg-r', [{ scale: '0 1' }, { scale: '1 1' }], { at: 900, dur: 450, paso: 140 });
+       .a('.mg-renglon', [{ opacity: 0, translate: '-2.4cqw 0' }, { opacity: 1, translate: '0 0' }], { at: 760, dur: 600, paso: 140 });
       [0, 1].forEach(i => {
         const t = 1750 + i * 620;
         L.a(`.mg-ren${i} .mg-caja`, [{ scale: 1, background: 'transparent' }, { scale: 0.8, offset: 0.25 }, { scale: 1, background: 'var(--mg-tinta)' }], { at: t, dur: 520, e: E.golpe })
