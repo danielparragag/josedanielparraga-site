@@ -141,6 +141,8 @@
        .a('.tr-tacha', [{ scale: '0 1' }, { scale: '1 1' }], { at: 950, dur: 520, paso: 240, e: E.va })
        .a('.tr-rot.es-claro', [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { at: t + 250, dur: 500 })
        .a('.tr-claro .tr-l>span', [{ translate: '0 118%' }, { translate: '0 0' }], { at: t + 300, dur: 1050, paso: 110 });
+      // Marcada la frase, la llave de tinta señala al margen lo que se dispone
+      L.a('.tz-llave', [{ clipPath: 'inset(0 -2px 100% -2px)' }, { clipPath: 'inset(0 -2px 0 -2px)' }], { at: t - 60, dur: 480, e: E.va });
       L.poster = t + 3000;
       L.a('.tr-claro .tr-l>span', [{ translate: '0 0' }, { translate: '0 -118%' }], { at: t + 7200, dur: 520, paso: 35, e: E.entra })
        .a('.tr-rot.es-claro', [{ opacity: 1 }, { opacity: 0 }], { at: t + 7200, dur: 300 })
@@ -197,9 +199,7 @@
        .a('.mg-renglon', [{ opacity: 0, translate: '-2.4cqw 0' }, { opacity: 1, translate: '0 0' }], { at: 760, dur: 600, paso: 140 });
       [0, 1].forEach(i => {
         const t = 1750 + i * 620;
-        L.a(`.mg-ren${i} .mg-caja`, [{ scale: 1, background: 'transparent' }, { scale: 0.8, offset: 0.25 }, { scale: 1, background: 'var(--mg-tinta)' }], { at: t, dur: 520, e: E.golpe })
-         .a(`.mg-ren${i} .mg-caja`, [{ borderColor: 'var(--mg-borde)' }, { borderColor: 'var(--mg-tinta)' }], { at: t, dur: 200 })
-         .a(`.mg-ren${i} path`, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { at: t + 170, dur: 320, e: E.va });
+        L.a(`.mg-ren${i} .tz-visto`, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { at: t, dur: 380, e: E.va });
       });
       L.a('.mg-boton', [{ opacity: 0, translate: '0 1.6cqw' }, { opacity: 1, translate: '0 0' }], { at: 2950, dur: 500 })
        .a('.mg-boton-lleno', [{ clipPath: 'inset(0 100% 0 0 round 99px)' }, { clipPath: 'inset(0 0 0 0 round 99px)' }], { at: 3400, dur: 800, e: E.va })

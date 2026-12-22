@@ -428,8 +428,6 @@ html:not(.m-js) .mg{display:none}
 .mg-renglon{display:grid;grid-template-columns:auto 1fr;gap:0 2.6cqw;align-items:center;margin-top:3.6cqw;opacity:0}
 .mg-renglon strong{font-size:max(12px,3cqw);font-weight:650;letter-spacing:-.01em;color:#14161A}
 .mg-caja{grid-row:1/3;display:grid;place-items:center;width:5cqw;height:5cqw;min-width:16px;min-height:16px;border-radius:1.4cqw;border:.4cqw solid var(--mg-borde);--mg-borde:#14161a3d;--mg-tinta:#14161A}
-.mg-caja svg{width:64%;height:64%;color:#fff}
-.mg-caja path{stroke-dasharray:1;stroke-dashoffset:1}
 .mg-boton{position:relative;margin-top:6cqw;height:8.6cqw;border-radius:99px;box-shadow:inset 0 0 0 .4cqw #14161a3d;font-size:max(12px,2.9cqw);font-weight:650;color:#14161A;opacity:0}
 .mg-boton span{position:absolute;inset:0;display:grid;place-items:center}
 .mg-boton-lleno{background:#14161A;color:#fff;border-radius:99px;clip-path:inset(0 100% 0 0 round 99px)}
@@ -957,3 +955,24 @@ footer a{border-bottom:0!important;text-decoration:underline;text-decoration-col
   nav{view-transition-name:barra}
 }
 @media(prefers-reduced-motion:reduce){nav.menu-open .links,.salto{animation:none;transition:none}}
+
+/* ══ El trazo de tinta (22 dic 2026). Tres gestos de quien trabaja un expediente, cada uno con un solo significado:
+   subrayado = dónde estás; llave = lo que se dispone; visto = acordado. Siempre en tinta. Se dibuja una vez, en menos de un segundo.
+   Los contornos se generan aparte; no se retocan a mano. ══ */
+:root{--tz-subrayado:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 5.3q0 .3 3.7 .3q3.7 0 11.1-.3q7.3-.3 10.5-.4q3.3-.1 16.9 0q13.7 .2 17.4 .1q3.7 0 7.5-.1q3.8-.2 11.1-.6q7.3-.4 10.6-.4q3.3-.1 6.7-.1q3.3 0 6.6 .1q3.2 0 6.7 .2q3.4 .2 4.6 .3q1.3 .2 1.3 .2q-.1-.1-.1-.7q0-.6 0-.6q.1 0-.2 .1q-.2 .1-.5 .3q-.4 .1-2 .4q-1.7 .3-6.4 1q-4.8 .7-7.9 1.1q-3 .4-12.8 1.4q-9.8 1.1-15.3 1.3q-5.4 .2-5.4 .3q0 .1 4.9 0q4.9-.2 6.7-.3q1.7-.1 12.7-1q11-.9 15.1-1.5q4.2-.5 7.9-1q3.8-.6 4.1-.7q.3-.1 .3-.9q.1-.7-.3-.9q-.3-.2-1.8-.3q-1.4-.1-5.9-.3q-4.5-.2-10.1-.2q-5.6 0-8.9 .1q-3.4 .1-11.9 .5q-8.6 .4-13.6 .5q-5 .1-7.4 .1q-2.5 0-10.1-.2q-7.5-.2-13.5-.2q-6 0-9.1 .1q-3.1 .1-9.5 .6q-6.4 .4-10 .9q-3.7 .4-3.7 .8z'/%3E%3C/svg%3E");--tz-llave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 100' preserveAspectRatio='none'%3E%3Cpath d='M13 2q-.2-.2-.7 .2q-.6 .3-1.9 .9q-1.2 .6-1.7 .9q-.5 .3-.9 .7q-.4 .5-.6 .8q-.1 .3-.4 1q-.2 .6-.3 1.4q-.2 .8-.2 1.7q-.1 .8 .2 4.2q.2 3.3 .1 7.3q0 3.9 .3 9.3q.2 5.3 .2 7.9q-.1 2.6-.3 3.8q-.2 1.1-.5 1.8q-.3 .7-.7 1.1q-.3 .4-1.7 1.5q-1.4 1.2-1.7 1.7q-.4 .4-.5 .7q-.1 .3-.1 .7q-.1 .3 0 .6q0 .4 .3 .9q.2 .6 .6 1.1q.4 .4 1.5 1.4q1 1 1.3 1.4q.4 .4 .6 .9q.1 .4 .3 1q.1 .6 .3 3.2q.2 2.6 .3 4.8q.1 2.2 .1 4.9q0 2.8-.2 7.4q-.2 4.7-.2 7.1q-.1 2.3 0 4q.1 1.6 .2 2.8q.2 1.1 .6 2.1q.3 1 .9 1.7q.5 .8 1.1 1.2q.6 .5 1.9 1.1q1.2 .6 1.6 .9q.4 .3 .5 .2q0-.1-1.3-1.1q-1.3-1-1.6-1.5q-.4-.5-.7-1.3q-.3-.9-.7-2.8q-.3-1.9-.4-3.4q0-1.6 0-3.9q0-2.3 .3-8.1q.4-5.9 .4-7.5q.1-1.6-.1-4.3q-.2-2.7-.5-5q-.3-2.3-.4-3q-.2-.7-.5-1.4q-.3-.7-.7-1.3q-.4-.6-1.7-1.8q-1.2-1.2-1.4-1.4q-.2-.3-.3-.6q-.1-.3 0-.6q0-.2 .3-.5q.2-.4 .5-.7q.4-.4 1.3-1.1q1-.8 1.5-1.4q.5-.5 .9-1.1q.3-.6 .5-1.3q.2-.7 .3-1.7q.2-1.1 .3-3.9q.1-2.7-.2-8.3q-.3-5.5-.3-9.4q0-3.9 0-6.7q-.1-2.8-.1-3.9q.1-1.1 .3-2.1q.2-1.1 .4-1.5q.1-.4 .3-.7q.2-.4 .7-.8q.5-.4 1.6-1.2q1.1-.8 1-1z'/%3E%3C/svg%3E");--tz-visto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26' preserveAspectRatio='none'%3E%3Cpath d='M3.3 13.6q-.2 .3 .5 1q.7 .7 1 1.2q.4 .6 1.1 2.3q.6 1.8 1.3 3q.6 1.1 .8 1.4q.2 .2 .5 .4q.3 .2 .6 .3q.4 .1 .8 0q.3 0 .6-.2q.3-.2 .4-.4q.2-.2 .5-.7q.3-.4 1.2-2.6q.9-2.3 1.3-2.9q.3-.6 1.4-2q1.1-1.4 2.4-2.9q1.3-1.4 2.7-2.7q1.5-1.3 2.4-2q.9-.6 1.9-1.2q1.1-.6 4-1.9q2.9-1.4 2.9-1.4q-.1-.1-3.1 1.1q-3 1.1-4.1 1.6q-1.1 .5-2.1 1.1q-1 .6-2 1.3q-.9 .8-2.3 2.2q-1.5 1.5-3.1 3.6q-1.6 2-2.1 3q-.6 1.1-1.4 2.9q-.8 1.8-1 2.2q-.2 .3-.3 .3q-.1 0-.1 0q0-.1 .2-.3q.1-.2 .1-.3q0-.1-.8-1.5q-.7-1.4-1.3-2.3q-.5-.8-.9-1.2q-.4-.4-.7-.7q-.3-.3-1.7-1.1q-1.3-.9-1.6-.6z'/%3E%3C/svg%3E")}
+.tz,.links a[aria-current=page]::after{background:currentColor;-webkit-mask:var(--tz) center/100% 100% no-repeat;mask:var(--tz) center/100% 100% no-repeat}
+.links>a[aria-current=page]:not(.button){position:relative;color:var(--ink)!important;text-decoration:none!important;background:none!important}
+.links a[aria-current=page]::after{--tz:var(--tz-subrayado);content:"";position:absolute;left:-3px;right:-3px;top:calc(50% + .7em);height:8px;pointer-events:none;animation:tz-pasa .42s cubic-bezier(.35,.05,.25,1) .12s backwards}
+@keyframes tz-pasa{from{clip-path:inset(-2px 100% -2px 0)}to{clip-path:inset(-2px 0 -2px 0)}}
+.tr-juez{position:relative;margin:12px 0}
+.tr-par .tr-juez .tr-legal{margin:0}
+.tz-llave{--tz:var(--tz-llave);position:absolute;left:-21px;top:-3px;bottom:-3px;width:13px;color:#14161A}
+.mg-propuesta{left:22cqw;width:56cqw}
+.mg-caja{width:5.9cqw;height:4.5cqw;min-width:21px;min-height:16px;border:0;border-radius:0;background:none}
+.tz-visto{--tz:var(--tz-visto);display:block;width:100%;height:100%;color:#14161A}
+/* Con animación, esperan su turno; sin JavaScript se ven desde el principio */
+.m-js .tr.es-lista .tz-llave{clip-path:inset(0 0 100% 0)}
+.m-js .mg .tz-visto{clip-path:inset(0 100% 0 0)}
+@media(max-width:640px){.mg-propuesta{left:16cqw;width:68cqw}.tz-llave{left:-15px;width:10px}body nav.menu-open .links>a[aria-current=page]{color:var(--ink)}
+  nav.menu-open .links a[aria-current=page]::after{right:auto;width:3.4em;top:calc(50% + .66em)}}
+@media(prefers-reduced-motion:reduce){.links a[aria-current=page]::after{animation:none}}
