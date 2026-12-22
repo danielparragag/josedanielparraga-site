@@ -61,7 +61,7 @@
     document.addEventListener('visibilitychange', () => (visible && !document.hidden ? alVer : alOcultar)());
   }
 
-  /* ── Secuencia: varios actos en el mismo escenario; avanzan solos y se pueden elegir. */
+  /* ── Secuencia: varios actos en el mismo escenario; avanzan solos una vez y se pueden elegir. */
   function secuencia(el, actosEl, pasos, construir) {
     let lineas = [], actual = 0, visible = false, manual = false, reloj;
     function armar() {
@@ -69,7 +69,7 @@
       lineas = actosEl.map((acto, i) => {
         const L = new Linea(acto);
         construir(L, acto, i);
-        L.cerrar(350, () => { if (!manual) ir((i + 1) % actosEl.length); });
+        L.cerrar(350, () => { if (manual) return; if (i + 1 < actosEl.length) ir(i + 1); else elegir(0); });   // una sola vuelta: al terminar vuelve al primero y se queda quieta
         const barra = pasos[i] && pasos[i].querySelector('.pt-avance');
         if (barra) {
           const b = barra.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: L.total, fill: 'forwards', easing: 'linear' });
@@ -86,10 +86,11 @@
     }
     armar();
     // Si el visitante elige un acto, la pieza deja de avanzar sola: lo muestra y se queda ahí
-    pasos.forEach((p, i) => p.addEventListener('click', () => {
+    function elegir(i) {
       manual = true; el.classList.add('es-manual'); clearTimeout(reloj); ir(i);
       if (!menos.matches && visible) reloj = setTimeout(() => { if (actual === i) { lineas[i].pause(); lineas[i].seek(lineas[i].poster); } }, lineas[i].poster + 60);
-    }));
+    }
+    pasos.forEach((p, i) => p.addEventListener('click', () => elegir(i)));
     // Con el cursor encima o el foco dentro, se detiene para dejar leer
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !manual) lineas[actual].pause(); });
     el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !manual && visible && !menos.matches) lineas[actual].play(); });

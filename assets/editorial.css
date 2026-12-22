@@ -529,3 +529,27 @@ footer:has(.pie-fotos){flex-wrap:wrap;row-gap:4px}
 .dirige .ed-tabla dd{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .dirige .ed-tabla a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
 @media(max-width:640px){.dirige.es-ficha{grid-template-columns:minmax(0,1fr)}}
+
+/* ══ 22 dic 2026: ajustes del recorrido (menos rótulos repetidos, un solo contacto a la vista, páginas que faltaban por centrar) ══ */
+.panel-nota{margin:14px auto 0;max-width:30em;text-wrap:balance;text-align:center;font-size:15px;line-height:1.45;color:var(--muted)}
+.panel-acc{flex-direction:column;align-items:center}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;color:#F4F4F2}
+/* Toda la celda es el enlace: el título lo dice con su línea y sobra el «Ver el servicio» cuatro veces */
+.cuadro strong u{text-decoration:none;background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% 1.5px;padding-bottom:2px;transition:background-size .5s var(--e-va)}
+.cuadro>a:hover strong u,.cuadro>a:focus-visible strong u{background-size:0 1.5px;background-position:100% 100%}
+/* Los pasos se leen por su línea de avance; sin número al lado */
+.e-paso{grid-template-columns:minmax(0,1fr)!important}
+.e-paso .e-txt{grid-column:1!important}
+/* Marketing: la misma portada centrada del resto */
+.m-portada .ed-pieza-v{max-width:620px;margin:clamp(30px,3.6vw,48px) auto 0;text-align:left;align-items:center}
+body.page-marketing .portada{background:none}
+/* Página no encontrada: centrada y con el botón de la casa */
+.no-encontrada .page-intro{align-items:center!important;text-align:center;min-height:calc(100svh - 110px)!important}
+.no-encontrada .page-intro h1{font-size:clamp(32px,4vw,56px)!important;line-height:1.08!important;margin:10px 0 14px!important}
+.no-encontrada .page-intro .intro-text{margin-inline:auto;font-size:clamp(17px,1.4vw,20px)}
+.no-encontrada .page-intro .eyebrow{letter-spacing:0!important;text-transform:none}
+.no-encontrada .hero-actions{justify-content:center}
+.no-encontrada .button{border-radius:999px!important}
+@media(max-width:1000px){.portada .text-link{padding-top:12px;padding-bottom:4px}}
+@media(max-width:820px){.solo-compu{display:none}}
+@media(max-width:640px){.panel-acc .button{width:100%;padding-inline:14px;white-space:nowrap}.no-encontrada .page-intro{min-height:calc(100svh - 230px)!important}}
