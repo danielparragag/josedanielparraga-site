@@ -28,20 +28,10 @@
   function medir() {
     if (!anillo) return;
     let y = 0; casas = $$(':scope>.casa', anillo).filter(c => c.offsetParent !== null || c.offsetHeight).map(el => { const h = el.getBoundingClientRect().height, d = { el, id: el.dataset.casa, y, h }; el.style.setProperty('--alto', h + 'px'); y += h; return d; });
-    lenguetas(); mover();
+    mover();
   }
   const de = el => casas.find(c => c.el === el || c.el.contains(el));
 
-  /* La lengüeta de cada pliego llega justo debajo de su nombre en la barra */
-  function lenguetas() {
-    const ancha = getComputedStyle(enlaces).display === 'flex' && !abierto() && innerWidth >= 1180;
-    casas.forEach((c, i) => {
-      const l = $(':scope>.lengueta', c.el); if (!l) return;
-      const id = c.id === 'vuelta' ? entrada.dataset.casa : c.id, a = id === 'cierre' ? $('.boton-barra') : $(`.enlaces [data-ir="${id}"]`);
-      if (ancha && a) { const r = a.getBoundingClientRect(); l.style.setProperty('--x', Math.min(r.left + r.width / 2 - l.offsetWidth / 2, innerWidth - l.offsetWidth - 10) + 'px'); }
-      else { const libre = innerWidth - l.offsetWidth - 28, n = ORDEN.findIndex(o => o[0] === id); l.style.setProperty('--x', 14 + libre * (id === 'cierre' ? .5 : [0, .12, .4, .66, 1][n]) + 'px'); }
-    });
-  }
   function pintar() {
     const c = actual && casas.find(x => x.id === actual); if (!c) return;
     const f = getComputedStyle(c.el).getPropertyValue('--fondo').trim(); if (f) barra.style.setProperty('--fb', f);
@@ -63,25 +53,53 @@
 
   /* ── Escenas: cada una mira cuánto se ha bajado y lo pone en variables que usa la hoja de estilos */
   const V = (el, o) => { for (const k in o) { const v = o[k].toFixed(3); if (el['_' + k] !== v) { el['_' + k] = v; el.style.setProperty('--' + k, v); } } };
+  /* El teatro: cada plano tiene su distancia; la cámara avanza y cada uno crece según lo cerca que queda */
+  const raton = { x: 0, y: 0, ax: 0, ay: 0 }, fino = matchMedia('(hover:hover) and (pointer:fine)');
+  addEventListener('pointermove', e => { if (!fino.matches || menos.matches) return; raton.x = e.clientX / innerWidth * 2 - 1; raton.y = e.clientY / innerHeight * 2 - 1; pedir(); }, { passive: true });
+  const planos = el => el._pl || (el._pl = $$('.pl', el).map(n => ({ n, z: +n.dataset.z, d: +n.dataset.d, i: n.classList.contains('gal-i') ? -1 : n.classList.contains('gal-d') ? 1 : 0, v: n.classList.contains('es-v') })));
+  function camara(el, c, abre = 0, dentro = 0) {
+    planos(el).forEach(p => {
+      const d = p.z - c, fuera = d < .1 || (p.v && dentro < 0); p.n.style.visibility = fuera ? 'hidden' : ''; if (fuera) return;
+      const e = p.d / d, x = -raton.ax * 9 / d + p.i * abre * innerWidth * .75, y = -raton.ay * 5 / d;
+      p.n.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${e.toFixed(4)})`;
+    });
+  }
+  const planosV = el => el._pv || (el._pv = $$('.pv', el).map(n => ({ n, z: +n.dataset.z })));
+  const poner3 = (q, x, y, e) => { q.n.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${e.toFixed(4)})`; };
+  // Después de la noche del contacto, el patio llega oscuro y amanece mientras sube
+  function amanecer(el, r, vh) { const v = el._antes ? tramo(r.top, vh * .06, vh * .8) : 0; el.classList.toggle('amanece', v > 0); V(el, { v }); }
   const ESCENAS = {
-    papel(el, vh) {
+    patio(el, vh) {
       if (!raiz.classList.contains('con-escena')) return;
-      const nav = barra.offsetHeight, r = el.getBoundingClientRect(), largo = r.height - (vh - nav), p = entre((nav - r.top) / largo) * 3, docs = $$('.doc', el), botones = $$('.pasos button', el);
-      docs.forEach((d, i) => {
-        const q = p - i, sig = i < 2 ? tramo(p - i - 1, 0, .12) : 0;
-        V(d, { e: i ? 1 - Math.pow(1 - tramo(q, 0, .22), 2) : 1, x1: i ? 1 : 1 - Math.pow(1 - tramo(q, .24, .42), 2), m: i ? tramo(q, .2, .36) : tramo(q, .02, .24), d: tramo(q, .34, .46), c: tramo(q, .44, .72), v: tramo(q, .7, .84), s: sig });
-        V(botones[i], { q: entre(q) }); botones[i].classList.toggle('es-actual', q >= 0 && (q < 1 || i === 2) || (i === 0 && p <= 0));
-      });
+      const r = el.getBoundingClientRect(), p = entre(-r.top / (r.height - vh)), q = entre(p / .84), c = .87 * (1 - Math.pow(1 - q, 1.6)), s = $('.salon', el);
+      const ab = Math.pow(tramo(c, .54, .8), 1.7); camara(el, c, ab); amanecer(el, r, vh);
+      V(el, { a: tramo(ab, 0, .02), t: tramo(p, .02, .2), l: tramo(p, .72, .88) * .93, k: tramo(p, .8, .92) });
+      s.style.setProperty('--corte', (73.6 - 20.4 / (1 - c)).toFixed(2) + '%');
     },
-    nombre(el, vh) { const r = $('.palabra', el).getBoundingClientRect(); V(el, { j: 1 - Math.pow(1 - tramo(vh - r.top, vh * .08, vh * .55), 2) }); },
-    estante(el, vh) { const r = el.getBoundingClientRect(); V(el, { l: tramo(vh - r.top, r.height * .1, r.height * .92) }); },
-    servicios(el, vh) {
-      const s = $$('.serv', el), hojas = $$('.serv-hojas .hoja', el); let k = 0;
-      s.forEach((x, i) => { const r = x.getBoundingClientRect(); if (r.top + r.height * .25 < vh * .62) k = i; const ya = r.top < vh * .72; x.classList.toggle('ya-leido', ya || x.classList.contains('ya-leido')); });
-      hojas.forEach((h, i) => { h.classList.toggle('por-venir', i > k); h.classList.toggle('es-actual', i <= k); });
+    noche(el, vh) {
+      if (!raiz.classList.contains('con-escena')) return;
+      const r = el.getBoundingClientRect(); camara(el, .2 * (1 - tramo(vh - r.top, 0, vh)));
     },
-    ver(el, vh) { if ($('.tres', el).getBoundingClientRect().top < vh * .55) el.classList.add('ya-visto'); },
-    rodaje(el, vh) {
+    ventana(el, vh) {   // un arco: la cámara va de una vista a otra de la misma lámina
+      if (!raiz.classList.contains('con-escena')) return;
+      const r = el.getBoundingClientRect(), l = $('.lam', el), W = l.offsetWidth, H = l.offsetHeight, vs = el._vs || (el._vs = el.dataset.vistas.split(';').map(v => v.split(',').map(Number)));
+      let cx = vs[0][0], cy = vs[0][1];
+      if (vs.length > 1) {
+        const s = $$('.serv', el.parentElement), medio = r.top + r.height / 2 + (innerWidth <= 900 ? vh * .42 : 0); let k = 0, t = 0;
+        s.forEach((x, i) => { const q = x.getBoundingClientRect(), c = q.top + q.height / 2; if (i && c < medio + q.height) { k = i - 1; const u = entre((medio + q.height - c) / q.height); t = u * u * (3 - 2 * u); } });
+        const A = vs[k], B = vs[Math.min(k + 1, vs.length - 1)]; cx = A[0] + (B[0] - A[0]) * t; cy = A[1] + (B[1] - A[1]) * t;
+      }
+      const mx = r.width / 2 / W + .015, my = r.height / 2 / H + .015; cx = Math.max(mx, Math.min(1 - mx, cx)); cy = Math.max(my, Math.min(1 - my, cy));
+      const bx = vs[0][0], by = vs[0][1], sube = entre((r.top + r.height / 2) / vh, -.5, 1.5) - .5;
+      planosV(el).forEach(q => { const f = 1 + .13 * (1 / q.z - 1); poner3(q, (bx - cx) * W * f - raton.ax * 5 / q.z, (by - cy) * H * f + (vs.length > 1 ? 0 : -sube * 16 / q.z) - raton.ay * 3 / q.z, 1.03 + .02 / q.z); });
+    },
+    rotonda(el, vh) {
+      const r = el.getBoundingClientRect(), l = $('.lam', el), p = entre(-r.top / (r.height - vh)), T = Math.max(0, l.offsetHeight - vh); V(el, { p });
+      const s = p * p * (3 - 2 * p); planosV(el).forEach(q => poner3(q, -raton.ax * 7 / q.z, -T * s - (s - .5) * vh * .1 * (1 / q.z - .4) - raton.ay * 4 / q.z, 1.05 + .05 / q.z));
+    },
+    sala(el, vh) {
+      const r0 = el.getBoundingClientRect(), p = raiz.classList.contains('con-escena') ? entre((vh * .5 - r0.top) / r0.height) : .3;
+      planosV(el).forEach(q => poner3(q, -raton.ax * 7 / q.z, -raton.ay * 4 / q.z, 1.02 / (1 - .24 * p / q.z)));
       const v = $('.muestra', el); if (!v) return; const r = v.getBoundingClientRect(), visible = r.top < vh * .9 && r.bottom > vh * .1;
       if (visible && !menos.matches && !document.hidden && !(navigator.connection && navigator.connection.saveData)) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
     },
@@ -101,7 +119,8 @@
     if (id && ORDEN.some(o => o[0] === id)) llegar(id);
     const c = casas.find(x => x.id === 'cierre'), n = casas[casas.indexOf(c) + 1], noche = !!c && c.y - y <= nav + 8 && !(n && n.y - y <= nav + 8);
     if (noche !== barra.classList.contains('es-noche')) { barra.classList.toggle('es-noche', noche); rotular(); if (noche) barra.style.setProperty('--fb', getComputedStyle(c.el).getPropertyValue('--fondo').trim()); else pintar(); }
-    escenas.forEach(([el, f]) => { const r = el.getBoundingClientRect(); if (r.bottom > -vh * .5 && r.top < vh * 1.5) f(el, vh); });
+    raton.ax += (raton.x - raton.ax) * .09; raton.ay += (raton.y - raton.ay) * .09; if (Math.abs(raton.x - raton.ax) + Math.abs(raton.y - raton.ay) > .004) pedir();
+    escenas.forEach(([el, f]) => { const r = el.getBoundingClientRect(), cerca = r.bottom > -vh * .5 && r.top < vh * 1.5; el.classList.toggle('lejos', !cerca); if (cerca) f(el, vh); });
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
   addEventListener('scroll', pedir, { passive: true });
@@ -138,14 +157,12 @@
   /* ── Lo que cada casa necesita al entrar */
   function vida(casa) {
     $$('[data-escena]', casa).forEach(el => { const f = ESCENAS[el.dataset.escena]; if (f) escenas.push([el, f]); });
-    $$('.pasos button', casa).forEach((b, i) => b.addEventListener('click', () => {
-      const el = b.closest('.escena'), nav = barra.offsetHeight, r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top - nav + (r.height - innerHeight + nav) * (i + .92) / 3, behavior: menos.matches ? 'instant' : 'smooth' });
-    }));
     $$('.ver-pieza', casa).forEach(b => b.addEventListener('click', () => {
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
     }));
     const m = $('.arma-mensaje', casa); if (m) $$('input[name=format]', casa).forEach(i => i.addEventListener('change', () => { m.href = m.href.split('?')[0] + '?text=' + encodeURIComponent('Hola José, me interesa producir ' + i.value + ' con Isonomy. Me gustaría conversar sobre mi proyecto.'); }));
   }
+  const tarde = e => { $$('[data-srcset]', e).forEach(x => { x.srcset = x.dataset.srcset; x.removeAttribute('data-srcset'); }); $$('img[data-src]', e).forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); };
   const traer = (tag, o) => new Promise((si, no) => { const x = Object.assign(document.createElement(tag), o); x.onload = si; x.onerror = no; document.head.append(x); });
 
   async function armar() {
@@ -157,7 +174,7 @@
         const r = await fetch(ruta); if (!r.ok) return null; const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('.casa[data-ruta]'); if (!m) return null;
         if (id === 'lawyerist') await traer('link', { rel: 'stylesheet', href: d.querySelector('link[href*="lawyerist-casa"]').getAttribute('href') });
         titulos[id] = d.title; const s = document.createElement('section'); [...m.attributes].forEach(a => { if (!['id', 'tabindex'].includes(a.name)) s.setAttribute(a.name, a.value); });
-        s.setAttribute('aria-label', $(':scope>.lengueta', m).textContent); s.append(...m.childNodes); $$('img', s).forEach(i => { i.loading = 'lazy'; i.removeAttribute('fetchpriority'); }); $$('h1', s).forEach(h => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
+        s.setAttribute('aria-label', m.dataset.nombre); s.append(...m.childNodes); $$('img', s).forEach(i => { i.loading = 'lazy'; i.removeAttribute('fetchpriority'); }); $$('h1', s).forEach(h => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
         return { id, s: document.adoptNode(s), guion: id === 'lawyerist' && d.querySelector('script[src*="lawyerist-casa"]').getAttribute('src') };
       } catch (e) { return null; }
     }));
@@ -166,14 +183,19 @@
     for (const h of listas) { despues.after(h.s); despues = h.id === 'lawyerist' ? cierre : h.s; if (h.id === 'lawyerist') h.s.after(cierre); vida(h.s); }
     if (listas.length === giro.length) {   // la vuelta: una copia muda del comienzo; al cubrir la pantalla, se vuelve arriba sin que se note
       tapa = document.createElement('div'); tapa.className = entrada.className + ' casa-vuelta'; tapa.dataset.casa = 'vuelta'; tapa.setAttribute('aria-hidden', 'true'); tapa.inert = true;
-      const c = entrada.cloneNode(true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script', c).forEach(x => x.remove()); $$('[style]', c).forEach(x => { if (!x.closest('.estante,.dias')) x.removeAttribute('style'); });
+      const c = entrada.cloneNode(true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script', c).forEach(x => x.remove()); $$('[style]', c).forEach(x => { if (!x.matches('.pl')) x.removeAttribute('style'); });
       tapa.append(...c.childNodes); anillo.append(tapa); raiz.classList.add('con-anillo'); tapaEscena();
     }
-    anillo.classList.remove('armando'); medir();
+    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo);
     const g = listas.find(h => h.guion); if (g) traer('script', { src: g.guion }).then(medir).catch(() => {});
     if ('ResizeObserver' in window) { const o = new ResizeObserver(() => { clearTimeout(o.t); o.t = setTimeout(medir, 60); }); casas.forEach(c => o.observe(c.el)); }
   }
-  function tapaEscena() { $$('.doc', tapa).forEach((d, i) => V(d, { e: i ? 0 : 1, x1: i ? 1 : 0, m: 0, d: 0, c: 0, v: 0, s: 0 })); $$('.pasos button', tapa).forEach((b, i) => { b.classList.toggle('es-actual', !i); }); }
+  function tapaEscena() {
+    $$('[data-escena=patio]', tapa).forEach(el => {
+      $$('.pl', el).forEach(n => { n.style.transform = ''; n.style.visibility = ''; }); $('.salon', el).style.cssText = ''; V(el, { t: 0, l: 0, k: 0, a: 0 }); el._antes = true; el.classList.toggle('lejos', false);
+      escenas.push([el, (e, vh) => amanecer(e, e.getBoundingClientRect(), vh)]);
+    });
+  }
 
   tema(valido(elegido) ? elegido : sistema.matches ? 'dark' : 'light');
   if (entrada) {
