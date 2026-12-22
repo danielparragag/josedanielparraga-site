@@ -1,0 +1,269 @@
+/* The Lawyerist dentro del recorrido: la misma hoja, encerrada en su casa. */
+.casa-lawyerist{color-scheme:light;--bg:#fbfaf6;--ink:#29352f;--muted:#67706a;--accent:#985e42;--line:#29352f28;--grid:#29352f09;--panel:#fffefb;--nav:#fbfaf6f5;--selection:#ae694b;--wire:#939c94;--paper:#e9e0cd}
+[data-theme=dark] .casa-lawyerist{color-scheme:dark;--bg:#222b26;--ink:#f1eee3;--muted:#b5bfb4;--accent:#dbb082;--line:#f1eee329;--grid:#f1eee30a;--panel:#303a32;--nav:#222b26f5;--selection:#e0b48b;--wire:#708274}
+.casa-lawyerist *{box-sizing:border-box}
+.casa-lawyerist{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Arial,Helvetica,sans-serif}
+.casa-lawyerist a{color:inherit;text-decoration:none}
+.casa-lawyerist button,.casa-lawyerist input{font:inherit}
+.casa-lawyerist button{cursor:pointer}
+.casa-lawyerist img{display:block;max-width:100%}
+.casa-lawyerist h1,.casa-lawyerist h2,.casa-lawyerist h3{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+.casa-lawyerist button,.casa-lawyerist a,.casa-lawyerist input,.casa-lawyerist summary{touch-action:manipulation}
+.casa-lawyerist a:focus-visible,.casa-lawyerist button:focus-visible,.casa-lawyerist input:focus-visible,.casa-lawyerist summary:focus-visible{outline:2px solid var(--selection);outline-offset:5px}
+.casa-lawyerist [hidden]{display:none!important}
+.casa-lawyerist .law{max-width:1600px;margin:auto;padding:0 6%;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;background-position:0 76px}
+.casa-lawyerist .eyebrow{font-size:9px;letter-spacing:1.7px;color:var(--accent)}
+.casa-lawyerist .network-intro{padding:128px 0 48px;display:grid;grid-template-columns:1.25fr .7fr;gap:13%;align-items:center;border-bottom:1px solid var(--line)}
+.casa-lawyerist .network-intro h1{font-size:clamp(46px,5.6vw,82px);letter-spacing:-2.4px;margin:20px 0}
+.casa-lawyerist .network-intro p{font-size:16px;line-height:1.8;max-width:490px;color:var(--muted)}
+.casa-lawyerist .intro-link{display:inline-flex;align-items:center;gap:20px;font-size:12px;border-bottom:1px solid var(--accent);padding-bottom:6px;margin-top:8px}
+.casa-lawyerist .intro-paper{margin:0;position:relative;padding:11px 11px 0;background:#f5ecdb;box-shadow:2px 4px 11px #0002;transform:rotate(2deg);color:#3c4236}
+.casa-lawyerist .intro-paper:before{content:'';position:absolute;top:-9px;left:38%;width:76px;height:23px;background:#cab8947a;transform:rotate(-7deg);z-index:1}
+.casa-lawyerist .intro-paper>img{width:100%;aspect-ratio:1.65;object-fit:cover}
+.casa-lawyerist .intro-paper figcaption{font-size:7px;letter-spacing:.8px;padding:13px 1px;display:flex;justify-content:space-between;gap:10px}
+.casa-lawyerist .video-explorer{padding:35px 0 70px;scroll-margin-top:110px}
+.casa-lawyerist .explorer-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:25px}
+.casa-lawyerist .explorer-heading h2{font-size:32px;letter-spacing:-.8px;margin-top:8px}
+.casa-lawyerist .explorer-heading p{font-size:11px;color:var(--muted);margin:0 0 4px;max-width:235px}
+.casa-lawyerist .explorer-toolbar{display:flex;align-items:center;gap:12px}
+.casa-lawyerist .video-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:8px 15px;max-width:400px;width:100%;min-height:44px}
+.casa-lawyerist .video-search svg{width:17px;height:17px;stroke:var(--muted);stroke-width:1.5;flex-shrink:0}
+.casa-lawyerist .video-search input{background:transparent;border:0;outline-offset:8px;color:var(--ink);width:100%;min-width:0;font-size:12px}
+.casa-lawyerist .video-search input::placeholder{color:var(--muted)}
+.casa-lawyerist .view-switch{display:flex;border:1px solid var(--line);background:var(--panel)}
+.casa-lawyerist .view-switch button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:11px 16px;min-height:44px}
+.casa-lawyerist .view-switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.casa-lawyerist .reset-map,.casa-lawyerist .clear-search{min-height:44px;border:0;background:transparent;color:var(--muted);font-size:11px;padding:10px}
+.casa-lawyerist .reset-map{margin-left:auto}
+.casa-lawyerist .topic-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 23px}
+.casa-lawyerist .topic-tabs button{border:1px solid transparent;background:transparent;color:var(--muted);min-height:40px;font-size:11px;padding:9px 15px;border-radius:2px}
+.casa-lawyerist .topic-tabs button[aria-pressed=true]{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.casa-lawyerist .explorer-layout{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:30px;align-items:start}
+.casa-lawyerist .map-shell{min-width:0;border:1px solid var(--line);background:var(--bg)}
+.casa-lawyerist .map-caption{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line);background:var(--panel);padding:15px 18px;font-size:8px;letter-spacing:.7px}
+.casa-lawyerist .map-caption>span:last-child{font-size:10px;letter-spacing:0;color:var(--muted)}
+.casa-lawyerist .video-map{position:relative;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;min-height:330px}
+.casa-lawyerist .connection-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.casa-lawyerist .connection-layer path{fill:none;stroke:var(--wire);stroke-width:1;opacity:.5;transition:stroke .15s}
+.casa-lawyerist .connection-layer path.active-wire{stroke:var(--selection);stroke-width:1.5;opacity:.8}
+.casa-lawyerist .video-nodes{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 25px;padding:36px 25px 40px}
+.casa-lawyerist .video-node{position:relative;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0;box-shadow:1px 3px 5px #0001;text-align:left;min-width:0;transform:translate(var(--drag-x,0px),var(--drag-y,0px));z-index:1;user-select:none;-webkit-user-select:none}
+.casa-lawyerist .video-node:nth-child(4n+1){translate:0 9px}
+.casa-lawyerist .video-node:nth-child(4n+3){translate:0 -6px}
+.casa-lawyerist .video-node .node-image{width:100%;aspect-ratio:1.22;object-fit:cover;object-position:center 32%;pointer-events:none;filter:none}
+.casa-lawyerist .node-copy{display:block;padding:10px 10px 12px;min-height:83px}
+.casa-lawyerist .node-label{display:flex;justify-content:space-between;gap:5px;color:var(--muted);font-size:7px;line-height:1.6;letter-spacing:.3px}
+.casa-lawyerist .node-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35;margin-top:6px;min-height:30px}
+.casa-lawyerist .video-node[aria-pressed=true]{outline:1.5px solid var(--selection);outline-offset:4px;z-index:3}
+.casa-lawyerist .node-handles{display:none;position:absolute;inset:-7px;pointer-events:none}
+.casa-lawyerist .video-node[aria-pressed=true] .node-handles{display:block}
+.casa-lawyerist .node-handles i{position:absolute;width:5px;height:5px;background:var(--panel);border:1px solid var(--selection)}
+.casa-lawyerist .node-handles i:nth-child(1){top:0;left:0}
+.casa-lawyerist .node-handles i:nth-child(2){top:0;right:0}
+.casa-lawyerist .node-handles i:nth-child(3){bottom:0;left:0}
+.casa-lawyerist .node-handles i:nth-child(4){bottom:0;right:0}
+.casa-lawyerist .video-node.is-dragging{cursor:grabbing;z-index:5;box-shadow:4px 10px 16px #0003}
+.casa-lawyerist .map-legend{display:flex;justify-content:space-between;gap:15px;font-size:8px;color:var(--muted);padding:14px 18px;border-top:1px solid var(--line);background:var(--panel)}
+.casa-lawyerist .map-legend span:first-child{display:flex;gap:8px;align-items:center}
+.casa-lawyerist .map-legend i{width:18px;height:1px;background:var(--selection)}
+.casa-lawyerist .empty-results{padding:55px 25px;text-align:center}
+.casa-lawyerist .empty-results h3{font-size:25px}
+.casa-lawyerist .empty-results p{font-size:12px;color:var(--muted)}
+.casa-lawyerist .clear-search{border-bottom:1px solid var(--line)}
+.casa-lawyerist .video-map[data-view=list]{background:var(--panel);min-height:0}
+.casa-lawyerist .video-map[data-view=list] .connection-layer{display:none}
+.casa-lawyerist .video-map[data-view=list] .video-nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:22px}
+.casa-lawyerist .video-map[data-view=list] .video-node{display:grid;grid-template-columns:75px 1fr;align-items:center;transform:none;translate:none;box-shadow:none}
+.casa-lawyerist .video-map[data-view=list] .node-image{width:75px;height:110px;aspect-ratio:auto}
+.casa-lawyerist .video-map[data-view=list] .node-copy{padding:12px;min-height:0}
+.casa-lawyerist .video-map[data-view=list] .node-label{font-size:7px}
+.casa-lawyerist .video-map[data-view=list] .node-title{font-size:12px;-webkit-line-clamp:4}
+.casa-lawyerist .video-inspector{position:sticky;top:105px;inset-inline:auto;margin:0;width:100%;max-width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:18px;overflow:visible}
+.casa-lawyerist .inspector-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:8px;letter-spacing:.8px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.casa-lawyerist .close-inspector{display:none;border:1px solid var(--line);background:transparent;color:var(--ink);width:38px;height:38px;font-size:24px;line-height:1;align-items:center;justify-content:center}
+.casa-lawyerist .selected-record{position:relative;padding-right:25px;margin-right:0}
+.casa-lawyerist .selection-disc{position:absolute;right:0;top:18%;width:90%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#171a16 0px,#171a16 3px,#43453a 4px,#171a16 5px);display:flex;align-items:center;justify-content:center;box-shadow:2px 3px 5px #0003}
+.casa-lawyerist .selection-disc:after{content:'';position:absolute;width:4px;height:4px;top:50%;left:50%;background:#181a16;border-radius:50%}
+.casa-lawyerist .selection-disc span{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#d8c09a;width:36%;aspect-ratio:1;text-align:center;color:#40392e;font-size:6px;line-height:1.8;letter-spacing:.7px}
+.casa-lawyerist .selected-screen{position:relative;width:100%;background:#171a16;box-shadow:3px 4px 7px #0003}
+.casa-lawyerist .selected-screen video{display:block;width:100%;aspect-ratio:3/4;max-height:410px;object-fit:contain;background:#171a16}
+.casa-lawyerist .selected-cover{position:absolute;inset:0;padding:0;border:0;background:#171a16;color:white;width:100%;height:100%}
+.casa-lawyerist .selected-cover img{width:100%;height:100%;object-fit:cover;object-position:center 32%}
+.casa-lawyerist .selected-cover span{position:absolute;inset:auto 0 0;padding:45px 15px 20px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(transparent,#000b);font-size:10px}
+.casa-lawyerist .selected-cover svg{width:24px;height:24px}
+.casa-lawyerist .selected-screen.is-playing .selected-cover{display:none}
+.casa-lawyerist .selection-info>span{display:block;font-size:8px;color:var(--accent);letter-spacing:.8px;margin:24px 0 12px}
+.casa-lawyerist .selection-info h3{font-size:27px;line-height:1.15;letter-spacing:-.4px}
+.casa-lawyerist .selection-info p{color:var(--muted);font-size:11px;line-height:1.7;margin:15px 0}
+.casa-lawyerist .selection-info>a{display:inline-block;font-size:11px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.casa-lawyerist .video-inspector::backdrop{background:#14231dcc;backdrop-filter:blur(5px)}
+body.modal-open{overflow:hidden}
+.casa-lawyerist .reading-spread{display:grid;grid-template-columns:.9fr 1.1fr;gap:9%;align-items:center;padding:75px 0 85px;border-top:1px solid var(--line);scroll-margin-top:110px}
+.casa-lawyerist .reading-intro{min-width:0}
+.casa-lawyerist .reading-intro h2{font-size:clamp(37px,4vw,58px);letter-spacing:-1.6px;margin:20px 0}
+.casa-lawyerist .reading-intro p{font-size:14px;line-height:1.85;color:var(--muted);max-width:420px}
+.casa-lawyerist .reading-link{display:inline-flex;align-items:center;gap:13px;margin-top:10px;padding-bottom:6px;border-bottom:1px solid var(--accent);font-size:12px}
+.casa-lawyerist .reading-footnote{display:block;font-size:9px;color:var(--muted);margin-top:15px}
+.casa-lawyerist .paper-detail{margin:0 0 30px;max-width:380px;padding:9px 9px 0;background:#f5ecdb;color:#3c4236;box-shadow:1px 3px 8px #0002;transform:rotate(-1deg)}
+.casa-lawyerist .paper-detail img{width:100%;aspect-ratio:2.5;object-fit:cover}
+.casa-lawyerist .paper-detail figcaption{font-size:8px;padding:12px 3px}
+.casa-lawyerist .reading-desk{min-width:0;background:#e9e0cd;color:#30352b;padding:24px 25px;box-shadow:2px 7px 13px #0002;transform:rotate(1deg)}
+.casa-lawyerist .desk-folio{font-size:8px;letter-spacing:.8px;border-bottom:1px solid #30352b30;padding-bottom:15px;display:block}
+.casa-lawyerist .real-book-collage{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:30px 0;align-items:center}
+.casa-lawyerist .real-book{display:block;min-width:0}
+.casa-lawyerist .real-book img{width:100%;height:auto;max-height:280px;object-fit:contain}
+.casa-lawyerist .nino-book{transform:rotate(-5deg)}
+.casa-lawyerist .gavison-book{transform:rotate(4deg)}
+.casa-lawyerist .gavison-book img{box-shadow:3px 5px 6px #0002}
+.casa-lawyerist .reading-index{grid-column:1/-1;background:#f7f1e4;padding:18px;box-shadow:1px 3px 6px #0001}
+.casa-lawyerist .reading-index>span{font-size:7px;letter-spacing:1px;color:#855a40}
+.casa-lawyerist .reading-index ol{list-style:none;padding:0;margin:13px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}
+.casa-lawyerist .reading-index li{font:15px/1.3 Georgia,serif;border-top:1px solid #30352b25;padding-top:9px}
+.casa-lawyerist .reading-index small{display:block;font:7px/1.7 Arial,sans-serif;margin-bottom:4px;color:#65715d;letter-spacing:.4px}
+.casa-lawyerist .desk-bottom{font-size:9px;border-top:1px solid #30352b30;padding-top:16px;display:flex;justify-content:space-between;gap:15px}
+.casa-lawyerist .desk-bottom a{border-bottom:1px solid #855a40;white-space:nowrap}
+.casa-lawyerist .cover-credits{font:9px/1.6 Arial,sans-serif;color:#65715d;margin-top:15px}
+.casa-lawyerist .cover-credits summary{cursor:pointer;padding:5px 0}
+.casa-lawyerist .cover-credits p{font-size:9px}
+.casa-lawyerist .cover-credits a{text-decoration:underline;text-underline-offset:3px}
+.casa-lawyerist .personal-publications{padding:30px 0 65px;border-top:1px solid var(--line);scroll-margin-top:110px}
+.casa-lawyerist .publication-label{display:flex;justify-content:space-between;gap:20px;font-size:8px;letter-spacing:1px;color:var(--muted);margin-bottom:30px}
+.casa-lawyerist .publications-copy{display:grid;grid-template-columns:1fr 1fr;gap:12%}
+.casa-lawyerist .publications-copy h2{font-size:clamp(40px,4vw,60px);letter-spacing:-1.5px}
+.casa-lawyerist .publications-copy p{font-size:14px;line-height:1.85;max-width:450px;color:var(--muted)}
+.casa-lawyerist .publication-links>a{display:grid;grid-template-columns:1fr auto;gap:3px 15px;border-top:1px solid var(--line);padding:18px 0;font-size:15px}
+.casa-lawyerist .publication-links small{grid-column:1;grid-row:2;font-size:10px;color:var(--muted)}
+.casa-lawyerist .publication-links>a>span:last-child{grid-column:2;grid-row:1/3;align-self:center}
+.casa-lawyerist .publication-links>p{font-size:11px}
+.casa-lawyerist .law-pie{display:flex;justify-content:space-between;align-items:start;gap:25px;flex-wrap:wrap;padding:30px 6%;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.casa-lawyerist .law-pie>a{border-bottom:1px solid var(--line)}
+.casa-lawyerist .photo-credits{max-width:390px;font-size:9px}
+.casa-lawyerist .photo-credits summary{cursor:pointer}
+.casa-lawyerist .photo-credits p{line-height:1.8}
+.casa-lawyerist .photo-credits a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1100px){.casa-lawyerist .explorer-layout{grid-template-columns:minmax(0,1fr) 265px;gap:20px}
+.casa-lawyerist .video-nodes{gap:40px 18px;padding:30px 20px}
+.casa-lawyerist .node-title{font-size:10px}
+.casa-lawyerist .node-copy{padding:8px;min-height:83px}
+.casa-lawyerist .selected-screen video{max-height:360px}
+.casa-lawyerist .selection-info h3{font-size:24px}
+.casa-lawyerist .network-intro{gap:8%;grid-template-columns:1.2fr .8fr}
+.casa-lawyerist .network-intro h1{font-size:61px}
+}
+@media(max-width:1000px){.casa-lawyerist .explorer-layout{grid-template-columns:1fr}
+.casa-lawyerist .desktop-hint{display:none}
+.casa-lawyerist .video-inspector:not([open]){display:none}
+.casa-lawyerist .video-inspector[open]{position:fixed;inset:4svh 4%;width:92%;max-width:480px;max-height:92svh;height:auto;overflow:auto;margin:auto;padding:20px;z-index:40;scrollbar-gutter:stable}
+.casa-lawyerist .close-inspector{display:flex}
+.casa-lawyerist .inspector-top{margin-bottom:15px;padding-bottom:12px}
+.casa-lawyerist .selected-record{padding-right:28px;max-width:310px;margin:auto}
+.casa-lawyerist .selected-screen video{max-height:54svh;aspect-ratio:3/4;width:100%}
+.casa-lawyerist .selection-info h3{font-size:24px}
+.casa-lawyerist .selection-info>span{margin-top:20px}
+.casa-lawyerist .selection-info p{margin:10px 0}
+.casa-lawyerist .reading-spread{gap:5%}
+.casa-lawyerist .network-intro h1{font-size:56px}
+}
+@media(max-width:650px){.casa-lawyerist .law{padding:0 6%;background-size:23px 23px}
+.casa-lawyerist .network-intro{grid-template-columns:1fr;padding:128px 0 35px;gap:22px}
+.casa-lawyerist .network-intro h1{font-size:48px;letter-spacing:-1.7px;margin:16px 0}
+.casa-lawyerist .network-intro p{font-size:14px;line-height:1.8;margin-bottom:12px}
+.casa-lawyerist .intro-paper{width:74%;max-width:320px;justify-self:end;transform:rotate(2deg)}
+.casa-lawyerist .intro-paper>img{aspect-ratio:2.4}
+.casa-lawyerist .intro-paper figcaption{font-size:6px;letter-spacing:.3px;padding:10px 0}
+.casa-lawyerist .video-explorer{padding:30px 0 45px;scroll-margin-top:110px}
+.casa-lawyerist .explorer-heading{display:block;margin-bottom:20px}
+.casa-lawyerist .explorer-heading h2{font-size:31px}
+.casa-lawyerist .explorer-heading p{margin:12px 0 0;max-width:none;font-size:11px}
+.casa-lawyerist .explorer-toolbar{gap:8px;flex-wrap:wrap}
+.casa-lawyerist .video-search{max-width:none;flex:1 1 100%;font-size:12px}
+.casa-lawyerist .view-switch button{min-height:40px;padding:9px 18px}
+.casa-lawyerist .reset-map{min-height:40px}
+.casa-lawyerist .topic-tabs{gap:4px;margin:14px 0 20px}
+.casa-lawyerist .topic-tabs button{font-size:10px;padding:8px 11px;min-height:37px}
+.casa-lawyerist .video-nodes{grid-template-columns:repeat(3,minmax(0,1fr));padding:27px 12px 35px;gap:32px 13px}
+.casa-lawyerist .video-node:nth-child(4n+1),.casa-lawyerist .video-node:nth-child(4n+3){translate:none}
+.casa-lawyerist .video-node:nth-child(3n+2){translate:0 8px}
+.casa-lawyerist .node-copy{padding:7px 5px 9px;min-height:89px}
+.casa-lawyerist .node-label{font-size:6px;letter-spacing:0;display:block}
+.casa-lawyerist .node-label>span:last-child{margin-left:5px}
+.casa-lawyerist .node-title{font-size:10px;line-height:1.35;-webkit-line-clamp:4;margin-top:5px}
+.casa-lawyerist .video-node .node-image{aspect-ratio:.85;object-position:center 28%}
+.casa-lawyerist .map-caption{font-size:6px;letter-spacing:.5px;padding:12px}
+.casa-lawyerist .map-caption>span:last-child{font-size:9px}
+.casa-lawyerist .map-legend{display:block;font-size:7px;line-height:1.7;padding:13px 12px}
+.casa-lawyerist .map-legend>span:last-child{display:block;margin-top:4px;padding-left:26px}
+.casa-lawyerist .video-map[data-view=list] .video-nodes{grid-template-columns:1fr;padding:16px;gap:15px}
+.casa-lawyerist .video-map[data-view=list] .video-node{grid-template-columns:80px 1fr}
+.casa-lawyerist .video-map[data-view=list] .node-image{width:80px;height:108px}
+.casa-lawyerist .video-map[data-view=list] .node-title{font-size:14px;line-height:1.4}
+.casa-lawyerist .video-map[data-view=list] .node-label{font-size:8px;display:flex}
+.casa-lawyerist .video-map[data-view=list] .node-copy{padding:12px}
+.casa-lawyerist .video-inspector[open]{padding:17px;max-height:92svh}
+.casa-lawyerist .selected-screen video{max-height:49svh}
+.casa-lawyerist .selection-info h3{font-size:24px}
+.casa-lawyerist .selection-info>span{font-size:8px;margin-top:16px}
+.casa-lawyerist .inspector-top{font-size:8px}
+.casa-lawyerist .reading-spread{grid-template-columns:1fr;gap:30px;padding:45px 0 55px}
+.casa-lawyerist .reading-intro h2{font-size:39px;letter-spacing:-1.1px}
+.casa-lawyerist .paper-detail{max-width:90%;transform:none}
+.casa-lawyerist .reading-desk{padding:22px 18px;transform:none}
+.casa-lawyerist .real-book-collage{gap:22px 20px;margin:25px 0}
+.casa-lawyerist .real-book img{max-height:220px}
+.casa-lawyerist .reading-index{padding:17px 14px}
+.casa-lawyerist .reading-index ol{gap:12px 17px}
+.casa-lawyerist .reading-index li{font-size:14px}
+.casa-lawyerist .reading-index small{font-size:6px}
+.casa-lawyerist .desk-bottom{font-size:8px;gap:12px;line-height:1.6}
+.casa-lawyerist .publications-copy{grid-template-columns:1fr;gap:20px}
+.casa-lawyerist .publications-copy h2{font-size:43px}
+.casa-lawyerist .publications-copy p{font-size:14px}
+.casa-lawyerist .publication-label{font-size:6px;letter-spacing:.5px}
+.casa-lawyerist .personal-publications{padding-bottom:45px}
+.casa-lawyerist .law-pie{padding:25px 6%;gap:18px;line-height:1.7}
+.casa-lawyerist .photo-credits{flex-basis:100%}
+}
+@media(max-width:360px){.casa-lawyerist .node-title{font-size:9px}
+.casa-lawyerist .topic-tabs button{padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){.casa-lawyerist .connection-layer path{transition:none}
+}
+.casa-lawyerist .intro-paper>img,.casa-lawyerist .paper-detail img{height:auto}
+.casa-lawyerist .video-explorer,.casa-lawyerist .reading-spread,.casa-lawyerist .personal-publications{scroll-margin-top:0}
+.casa-lawyerist .video-node .node-image{display:none}
+.casa-lawyerist .video-node{--cover:var(--panel);--tinta:var(--ink);--tenue:var(--muted);background:var(--cover);color:var(--tinta);overflow:hidden;transition:box-shadow .18s,border-color .18s}
+.casa-lawyerist .video-node[data-topic="Argumentación"],.casa-lawyerist .video-node[data-topic="Lecturas"],.casa-lawyerist .video-node[data-topic="Tecnología"]{--cover:var(--paper);--tinta:#29352f;--tenue:#5b645e}
+.casa-lawyerist .video-node[data-topic="Derecho"]{--glifo:"§"}
+.casa-lawyerist .video-node[data-topic="Argumentación"]{--glifo:"¶"}
+.casa-lawyerist .video-node[data-topic="Lecturas"]{--glifo:"“"}
+.casa-lawyerist .video-node[data-topic="Economía"]{--glifo:"%"}
+.casa-lawyerist .video-node[data-topic="Tecnología"]{--glifo:"@"}
+.casa-lawyerist .video-node::after{content:var(--glifo,"§");position:absolute;right:8%;top:17%;font:400 clamp(56px,6.2vw,104px)/1 Georgia,"Times New Roman",serif;color:var(--tinta);opacity:.09;pointer-events:none}
+.casa-lawyerist .video-map:not([data-view=list]) .video-node{display:flex;aspect-ratio:.8}
+.casa-lawyerist .video-map:not([data-view=list]) .node-copy{display:flex;flex-direction:column;width:100%;min-height:0;padding:clamp(9px,1vw,15px) clamp(9px,1vw,15px) clamp(11px,1.15vw,17px)}
+.casa-lawyerist .node-label{color:var(--tenue);font-size:clamp(8px,.62vw,10px);letter-spacing:.07em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--tinta) 18%,transparent)}
+.casa-lawyerist .video-map:not([data-view=list]) .node-label{display:flex}
+.casa-lawyerist .node-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,1.3vw,20px);line-height:1.16;letter-spacing:-.01em;margin-top:auto;min-height:0;-webkit-line-clamp:5;color:var(--tinta)}
+.casa-lawyerist .video-node:hover{box-shadow:2px 8px 14px #0002}
+.casa-lawyerist .video-map[data-view=list] .video-node{grid-template-columns:1fr}
+.casa-lawyerist .video-map[data-view=list] .video-node::after{font-size:44px;top:50%;translate:0 -50%;right:14px}
+.casa-lawyerist .video-map[data-view=list] .node-title{font-size:16px;margin-top:8px}
+.casa-lawyerist .video-map[data-view=list] .node-label{font-size:9px;border-bottom:0;padding-bottom:0}
+.casa-lawyerist .eyebrow,.casa-lawyerist .map-legend span,.casa-lawyerist .paper-detail figcaption,.casa-lawyerist .reading-footnote,.casa-lawyerist .desk-folio,.casa-lawyerist .reading-index>span,.casa-lawyerist .desk-bottom>*,.casa-lawyerist .cover-credits,.casa-lawyerist .cover-credits p,.casa-lawyerist .photo-credits summary,.casa-lawyerist .photo-credits p,.casa-lawyerist .inspector-top span,.casa-lawyerist .selection-info span{font-size:11px!important}
+.casa-lawyerist .intro-paper figcaption span,.casa-lawyerist .map-caption span,.casa-lawyerist .publication-label span,.casa-lawyerist .reading-index li small{font-size:10px!important}
+.casa-lawyerist .topic-tabs button,.casa-lawyerist .personal-publications a small,.casa-lawyerist .law-pie>span,.casa-lawyerist .law-pie>a{font-size:12px!important}
+.casa-lawyerist .cover-credits,.casa-lawyerist .cover-credits a,.casa-lawyerist .cover-credits summary{color:#4c5746}
+@media(max-width:650px){.casa-lawyerist .intro-paper figcaption span{font-size:9px!important;letter-spacing:.02em}
+.casa-lawyerist .map-caption span,.casa-lawyerist .publication-label span{letter-spacing:.04em}
+.casa-lawyerist .node-label{font-size:8.5px!important;letter-spacing:0}
+.casa-lawyerist .topic-tabs button{min-height:44px}
+.casa-lawyerist .video-map:not([data-view=list]) .video-node:is([data-topic="Argumentación"],[data-topic="Tecnología"]) .node-label>span:last-child{display:none}
+}
+@media(max-width:900px){.casa-lawyerist .intro-link,.casa-lawyerist .reading-link,.casa-lawyerist .desk-bottom a,.casa-lawyerist .law-pie>a{position:relative}
+.casa-lawyerist :is(.intro-link,.reading-link,.desk-bottom a,.law-pie>a)::after{content:"";position:absolute;inset:-9px -6px}
+}
+.casa-lawyerist .selected-screen:not(.is-playing) video{visibility:hidden}
+.casa-lawyerist{--fondo:var(--bg)}
+.casa-lawyerist .law{position:relative}
+.casa-lawyerist>.lengueta{font-family:var(--letra);color:var(--ink)}
+.casa-lawyerist .law-pie{max-width:1600px;margin:auto}
