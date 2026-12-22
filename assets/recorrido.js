@@ -73,8 +73,10 @@
       if (!raiz.classList.contains('con-escena')) return;
       const r = el.getBoundingClientRect(), p = entre(-r.top / (r.height - vh)), q = entre(p / .84), c = .87 * (1 - Math.pow(1 - q, 1.6)), s = $('.salon', el);
       const ab = Math.pow(tramo(c, .54, .8), 1.7); camara(el, c, ab); amanecer(el, r, vh);
-      V(el, { a: tramo(ab, 0, .02), t: tramo(p, .02, .2), l: tramo(p, .72, .88) * .93, k: tramo(p, .8, .92) });
-      s.style.setProperty('--corte', (73.6 - 20.4 / (1 - c)).toFixed(2) + '%');
+      V(el, { a: tramo(ab, .004, .03), t: tramo(p, .02, .2), l: tramo(p, .72, .88) * .93, k: tramo(p, .8, .92) });
+      el.classList.toggle('pasado', p > .12);
+      s.style.setProperty('--corte', Math.max(-60, 73.6 - 20.4 / (1 - c)).toFixed(2) + '%');
+      const W = s.offsetWidth, m = .452 * W - raton.ax * 9 / (1 - c), g = ab * innerWidth * .75; s.style.setProperty('--iz', (m - g).toFixed(1) + 'px'); s.style.setProperty('--de', (m + g).toFixed(1) + 'px');
     },
     noche(el, vh) {
       if (!raiz.classList.contains('con-escena')) return;
@@ -131,7 +133,7 @@
   /* ── Ir a una casa o a una parte de ella */
   function ir(id, ancla, foco) {
     const c = casas.find(x => x.id === id); if (!c) return false;
-    const el = ancla && document.getElementById(ancla), y = el && c.el.contains(el) ? c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - barra.offsetHeight - (el.matches('.casa,.serv,section') ? 0 : 24) : c.y;
+    const el = ancla && document.getElementById(ancla), y = el && c.el.contains(el) ? c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - barra.offsetHeight - (el.matches('.serv') && innerWidth <= 900 ? $('.es-guia', c.el).offsetHeight : 0) - (el.matches('.casa,.serv,section') ? 0 : 24) : c.y;
     const lejos = Math.abs(y - scrollY) > innerHeight * 2.2, salta = () => scrollTo({ top: Math.max(0, y), behavior: 'instant' });
     if (menos.matches) salta(); else if (!lejos) scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); else if (document.startViewTransition) document.startViewTransition(() => { salta(); mover(); }); else salta();
     if (foco) { const t = el || c.el; if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
@@ -150,7 +152,7 @@
     const c = casas.find(x => x.id === 'cierre'); if (c) { e.preventDefault(); scrollTo({ top: c.y + c.h - innerHeight, behavior: 'instant' }); }
   });
   document.addEventListener('focusin', e => {   // lo que recibe el foco no queda debajo del pliego siguiente
-    const c = de(e.target); if (!c) return; const s = c.el.nextElementSibling; if (!s) return; const t = s.getBoundingClientRect().top, r = e.target.getBoundingClientRect();
+    const c = de(e.target); if (!c) return; const oculto = e.target.closest('.pasado .titulo'); if (oculto) { scrollTo({ top: c.y, behavior: 'instant' }); return; } const s = c.el.nextElementSibling; if (!s) return; const t = s.getBoundingClientRect().top, r = e.target.getBoundingClientRect();
     if (t < innerHeight && r.bottom > t && r.height < innerHeight) scrollTo({ top: c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' });
   });
 

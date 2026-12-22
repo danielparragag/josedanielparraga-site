@@ -262,6 +262,7 @@ body.modal-open{overflow:hidden}
 @media(max-width:900px){.casa-lawyerist .intro-link,.casa-lawyerist .reading-link,.casa-lawyerist .desk-bottom a,.casa-lawyerist .law-pie>a{position:relative}
 .casa-lawyerist :is(.intro-link,.reading-link,.desk-bottom a,.law-pie>a)::after{content:"";position:absolute;inset:-9px -6px}
 }
+.casa-lawyerist .selected-screen:not(.is-playing) video{visibility:hidden}
 .casa-lawyerist{--fondo:var(--bg)}
 .casa-lawyerist .law{position:relative}
 .casa-lawyerist>.lengueta{font-family:var(--letra);color:var(--ink)}
