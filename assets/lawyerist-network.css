@@ -46,3 +46,20 @@ main{max-width:1600px;margin:auto;padding:0 6%;background-image:linear-gradient(
 .video-map[data-view=list] .video-node::after{font-size:44px;top:50%;translate:0 -50%;right:14px}
 .video-map[data-view=list] .node-title{font-size:16px;margin-top:8px}
 .video-map[data-view=list] .node-label{font-size:9px;border-bottom:0;padding-bottom:0}
+
+/* 22 dic 2026 · Letra que se lee y botones que se alcanzan con el dedo. El estilo queda igual. */
+.eyebrow,.map-legend span,.paper-detail figcaption,.reading-footnote,.desk-folio,.reading-index>span,.desk-bottom>*,.cover-credits,.cover-credits p,.photo-credits summary,.photo-credits p,.inspector-top span,.selection-info span{font-size:11px!important}
+.intro-paper figcaption span,.map-caption span,.publication-label span,.reading-index li small{font-size:10px!important}
+.topic-tabs button,.personal-publications a small,footer>span,footer>a{font-size:12px!important}
+.cover-credits,.cover-credits a,.cover-credits summary{color:#4c5746}
+@media(max-width:650px){
+  .intro-paper figcaption span{font-size:9px!important;letter-spacing:.02em}
+  .map-caption span,.publication-label span{letter-spacing:.04em}
+  .node-label{font-size:8.5px!important;letter-spacing:0}
+  .topic-tabs button{min-height:44px}
+  .video-map:not([data-view=list]) .video-node:is([data-topic="Argumentación"],[data-topic="Tecnología"]) .node-label>span:last-child{display:none}
+}
+@media(max-width:900px){
+  .personal-wordmark,.menu-toggle,.theme-toggle,.intro-link,.reading-link,.desk-bottom a,footer>a{position:relative}
+  :is(.personal-wordmark,.menu-toggle,.theme-toggle,.intro-link,.reading-link,.desk-bottom a,footer>a)::after{content:"";position:absolute;inset:-9px -6px}
+}

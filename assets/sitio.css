@@ -900,6 +900,7 @@ nav.menu-open .links{animation:menu-baja .2s ease-out}
 .menu-toggle span{transition:transform .18s ease-out}
 .menu-toggle[aria-expanded=true] span:first-child{transform:translateY(3.5px) rotate(45deg)}
 .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+@media(max-width:900px){.t-acc .text-link{min-height:44px;display:inline-flex;align-items:center}.ed-tabla .ed-enlace{position:relative}.ed-tabla .ed-enlace::after{content:"";position:absolute;inset:-10px -6px}}
 body nav.menu-open .links .theme-toggle.en-barra{display:grid!important;position:absolute;margin:0}
 body:not(.page-personal) nav.menu-open .links>.button.en-barra{position:absolute;margin:0;min-height:44px;font-size:14px!important}
 @media(max-width:900px){body:not(.page-personal) nav.menu-open .links>.button.en-barra{font-size:13px!important}}
