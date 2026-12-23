@@ -104,7 +104,7 @@
     { const s = Math.max(W / ab.hw, vh / ab.hh) * 1.03; o.en.entrada = { x: ab.x + ab.hx + ab.hw / 2, y: ab.y + ab.hh / 2 + nav / 2 / s, s, c: 0, b: 1 }; }
     { const x = ap.hx + ap.lx + ap.lw / 2, y = ap.ly + ap.lh / 2, s = Math.max(W / 2 / Math.min(x - ap.hx, ap.hx + ap.hw - x), H / 2 / Math.min(y, ap.hh - y)) * 1.01, meta = W < vh ? W * 1.62 : Math.min(W * .86, H * .92 * 1.6); o.en.pantalla = { x: ap.x + x, y: ap.y + y, s, c: 2 * (1 - 1 / Math.max(1, meta / (ap.lw * .30522 * s))), b: 0 }; }
     const t = $('[data-escena=patio] .tabla', el.parentElement);   // dónde queda cada plano de la sala cuando el patio termina
-    if (t) $$('.pl.es-v', t).forEach((p, i) => { const z = +p.dataset.z, e = +p.dataset.d / (z - FIN), w = p.offsetWidth, h = p.offsetHeight, cy = t.offsetTop + p.offsetTop + h * .684; ab.pl[i].fin = { w: w * e, x: t.offsetLeft + p.offsetLeft + w / 2, y: cy - h * .184 * e, d: z - FIN }; });
+    if (t) $$('.pl.es-v:not(.previa)', t).forEach((p, i) => { const z = +p.dataset.z, e = +p.dataset.d / (z - FIN), w = p.offsetWidth, h = p.offsetHeight, cy = t.offsetTop + p.offsetTop + h * .684; ab.pl[i].fin = { w: w * e, x: t.offsetLeft + p.offsetLeft + w / 2, y: cy - h * .184 * e, d: z - FIN }; });
     return (el._obra = o);
   }
   const QUEMA = [[243, 220, 166], [226, 139, 62], [120, 38, 10], [11, 10, 9]];   // la luz se quema y se apaga, como el final de un rollo
@@ -275,7 +275,12 @@
     const lista = i => i.complete && i.naturalWidth > 0, pinta = i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { i.decoding = 'sync'; });
     const llega = i => lista(i) ? pinta(i) : new Promise(si => { i.addEventListener('load', () => pinta(i).then(si), { once: true }); i.addEventListener('error', si, { once: true }); });
     const cuando = (e, is) => { if (!e || !is.length) return; e.style.opacity = '0'; Promise.all(is.map(llega)).then(() => { e.style.opacity = ''; }); };
-    $$('.pv,.salon .pl', casa).forEach(e => cuando(e, $$('img', $('.es-app', e.parentElement) ? e.parentElement : e)));   // el escritorio, entero: el monitor no se ve vacío
+    $$('.pv', casa).forEach(e => cuando(e, $$('img', $('.es-app', e.parentElement) ? e.parentElement : e)));   // el escritorio, entero: el monitor no se ve vacío
+    $$('.salon', casa).forEach(s => {   // la sala llega entera: hasta tener los cuatro planos se ve la lámina liviana
+      const v = $$('.es-v:not(.previa)', s), is = v.flatMap(e => $$('img', e)); if (!is.length) return;
+      v.forEach(e => { e.style.opacity = '0'; });
+      Promise.all(is.map(llega)).then(() => { v.forEach(e => { e.style.opacity = ''; }); setTimeout(() => $$('.previa', s).forEach(e => { e.style.display = 'none'; }), 700); });
+    });
     $$('.tabla', casa).forEach(t => cuando(t, $$('img', t).filter(i => !i.closest('.salon'))));
   }
   function vida(casa) {
@@ -327,7 +332,7 @@
     vida(entrada); if ($('.casa-cierre')) vida($('.casa-cierre')); raiz.classList.add('listo'); medir(); subrayar();
     if (location.hash.length > 1) requestAnimationFrame(() => ir(entrada.dataset.casa, decodeURIComponent(location.hash.slice(1))));
     // Primero se pinta la casa por la que se entró; las demás llegan apenas termina de cargar o con el primer gesto
-    let ya = false; const empezar = () => { if (ya) return; ya = true; armar(); };
+    let ya = false; const empezar = () => { if (ya) return; ya = true; $$('.salon', entrada).forEach(tarde); armar(); };
     if (document.readyState === 'complete') empezar(); else addEventListener('load', () => setTimeout(empezar, 60), { once: true });
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, empezar, { once: true, passive: true }));
   } else { raiz.classList.add('sin-anillo', 'listo'); }
