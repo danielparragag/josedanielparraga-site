@@ -80,7 +80,7 @@
     },
     noche(el, vh) {
       if (!raiz.classList.contains('con-escena')) return;
-      const r = el.getBoundingClientRect(); camara(el, .2 * (1 - tramo(vh - r.top, 0, vh)));
+      const r = el.getBoundingClientRect(), c = .2 * (1 - tramo(vh - r.top, 0, vh)); camara(el, c); $('.salon', el).style.setProperty('--corte', (73.6 - 20.4 / (1 - c)).toFixed(2) + '%');
     },
     ventana(el, vh) {   // un arco: la cámara va de una vista a otra de la misma lámina
       if (!raiz.classList.contains('con-escena')) return;
@@ -94,6 +94,13 @@
       const mx = r.width / 2 / W + .015, my = r.height / 2 / H + .015; cx = Math.max(mx, Math.min(1 - mx, cx)); cy = Math.max(my, Math.min(1 - my, cy));
       const bx = vs[0][0], by = vs[0][1], sube = entre((r.top + r.height / 2) / vh, -.5, 1.5) - .5;
       planosV(el).forEach(q => { const f = 1 + .13 * (1 / q.z - 1); poner3(q, (bx - cx) * W * f - raton.ax * 5 / q.z, (by - cy) * H * f + (vs.length > 1 ? 0 : -sube * 16 / q.z) - raton.ay * 3 / q.z, 1.03 + .02 / q.z); });
+    },
+    equipo(el, vh) {   // se camina hacia el escritorio hasta que la pantalla de la aplicación llena la vista
+      if (!raiz.classList.contains('con-escena')) return;
+      const r = el.getBoundingClientRect(), p = entre(-r.top / (r.height - vh)), w = $('.lam', el).offsetWidth * .30522, vw = innerWidth;
+      const meta = vw < vh ? vw * 1.62 : Math.min(vw * .86, (vh - barra.offsetHeight) * .92 * 1.6), e = Math.max(1, meta / w), q = tramo(p, .06, .8), s = q * q * (3 - 2 * q), c = 2 * (1 - 1 / e) * s, sube = s * (vh * .58 - (barra.offsetHeight + (vh - barra.offsetHeight) * .49));
+      planosV(el).forEach(k => { const d = k.z - c; k.n.style.visibility = d < .12 ? 'hidden' : ''; if (d >= .12) poner3(k, -raton.ax * 6 / d, -raton.ay * 4 / d - sube, k.z / d); });
+      V(el, { t: tramo(p, .12, .36) });
     },
     rotonda(el, vh) {
       const r = el.getBoundingClientRect(), l = $('.lam', el), p = entre(-r.top / (r.height - vh)), T = Math.max(0, l.offsetHeight - vh); V(el, { p });
@@ -157,7 +164,15 @@
   });
 
   /* ── Lo que cada casa necesita al entrar */
+  /* Cada plano aparece entero, con su sombra, cuando sus imágenes ya están; con conexión lenta la sombra llegaría sola. La fachada aparece completa */
+  function esperar(casa) {
+    const lista = i => i.complete && i.naturalWidth > 0, llega = i => new Promise(si => { if (lista(i)) return si(); const fin = () => i.decode ? i.decode().then(si, si) : si(); i.addEventListener('load', fin, { once: true }); i.addEventListener('error', si, { once: true }); });
+    const cuando = (e, is) => { if (!e || is.every(lista)) return; e.style.opacity = '0'; Promise.all(is.map(llega)).then(() => { e.style.opacity = ''; }); };
+    $$('.pv,.salon .pl', casa).forEach(e => cuando(e, $$('img', e)));
+    $$('.tabla', casa).forEach(t => cuando(t, $$('img', t).filter(i => !i.closest('.salon'))));
+  }
   function vida(casa) {
+    esperar(casa);
     $$('[data-escena]', casa).forEach(el => { const f = ESCENAS[el.dataset.escena]; if (f) escenas.push([el, f]); });
     $$('.ver-pieza', casa).forEach(b => b.addEventListener('click', () => {
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
@@ -194,7 +209,7 @@
   }
   function tapaEscena() {
     $$('[data-escena=patio]', tapa).forEach(el => {
-      $$('.pl', el).forEach(n => { n.style.transform = ''; n.style.visibility = ''; }); $('.salon', el).style.cssText = ''; V(el, { t: 0, l: 0, k: 0, a: 0 }); el._antes = true; el.classList.toggle('lejos', false);
+      $$('.pl', el).forEach(n => { n.style.transform = ''; n.style.visibility = ''; n.style.opacity = ''; }); $('.salon', el).style.cssText = ''; V(el, { t: 0, l: 0, k: 0, a: 0 }); el._antes = true; el.classList.toggle('lejos', false);
       escenas.push([el, (e, vh) => amanecer(e, e.getBoundingClientRect(), vh)]);
     });
   }
@@ -202,12 +217,12 @@
   tema(valido(elegido) ? elegido : sistema.matches ? 'dark' : 'light');
   if (entrada) {
     if ('scrollRestoration' in history && !/reload/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) history.scrollRestoration = 'auto';
-    vida(entrada); medir(); subrayar();
+    vida(entrada); if ($('.casa-cierre')) vida($('.casa-cierre')); raiz.classList.add('listo'); medir(); subrayar();
     if (location.hash.length > 1) requestAnimationFrame(() => ir(entrada.dataset.casa, decodeURIComponent(location.hash.slice(1))));
     // Primero se pinta la casa por la que se entró; las demás llegan apenas termina de cargar o con el primer gesto
     let ya = false; const empezar = () => { if (ya) return; ya = true; armar(); };
     if (document.readyState === 'complete') empezar(); else addEventListener('load', () => setTimeout(empezar, 60), { once: true });
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, empezar, { once: true, passive: true }));
-  } else { raiz.classList.add('sin-anillo'); }
+  } else { raiz.classList.add('sin-anillo', 'listo'); }
   if (document.fonts) document.fonts.ready.then(() => { medir(); subrayar(); }); addEventListener('load', () => { medir(); subrayar(); });
 })();
