@@ -267,3 +267,9 @@ body.modal-open{overflow:hidden}
 .casa-lawyerist .law{position:relative}
 .casa-lawyerist>.lengueta{font-family:var(--letra);color:var(--ink)}
 .casa-lawyerist .law-pie{max-width:1600px;margin:auto}
+/* Legible y fácil de tocar, con el mismo estilo */
+.casa-lawyerist :is(.eyebrow,.map-legend span,.paper-detail figcaption,.reading-footnote,.desk-folio,.reading-index>span,.desk-bottom>*,.cover-credits,.cover-credits p,.photo-credits summary,.photo-credits p,.inspector-top span,.selection-info span,.selection-info p,.selection-info>a,.intro-paper figcaption span,.map-caption span,.publication-label span,.publication-links small,.publication-links>p,.reading-index li small,.explorer-heading p,.explorer-heading p span,.reset-map,.clear-search,.view-switch button,.topic-tabs button,.selected-cover>span){font-size:12px!important}
+.casa-lawyerist .node-label{font-size:11px!important;letter-spacing:.02em}
+.casa-lawyerist :is(.intro-link,.reading-link,.desk-bottom a,.cover-credits summary,.photo-credits summary,.selection-info>a){position:relative}
+.casa-lawyerist :is(.intro-link,.reading-link,.desk-bottom a,.cover-credits summary,.photo-credits summary,.selection-info>a)::after{content:"";position:absolute;inset:-11px -6px}
+@media(max-width:650px){.casa-lawyerist .intro-paper figcaption span{font-size:9px!important}.casa-lawyerist .node-label{font-size:10.5px!important;letter-spacing:0;text-transform:none}}

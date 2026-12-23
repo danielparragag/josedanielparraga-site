@@ -95,7 +95,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .titulo h1{font-size:clamp(40px,min(4.75vw,8.4svh),74px)}
 .titulo .sub,.lema .sub{margin:16px auto 0!important;color:var(--tinta);max-width:31em}
 .titulo .acc{margin-top:22px}
-.luz{z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 62%,#FFF9EE 0,var(--fondo) 62%)}[data-escena=patio] .foso::after{content:"";position:absolute;z-index:1;inset:58% 0 0;pointer-events:none;background:linear-gradient(transparent,var(--fondo) 94%);opacity:0}.con-escena [data-escena=patio] .foso::after{opacity:var(--k,0)}
+.luz{z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 62%,#FFF9EE 0,var(--fondo) 62%)}[data-escena=patio] .bruma{position:absolute;z-index:1;inset:58% 0 0;pointer-events:none;background:linear-gradient(transparent,var(--fondo) 94%);opacity:0}.con-escena [data-escena=patio] .bruma{opacity:var(--k,0)}
 .lema{position:absolute;inset:var(--nav) 0 0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--pag)}
 .con-escena [data-escena=patio]{height:380vh;height:380svh}
 .con-escena [data-escena=patio] .foso{position:sticky;top:0}
@@ -163,7 +163,7 @@ html:not(.con-escena) .lema{position:relative;inset:auto;z-index:3;padding-block
 .retrato::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #0B1A1422,inset 0 3px 5px #0B1A1433,inset 0 22px 44px -10px #0B1A1455,inset 16px 0 38px -18px #0B1A1455}
 .ficha h2{font-size:clamp(29px,3.1vw,46px);line-height:1.06;letter-spacing:-.034em;font-weight:650}.cargo{margin-top:8px!important;color:var(--cobre);font-weight:600}
 .ficha dl{margin-top:28px!important}.ficha dl>div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--linea)}.ficha dt{font-weight:600}.ficha dd{color:var(--gris)}
-.pie a{display:inline-flex;align-items:center;min-height:32px}
+.pie a{display:inline-flex;align-items:center;min-height:44px}
 .ficha dd a,.chico a,.lectura a,.faq p a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#CE8D58}
 .faq{max-width:780px;margin-inline:auto}.faq details{border-top:1px solid var(--linea)}.faq details:last-child{border-bottom:1px solid var(--linea)}
 .faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 0;font-size:clamp(18px,1.45vw,20px);line-height:1.35;font-weight:600;letter-spacing:-.012em;cursor:pointer}
