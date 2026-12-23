@@ -166,8 +166,10 @@
   /* ── Lo que cada casa necesita al entrar */
   /* Cada plano aparece entero, con su sombra, cuando sus imágenes ya están; con conexión lenta la sombra llegaría sola. La fachada aparece completa */
   function esperar(casa) {
-    const lista = i => i.complete && i.naturalWidth > 0, llega = i => new Promise(si => { if (lista(i)) return si(); const fin = () => i.decode ? i.decode().then(si, si) : si(); i.addEventListener('load', fin, { once: true }); i.addEventListener('error', si, { once: true }); });
-    const cuando = (e, is) => { if (!e || is.every(lista)) return; e.style.opacity = '0'; Promise.all(is.map(llega)).then(() => { e.style.opacity = ''; }); };
+    // «Cargada» no basta: guardada en el navegador llega completa pero sin descomprimir, y la sombra, más liviana, se pinta primero
+    const lista = i => i.complete && i.naturalWidth > 0, pinta = i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { i.decoding = 'sync'; });
+    const llega = i => lista(i) ? pinta(i) : new Promise(si => { i.addEventListener('load', () => pinta(i).then(si), { once: true }); i.addEventListener('error', si, { once: true }); });
+    const cuando = (e, is) => { if (!e || !is.length) return; e.style.opacity = '0'; Promise.all(is.map(llega)).then(() => { e.style.opacity = ''; }); };
     $$('.pv,.salon .pl', casa).forEach(e => cuando(e, $$('img', e)));
     $$('.tabla', casa).forEach(t => cuando(t, $$('img', t).filter(i => !i.closest('.salon'))));
   }
