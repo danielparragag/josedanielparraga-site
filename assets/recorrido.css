@@ -97,6 +97,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .titulo .acc{margin-top:22px}
 .con-escena [data-escena=patio]{height:380vh;height:380svh}
 .con-escena [data-escena=patio] .foso{position:sticky;top:0}
+.tactil .som{display:none}.con-js.tactil :is(.pl,.pv,.salon,.tabla){transition:none}
 .con-escena .pl img{will-change:transform}.lejos .tabla,.lejos .lam{visibility:hidden}
 .con-escena .titulo{opacity:calc(1 - var(--t,0)*1.15);transform:translateY(calc(var(--t,0)*-9vh))}.con-escena .es-noche .titulo{opacity:1;transform:none}.con-escena .pasado .titulo{pointer-events:none}.con-escena .amanece .titulo{opacity:calc(1 - var(--v,0)*1.6)}
 /* Sin animacion, en pantallas bajas o sin guion: el patio quieto */

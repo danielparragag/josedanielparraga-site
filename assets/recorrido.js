@@ -234,8 +234,10 @@
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
   addEventListener('scroll', pedir, { passive: true });
   let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } talla++; alto(); subrayar(); pedir(); });
+  // Safari cierra la página en el teléfono si las láminas en movimiento piden demasiada memoria: ahí las escenas van quietas
+  const tactil = matchMedia('(pointer:coarse)').matches; raiz.classList.toggle('tactil', tactil);
   const alto = () => {
-    const con = !menos.matches && innerHeight >= 600 && !!window.CSS && CSS.supports('height', '100svh') && CSS.supports('width', '1cqw');
+    const con = !menos.matches && !tactil && innerHeight >= 600 && !!window.CSS && CSS.supports('height', '100svh') && CSS.supports('width', '1cqw');
     if (!con && raiz.classList.contains('con-escena')) $$('.pl,.pv,.salon,.corte .foso,.abre,.cierra,.texto,.marca,.soy,.fotograma,.pie-toma').forEach(n => { n.style.transform = n.style.visibility = n.style.clipPath = n.style.opacity = ''; });   // quieta desde aquí: sin rastro del último cuadro
     raiz.classList.toggle('con-escena', con);
   };
