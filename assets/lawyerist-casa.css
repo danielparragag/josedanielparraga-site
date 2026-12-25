@@ -70,6 +70,6 @@
 }
 @media(max-width:620px){.tira{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}html:not(.con-escena) .toma{grid-template-columns:minmax(0,1fr)}}
 @media(max-aspect-ratio:1/1){
-  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.proyector .lam{left:calc(50% - .36*var(--w));bottom:9%}
+  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.proyector .lam{left:calc(50% - .335*var(--w));bottom:9%}
   .con-escena .fotograma{--fh:min(52svh,94vw);top:calc(var(--nav) + 3svh)}.con-escena .toma .pie-toma{left:22px!important;right:22px!important;width:auto;top:auto;bottom:calc(clamp(24px,4svh,50px) + var(--mas,0px));translate:none;min-height:26svh}
 }
