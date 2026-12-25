@@ -99,9 +99,9 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .con-escena [data-escena=patio] .foso{position:sticky;top:0}
 .tactil .som{display:none}.con-js.tactil :is(.pl,.pv,.salon,.tabla){transition:none}
 /* En el teléfono y en Safari las escenas se dibujan en un lienzo: las láminas sueltas no se muestran y la altura cuenta con la barra de Safari recogida */
-.lienzo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .45s}html:not(.con-lienzo) .lienzo{display:none}.corte .lienzo{z-index:1}
-.con-lienzo :is(.tabla,.lam)>:not(.plana){visibility:hidden}.con-lienzo .velo{display:none}[data-theme=dark].con-lienzo .celda:not(.viva):not(.c-lawyerist) .velo{display:block;visibility:visible}.con-lienzo :is(.pl,.pv) :is(img,picture){display:none}
-.con-lienzo .teatro .foso,.con-lienzo :is(.corte,.rotonda,.proyector,.cinta) .foso{height:100vh;height:100lvh}.con-lienzo .plano{will-change:transform}.con-lienzo .tabla{--W:max(110.6vw,calc(100vh*1.667),calc(560px*1.667));--W:max(110.6vw,calc(100lvh*1.667),calc(560px*1.667))}
+.lienzo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .45s}html:not(.con-lienzo) .lienzo{display:none}
+.con-lienzo :is(.tabla,.lam)>*{visibility:hidden}.con-lienzo .velo{display:none}.con-lienzo .celda .hueco{background:none}.con-lienzo :is(.pl,.pv) :is(img,picture){display:none}
+.con-lienzo .teatro .foso,.con-lienzo :is(.corte,.rotonda,.proyector,.cinta) .foso{height:100vh;height:100lvh}.con-lienzo :is(.plano,.corte .texto,.corte .letrero){will-change:transform}.con-lienzo :is(.obra,.suelo){visibility:hidden}.con-lienzo :is(.celda,.celda .muro-t){background:none}.con-lienzo .tabla{--W:max(110.6vw,calc(100vh*1.667),calc(560px*1.667));--W:max(110.6vw,calc(100lvh*1.667),calc(560px*1.667))}
 .con-escena .pl img{will-change:transform}.lejos .tabla,.lejos .lam{visibility:hidden}
 .con-escena .titulo{opacity:calc(1 - var(--t,0)*1.15);transform:translateY(calc(var(--t,0)*-9vh))}.con-escena .es-noche .titulo{opacity:1;transform:none}.con-escena .pasado .titulo{pointer-events:none}.con-escena .amanece .titulo{opacity:calc(1 - var(--v,0)*1.6)}
 /* Sin animacion, en pantallas bajas o sin guion: el patio quieto */
@@ -163,8 +163,8 @@ html:not(.con-escena) :is(.corte,.cinta) .foso{height:auto;min-height:0;overflow
 .con-escena .cierra{pointer-events:none;opacity:0}.con-escena .fin .cierra{pointer-events:auto}
 .con-escena .planta{display:grid;grid-template:repeat(2,27px)/repeat(3,40px);gap:3px;position:absolute;z-index:3;left:var(--pag);bottom:clamp(20px,4svh,40px);padding:5px;background:#0B0B0C;box-shadow:0 0 0 1px #FFFFFF2e;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.con-escena .cerca .planta{opacity:1;visibility:visible}
 .planta a{background:#3A3A3C;transition:background-color .3s}.planta a:hover{background:#6A625B}.planta .p-academy{grid-area:1/3/3/4;background:#1F4A38}.planta a[aria-current]{background:#CE8D58!important}
-.vertical .hueco{inset:0 0 42%!important}.vertical .c-academy .hueco{inset:0 0 calc(.42*var(--ch))!important}
-.vertical .muro-t{inset:58% 0 0!important;padding-inline:22px;justify-content:flex-start;padding-top:24px}.vertical .c-academy .muro-t{inset:auto 0 0!important;height:calc(.42*var(--ch));gap:.75em}.vertical .c-academy .texto{height:auto;display:block}
+.vertical .hueco{inset:0 0 calc(42% + .58*var(--mas,0px))!important}.vertical .c-academy .hueco{inset:0 0 calc(.42*var(--ch) + .58*var(--mas,0px))!important}
+.vertical .muro-t{inset:calc(58% - .58*var(--mas,0px)) 0 0!important;padding-inline:22px;justify-content:flex-start;padding-top:24px}.vertical .c-academy .muro-t{inset:auto 0 0!important;height:calc(.42*var(--ch) + .58*var(--mas,0px));gap:.75em}.vertical .c-academy .texto{height:auto;display:block}
 .vertical .texto h3{font-size:clamp(27px,7.4vw,40px);margin-bottom:12px!important}.vertical .texto p{font-size:clamp(16px,4.2vw,21px);line-height:1.42}.vertical .texto p+p{margin-top:.55em!important}.vertical .texto .enlace{margin-top:6px}
 .vertical .planta{left:auto;right:18px;bottom:16px;grid-template:repeat(2,26px)/repeat(3,34px)}
 @media(max-height:760px) and (max-aspect-ratio:1/1){.con-escena .planta{display:none}}

@@ -64,6 +64,10 @@
   addEventListener('pointermove', e => { if (!fino.matches || menos.matches) return; raton.x = e.clientX / innerWidth * 2 - 1; raton.y = e.clientY / innerHeight * 2 - 1; pedir(); }, { passive: true });
   // En la computadora cada plano es una pieza que mueve el navegador. En el teléfono y en Safari solo se anota dónde va: lo dibuja el lienzo
   const tactil = matchMedia('(pointer:coarse)').matches, pinto = tactil || /Apple/.test(navigator.vendor); let lienzos = false; raiz.classList.toggle('tactil', tactil);
+  // En el teléfono la barra del navegador se esconde y vuelve: las escenas cuentan siempre con la pantalla más alta, y lo que se lee queda por encima de la barra
+  const vara = document.createElement('i'); vara.setAttribute('aria-hidden', 'true'); vara.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;top:0;height:0'; let alta = innerHeight, baja1 = innerHeight;
+  const tallar = () => { if (!tactil) return true; const a = alta, m = u => { vara.style.height = u; return vara.offsetHeight || innerHeight; }; if (!vara.isConnected) document.body.append(vara); alta = m('100lvh'); baja1 = m('100svh'); vara.style.height = '0'; return a !== alta; };
+  tallar();
   // Seguro: si el teléfono cerró la página mientras se miraba, la siguiente vez se abre quieta y sin las demás casas
   let cayo = false; if (tactil) try {
     const m = sessionStorage, marca = si => { try { m.setItem('isonomy-abierta', si ? '1' : ''); } catch (e) {} };
@@ -131,7 +135,7 @@
     },
     corte(el, vh, r, nav) {   // la casa entera: la cámara se aleja, entra a cada cuarto y vuelve a salir
       if (!raiz.classList.contains('con-escena')) return;
-      const u = -r.top / (r.height - vh) * PASOS, m = obra(el, vh, nav), entro = r.top <= .5;
+      const u = -r.top / (r.height - vh) * PASOS, m = obra(el, vh, nav), entro = (r.real ?? r.top) <= .5;
       if (!entro && !el._mov) return () => { el.classList.remove('entro'); el._cam = null; };
       let cam = camino(m, entre(u, 0, PASOS));
       if (el._mov) { const t = (performance.now() - el._mov.t0) / 1100; if (t >= 1) el._mov = null; else { cam = mezcla(el._mov.de, cam, t * t * (3 - 2 * t)); pedir(); } }
@@ -147,7 +151,7 @@
         if (m._k !== k) { m._k = k; m.planta.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
         m.letreros.forEach(n => { n.style.opacity = (1 - tramo(cam.s, m.s0 * 1.15, m.s0 * 1.5)).toFixed(3); }); m.textos.forEach(n => { n.style.opacity = cerca.toFixed(3); });
         m.celdas.forEach(q => {
-          const x = q.x * cam.s + tx, y = q.y * cam.s + ty, ve = x < W && x + W * cam.s > 0 && y < vh && y + q.h * cam.s > 0, viva = ve && cam.s > .46; q.n.classList.toggle('viva', viva); if (!viva) return;
+          const x = q.x * cam.s + tx, y = q.y * cam.s + ty, ve = x < W && x + W * cam.s > 0 && y < vh && y + q.h * cam.s > 0, viva = ve && cam.s > .46; q.n._ve = ve; if (q.n._viva !== viva) { q.n._viva = viva; q.n.classList.toggle('viva', viva); } if (!viva) return;
           const dx = entre((q.x + W / 2 - cam.x) / W, -1, 1), dy = entre((q.y + q.h / 2 - cam.y) / H, -1, 1), c = q.id === 'aplicacion' ? cam.c : 0;
           q.pl.forEach(p => {
             const d = p.z - c; asoma(p.n, d >= .1); if (d < .1) return;
@@ -195,7 +199,8 @@
     },
     cinta(el, vh, r, nav) {   // seis fotogramas en profundidad; la cámara se detiene en cada uno
       if (!raiz.classList.contains('con-escena')) return;
-      const u = -r.top / vh, n = (r.height - vh) / vh, entro = r.top <= .5; if (!entro) return () => el.classList.remove('entro');
+      const u = -r.top / vh, n = (r.height - vh) / vh, entro = (r.real ?? r.top) <= .5; if (!entro) return () => el.classList.remove('entro');
+      if (!el._listas) { el._listas = true; $$('.fotograma img', el).forEach(i => { i.loading = 'eager'; if (i.decode) i.decode().catch(() => {}); }); }
       const ts = el._ts || (el._ts = $$('.toma', el).map(t => ({ t, f: $('.fotograma', t), p: $('.pie-toma', t) }))), G = 1.5, N = ts.length, a = entre((u - .3) / (n - .6), 0, 1) * (N - .52), k = Math.floor(a), f = a - k, s = tramo(f, .46, 1), c = G * (k + .035 * tramo(f, 0, .46) + .965 * s * s * (3 - 2 * s)), alto = lado / vh < 1;
       el._u = i => .3 + (i + .12) / (N - .52) * (n - .6);
       return () => {
@@ -213,10 +218,10 @@
       return () => { V(el, { p: entre(p, 0, .25) }); planosV(el).forEach(q => poner3(q, -raton.ax * 7 / q.z, -T * s - (s - .5) * vh * .1 * (1 / q.z - .4) - raton.ay * 4 / q.z, 1.05 + .05 / q.z)); };
     },
     sala(el, vh, r0) {
-      const p = raiz.classList.contains('con-escena') ? entre((vh * .5 - r0.top) / r0.height) : .3, v = $('.muestra', el), r = v && v.getBoundingClientRect(), visible = v && r.top < vh * .9 && r.bottom > vh * .1;
+      const p = raiz.classList.contains('con-escena') ? entre((vh * .5 - r0.top) / r0.height) : .3, v = $('.muestra', el), r = v && v.getBoundingClientRect(), visible = v && r.top < vh * (lienzos ? 1.9 : .9) && r.bottom > vh * .1; if (v && !v.src && !menos.matches && !(navigator.connection && navigator.connection.saveData)) { v.preload = 'auto'; v.src = v.dataset.src; }
       return () => {
         planosV(el).forEach(q => poner3(q, -raton.ax * 7 / q.z, -raton.ay * 4 / q.z, 1.02 / (1 - .24 * p / q.z))); if (!v) return;
-        if (visible && !menos.matches && !document.hidden && !(navigator.connection && navigator.connection.saveData)) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+        if (visible && !menos.matches && !document.hidden && !(navigator.connection && navigator.connection.saveData)) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
       };
     },
   };
@@ -224,13 +229,15 @@
 
   /* ── El lienzo. Safari guarda cada lámina en movimiento al triple de su tamaño y en el teléfono cierra la página por falta de memoria.
      Ahí cada escena se dibuja en un solo lienzo: las láminas se bajan al acercarse, con su sombra ya fundida, y se sueltan al alejarse */
-  const hojas = new Map(), pintores = [];
+  const hojas = new Map(), pintores = []; let corre = -1e4, turnos = Promise.resolve();
+  const turno = () => performance.now() - corre > 500 ? null : (turnos = turnos.then(() => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); })));
   const baja = u => { const i = new Image(); i.src = u; return i.decode().then(() => i); };
-  function hoja(u, s) {
+  function hoja(u, s, tope) {
     let h = hojas.get(u); if (h) return h; h = { c: null }; hojas.set(u, h);
-    h.p = Promise.all([baja(u), s ? baja(s).catch(() => null) : null]).then(([i, o]) => {
-      if (hojas.get(u) !== h) return; const c = document.createElement('canvas'), x = (c.width = i.naturalWidth, c.height = i.naturalHeight, c.getContext('2d'));
-      if (o) x.drawImage(o, 0, 0, c.width, c.height); x.drawImage(i, 0, 0); h.c = c;
+    h.p = Promise.all([baja(u), s ? baja(s).catch(() => null) : null]).then(async ([i, o]) => {
+      const t = turno(); if (t) await t;
+      if (hojas.get(u) !== h) return; const c = document.createElement('canvas'), k = Math.min(1, (tope || 1e4) / i.naturalWidth), x = (c.width = Math.round(i.naturalWidth * k), c.height = Math.round(i.naturalHeight * k), c.getContext('2d'));
+      if (o) x.drawImage(o, 0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); h.c = c;
     }).catch(() => { if (hojas.get(u) === h) hojas.delete(u); });
     return h;
   }
@@ -238,8 +245,8 @@
   function preparar(el) {   // de lejos a cerca, en el orden de la página
     const t = $('.tabla', el), corte = el.matches('.corte'), lams = t ? [t] : $$('.lam', el); if (!lams.length) return;
     const host = corte ? $('.foso', el) : lams[0].parentElement, cv = document.createElement('canvas'); $$(':scope>.lienzo', host).forEach(n => n.remove());
-    cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); if (corte) $('.plano', el).after(cv); else host.insertBefore(cv, lams[0]);
-    const z = el._z = { el, host, cv, x: null, corte, t, listo: false, pide: false, clave: '', grupos: lams.map(l => ({ l, q: corte ? l.closest('.celda') : null, velo: !!$('.velo', l) && !l.closest('.c-lawyerist'), capas: [] })) };
+    cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); if (corte) $('.plano', el).before(cv); else host.insertBefore(cv, lams[0]);
+    const z = el._z = { el, host, cv, x: null, corte, t, listo: false, pide: false, clave: '', grupos: lams.map(l => ({ l, q: corte ? l.closest('.celda') : null, velo: !!$('.velo', l) && !l.closest('.c-lawyerist'), lejos: corte && $('.plana', l), capas: [] })) };
     z.grupos.forEach(g => $$('.pl:not(.previa),.pv', g.l).forEach(n => {
       n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), ps = $$('picture', n);
       (ps.length ? ps : $$('img:not(.som)', n)).forEach((p, k) => { const e = n.matches('.es-app') ? p.style : n.matches('.es-cuadro') ? p.style : null;
@@ -248,13 +255,13 @@
     z.capas = z.grupos.flatMap(g => g.capas); if (!pintores.includes(z)) pintores.push(z);
   }
   function cargar(z) {
-    if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s)));
+    if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s))); z.grupos.forEach(g => { if (g.lejos) hs.push(g.hl = hoja(g.ul = g.lejos.getAttribute('src') || g.lejos.dataset.src, null, 760)); });
     if (hs.every(h => h.c)) { z.listo = true; return; }
-    z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); });
+    z.pide = true; if (!z.corte) z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); });
   }
   function soltar(z) {
     if (!z.listo && !z.pide) return; z.listo = z.pide = false; z.clave = ''; z.cv.width = z.cv.height = 0;
-    z.capas.forEach(c => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === c.u))) return; const h = hojas.get(c.u); if (h) { hojas.delete(c.u); if (h.c) h.c.width = h.c.height = 0; } });
+    z.capas.map(c => c.u).concat(z.grupos.map(g => g.ul)).forEach(u => { if (!u || pintores.some(o => (o.listo || o.pide) && (o.capas.some(k => k.u === u) || o.grupos.some(g => g.ul === u)))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.width = h.c.height = 0; } });
   }
   const PRENDE = [[0, 0], [.08, 0], [.1, .75], [.14, .08], [.3, .05], [.33, .9], [.37, .3], [.42, .86], [.5, .7], [1, 1]];   // el mismo parpadeo de la hoja de estilos
   const brillo = t => { if (t >= 1) return 1; const i = PRENDE.findIndex(p => p[0] > t), a = PRENDE[i - 1], b = PRENDE[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };
@@ -292,29 +299,47 @@
     if (!velado) sombra();
   }
   function pinta(z, r, vh) {
-    if (!z.listo || r.bottom < 0 || r.top > vh) return; const noche = raiz.dataset.theme === 'dark', el = z.el;
+    if (!(z.listo || (z.corte && z.pide)) || r.bottom < 0 || r.top > vh * 1.5) return; const noche = raiz.dataset.theme === 'dark', el = z.el;
     if (z.talla !== talla) {   // las medidas solo cambian con la ventana
       z.talla = talla; z.w = z.host.clientWidth; z.h = z.host.clientHeight; z.clave = '';
       z.grupos.forEach(g => { g.b = { x: g.l.offsetLeft, y: g.l.offsetTop, w: g.l.offsetWidth, h: g.l.offsetHeight }; if (z.corte) { const h = g.l.parentElement; g.hu = { x: h.offsetLeft, y: h.offsetTop, w: h.offsetWidth, h: h.offsetHeight }; g.b.x += g.hu.x; g.b.y += g.hu.y; g.cx = g.q.offsetLeft; g.cy = g.q.offsetTop; }
         g.capas.forEach(c => { c.b = { x: c.n.offsetLeft, y: c.n.offsetTop, w: c.n.offsetWidth, h: c.n.offsetHeight }; }); });
     }
     if (el._t0 !== undefined) { const t = el._t0 ? (performance.now() - el._t0) / 1500 : 0; z.luz = el._t0 ? brillo(t) : 0; if (el._t0 && t < 1) pedir(); }
-    const vivos = z.corte ? z.grupos.filter(g => el._cam && g.q.classList.contains('viva')) : z.grupos, cam = el._cam;
-    const clave = [noche, el._a, el._v, z.luz, z.t && $('.salon', z.t)._c, cam && [cam.s, el._tx, el._ty], ...vivos.flatMap(g => g.capas.map(c => c.n._ve ? c.n._m.map(v => v.toFixed(4)) : 0))].join('|'); if (clave === z.clave) return; z.clave = clave;
+    const cam = el._cam, vivos = z.corte ? z.grupos.filter(g => cam && g.q._ve) : z.grupos;
+    if (z.corte && z.tono !== noche) {   // las paredes: un color por cuarto
+      z.tono = noche; z.clave = ''; z.negro = getComputedStyle(raiz).getPropertyValue('--negro').trim(); z.grupos.forEach(g => { g.muro = getComputedStyle(g.q).getPropertyValue('--muro').trim() || z.negro; });
+    }
+    const clave = [noche, z.listo, el._a, el._v, z.luz, z.t && $('.salon', z.t)._c, cam && [cam.s, el._tx, el._ty], ...vivos.flatMap(g => z.corte && !g.q._viva ? 'l' : g.capas.map(c => c.n._ve ? c.n._m.map(v => v.toFixed(4)) : 0))].join('|'); if (clave === z.clave) return; z.clave = clave;
     const K = Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(7e6 / (z.w * z.h)))), W = Math.round(z.w * K), H = Math.round(z.h * K), x = z.x || (z.x = z.cv.getContext('2d')); if (z.cv.width !== W || z.cv.height !== H) { z.cv.width = W; z.cv.height = H; } else { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); }
+    if (z.corte && cam) {
+      const m = el._obra, g = m.g, an = 3 * m.W + 4 * g, s = cam.s * K; x.setTransform(s, 0, 0, s, el._tx * K, el._ty * K); x.fillStyle = z.negro; x.fillRect(-g, -g, an, 2 * m.H + 3 * g); x.fillRect(-1.9 * g, -1.42 * g, an + 1.8 * g, .44 * g);
+      z.grupos.forEach(q => { if (q.q._ve && q.muro !== z.negro) { x.fillStyle = q.muro; x.fillRect(q.cx, q.cy, m.W, q.q.id === 'cuarto-academy' ? 2 * m.H + g : m.H); } });
+      x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle = z.negro; const y = el._ty + (2 * m.H + 1.55 * g) * cam.s; if (y < z.h) x.fillRect(0, y, z.w, z.h - y);
+    }
     vivos.forEach(g => {
       x.save();
       if (z.corte) { const s = cam.s * K; x.setTransform(s, 0, 0, s, (g.cx * cam.s + el._tx) * K, (g.cy * cam.s + el._ty) * K); x.beginPath(); x.rect(g.hu.x, g.hu.y, g.hu.w, g.hu.h); x.clip(); } else x.setTransform(K, 0, 0, K, 0, 0);
-      pintarGrupo(x, z, g, g.b, noche); x.restore();
+      if (z.corte && !g.q._viva) { const i = g.hl && g.hl.c; if (i && i.width) x.drawImage(i, g.b.x, g.b.y, g.b.w, g.b.h); if (noche && g.velo) velar(x, g.b, 1, 'lam'); } else pintarGrupo(x, z, g, g.b, noche);
+      x.restore();
     });
   }
 
   /* ── El movimiento */
-  let pedido = 0;
+  let pedido = 0, suave = scrollY, yAntes = scrollY, tAntes = 0;
+  /* El teléfono avisa a saltos cuánto se ha bajado. Dentro de una escena la cámara no copia cada salto: lo alcanza en una décima de segundo.
+     Al llegar al borde de la escena ya no hay retraso, para que la siguiente la reciba justo donde quedó */
+  const FIJAS = ['patio', 'corte', 'rotonda', 'sala', 'proyector', 'cinta'];
+  function seguir(el, r, vh) {
+    const a = scrollY - suave; if (!a || r.top > 0 || r.bottom < vh || !FIJAS.includes(el.dataset.escena)) return r;
+    const d = a > 0 ? Math.min(a, r.bottom - vh) : Math.max(a, r.top); return { top: r.top + d, bottom: r.bottom + d, height: r.height, width: r.width, real: r.top };
+  }
   function mover() {
-    pedido = 0; lado = innerWidth; const y = scrollY, vh = innerHeight, nav = barra.offsetHeight;
-    if (tapa && y >= casas[casas.length - 1].y - 1 && performance.now() > quieto) { scrollTo({ top: Math.max(0, y - casas[casas.length - 1].y), behavior: 'instant' }); if (lienzos) mover(); return; }
-    const listas = escenas.map(([el, f]) => { const r = el.getBoundingClientRect(), cerca = r.bottom > -vh * .5 && r.top < vh * 1.5; return [el, cerca, cerca && f(el, vh, r, nav), r]; });
+    pedido = 0; lado = innerWidth; const y = scrollY, vh = lienzos && tactil ? alta : innerHeight, nav = barra.offsetHeight, ahora = performance.now();
+    if (tapa && y >= casas[casas.length - 1].y - 1 && ahora > quieto) { const Y = casas[casas.length - 1].y; suave -= Y; yAntes -= Y; scrollTo({ top: Math.max(0, y - Y), behavior: 'instant' }); if (lienzos) mover(); return; }
+    if (!lienzos || !tactil || Math.abs(y - yAntes) > vh * 1.2) suave = y; else { suave += (y - suave) * (1 - Math.exp(-Math.min(50, Math.max(8, ahora - tAntes)) / 80)); if (Math.abs(y - suave) < .4) suave = y; else pedir(); }
+    if (y !== yAntes) corre = ahora; yAntes = y; tAntes = ahora;
+    const listas = escenas.map(([el, f]) => { const r = el.getBoundingClientRect(), cerca = r.bottom > -vh * .5 && r.top < vh * 1.6; return [el, cerca, cerca && f(el, vh, seguir(el, r, vh), nav), r]; });
     listas.forEach(([el, cerca, escribe, r]) => {
       el.classList.toggle('lejos', !cerca); if (escribe) escribe(); if (!lienzos || !el._z) return;
       if (r.bottom > -vh * 2 && r.top < vh * 3) cargar(el._z); else if (r.bottom < -vh * 3 || r.top > vh * 4) soltar(el._z);
@@ -334,11 +359,11 @@
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
   addEventListener('scroll', pedir, { passive: true });
-  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } talla++; alto(); subrayar(); pedir(); });
+  let ancho = innerWidth; addEventListener('resize', () => { if (!tallar() && innerWidth === ancho) return; if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } talla++; alto(); subrayar(); pedir(); });
   const alto = () => {
-    const con = !menos.matches && !cayo && innerHeight >= 600 && !!window.CSS && CSS.supports('height', '100svh') && CSS.supports('width', '1cqw');
+    const con = !menos.matches && !cayo && (tactil ? baja1 : innerHeight) >= 600 && !!window.CSS && CSS.supports('height', '100svh') && CSS.supports('width', '1cqw');
     if (!con && raiz.classList.contains('con-escena')) $$('.pl,.pv,.salon,.corte .foso,.abre,.cierra,.texto,.marca,.soy,.fotograma,.pie-toma').forEach(n => { n.style.transform = n.style.visibility = n.style.clipPath = n.style.opacity = ''; });   // quieta desde aquí: sin rastro del último cuadro
-    raiz.classList.toggle('con-escena', con); lienzos = pinto && con; raiz.classList.toggle('con-lienzo', lienzos); if (!lienzos) pintores.forEach(soltar);
+    raiz.classList.toggle('con-escena', con); lienzos = pinto && con; raiz.classList.toggle('con-lienzo', lienzos); raiz.style.setProperty('--mas', (lienzos && tactil ? alta - baja1 : 0) + 'px'); if (!lienzos) pintores.forEach(soltar);
   };
   menos.addEventListener('change', () => { alto(); medir(); }); alto();
 
