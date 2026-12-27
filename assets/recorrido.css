@@ -226,7 +226,8 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
 .lectura{max-width:calc(680px + 2*var(--pag));margin-inline:auto;padding:20px var(--pag) 100px}.lectura h2{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin:36px 0 8px}.lectura p{line-height:1.62;color:var(--gris)}.lectura p+p{margin-top:12px}
 .no-esta{min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:center}
 
-@media(max-width:900px){
+/* el teléfono acostado (hasta 500 de alto) usa la disposición de computadora: imagen y texto lado a lado */
+@media(max-width:900px) and (min-height:501px),(max-width:820px){
   .solo-compu{display:none}
   .cuarto,.c-pantalla{grid-template:minmax(0,62fr) minmax(0,38fr)/minmax(0,1fr)}html:not(.con-escena) .cuarto{grid-template-rows:52vh auto}.vista{grid-area:1/1;min-height:0}.texto{grid-area:2/1;align-self:start;padding:24px 22px calc(30px + var(--mas,0px))}.logo-law{width:220px!important}
   .texto h3{font-size:clamp(27px,7.4vw,40px);margin-bottom:12px!important}.texto p{font-size:clamp(16px,4.2vw,21px);line-height:1.42}.texto p+p{margin-top:.55em!important}.texto .enlace{margin-top:6px}
@@ -253,6 +254,7 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}}
 @media(min-width:821px) and (max-height:799px){:root{--techo:calc(var(--nav) + 22px);--bajo:160px}.titulo .sub{margin-top:12px!important}.titulo .acc{margin-top:14px}}
 @media(max-width:820px) and (max-height:619px){.titulo{padding-top:calc(var(--nav) + 14px)}}
+@media(max-width:820px) and (min-width:560px) and (max-height:500px){.servicios{display:grid;gap:30px;padding-inline:var(--pag)}.serv-lista{padding:0}.serv{min-height:74svh;padding:20px 0;scroll-margin-top:var(--nav)}.guia{top:calc(var(--nav) + 12px);height:calc(100svh - var(--nav) - 24px);border-radius:10px;box-shadow:none}}
 @media(max-width:620px) and (max-height:799px){[data-escena=patio] .titulo .enlace{display:none}}
 /* ── Monitores grandes: a partir de 1920 todo crece con la pantalla. --u es un punto a 1920 y llega a 1,42 */
 @media(min-width:1921px) and (min-height:900px){

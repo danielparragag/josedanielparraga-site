@@ -123,7 +123,7 @@
     },
     guia(el, vh) {   // la lámina del área que se está leyendo
       const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el));
-      const medio = lado <= 900 ? (el.getBoundingClientRect().bottom + vh) / 2 : vh * .54; let u = 0; s.forEach((x, i) => { if (i) u += entre((medio - x.getBoundingClientRect().top) / x.offsetHeight + .5); });
+      const pie = el.getBoundingClientRect().bottom, medio = lado <= 900 && pie < vh * .8 ? (pie + vh) / 2 : vh * .54; let u = 0; s.forEach((x, i) => { if (i) u += entre((medio - x.getBoundingClientRect().top) / x.offsetHeight + .5); });
       return () => turnar(el, Math.min(3, u), ps);
     },
     sala(el, vh, r) {   // el video de muestra corre solo mientras se ve
