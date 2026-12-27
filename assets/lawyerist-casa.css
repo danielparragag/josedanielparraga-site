@@ -3,7 +3,7 @@
 .casa-lawyerist h2{font:400 clamp(34px,4.3vw,74px)/1.04 var(--fo);letter-spacing:-.022em;text-wrap:balance;text-shadow:0 0 1px #FFB36B66,0 0 22px #FF5A1F3d}
 .casa-lawyerist .enlace{text-decoration-color:var(--ocre)}
 .casa-lawyerist .foso{background:#0B0A09}
-.grano{position:absolute;inset:-128px;z-index:6;pointer-events:none;background:url(/assets/ley/grano.webp?v=a3bc2) 0 0/256px;opacity:.3}
+.grano{position:absolute;inset:-128px;z-index:6;pointer-events:none;background:url(/assets/ley/grano.webp?v=a3bc2) 0 0/256px;opacity:.17}
 /* La mesa de noche: la lámpara prende despacio, sin parpadeo; al bajar, el cuarto se queda a oscuras */
 .proyector{position:relative;background:#0B0A09}
 .mesa,.mesa .foto{position:absolute;inset:0}.mesa img{object-position:49% 60%}.lampara{opacity:1;transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}
@@ -13,7 +13,7 @@
 .soy{position:absolute;z-index:3;left:50%;bottom:calc(clamp(20px,3.4svh,46px) + var(--mas,0px));translate:-50% 0;width:min(92vw,34em);text-align:center;font:400 clamp(19px,1.62vw,29px)/1.42 var(--fo);color:var(--tinta);text-wrap:balance}
 .con-escena .proyector{height:185vh;height:185svh}.con-escena .proyector .foso{position:sticky;top:0}
 .marca img{transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}.con-escena .proyector:not(.prendio) :is(.lampara,.halo){opacity:0}.con-escena .proyector:not(.prendio) .letras{opacity:.2}
-/* La cinta: seis fotogramas en el mismo lugar; cada uno se funde con el siguiente */
+/* La cinta: seis fotogramas en el mismo lugar; uno se apaga y prende el siguiente */
 .cinta{position:relative;background:#0B0A09;padding:clamp(40px,8vh,90px) 0}
 .toma{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;max-width:960px;margin:0 auto 60px;padding:0 var(--pag)}
 .fotograma{position:relative;display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#15120F;box-shadow:0 0 0 1px #F4EFE61f,0 0 90px #FF6A2A1c}
@@ -22,7 +22,8 @@
 .fotograma:hover .ver{background:#FFF0B4}
 .pie-toma p{margin-top:16px!important;font-size:clamp(18px,1.5vw,27px);line-height:1.46;color:#D8D0C3;text-wrap:pretty}
 .con-escena .cinta{height:600vh;height:600svh;margin-top:-64vh;margin-top:-64svh;padding:0;background:none}.con-escena .cinta .foso{background:none}.con-escena .cinta .foso{position:sticky;top:0}html:not(.con-escena) .cinta .foso{height:auto;min-height:0;overflow:visible;contain:none}
-.con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma.va>*{pointer-events:auto}.con-escena .toma:not(:first-child)>*{opacity:0}
+.con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma.va>*{pointer-events:auto}.con-escena .fotograma{opacity:0;transition:opacity .16s linear}.con-escena .va .fotograma{opacity:1;transition:opacity .5s .15s ease-out}.con-escena .pie-toma{opacity:0;transition:opacity .13s linear}.con-escena .va .pie-toma{opacity:1;transition:opacity .4s .24s ease-out}
+.con-escena .toma picture{visibility:hidden;transition:visibility 0s .2s}.con-escena .va picture{visibility:visible;transition:none}
 .con-escena .fotograma{--fh:min(70svh,60vw);position:absolute;height:var(--fh);width:calc(var(--fh)*.8);left:calc(50% - var(--fh)*.8 - 3vw);top:calc(50% + var(--nav)/2 - var(--fh)/2)}
 .con-escena .pie-toma{position:absolute;top:calc(50% + var(--nav)/2);width:min(36vw,560px);translate:0 -50%;left:calc(50% + 3vw)}
 /* La hoja de contactos */
@@ -31,7 +32,7 @@
 .mandos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 26px;margin:clamp(24px,4vh,44px) 0 clamp(30px,5vh,56px)}
 .busca input{width:min(300px,80vw);height:48px;padding:0 20px;border:1px solid #F4EFE64d;border-radius:99px;background:none;color:inherit;font:400 16.5px var(--letra)}.busca input::placeholder{color:var(--gris)}.busca input:focus{outline:2px solid var(--ocre);outline-offset:2px}
 .temas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}.temas button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--gris);font-size:16px;text-underline-offset:9px;text-decoration:underline transparent 1.5px;transition:color .2s}.temas button:hover{color:var(--tinta)}.temas [aria-pressed=true]{color:var(--tinta);text-decoration-color:var(--ocre)}
-.tira{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:44px 0}
+.tira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:52px 0}
 .tira a{display:block;text-decoration:none;height:100%}
 .copia{display:block;position:relative;padding:28px 5px;background:#000;--p:repeating-linear-gradient(90deg,#0000 0 9px,#2A2520 9px 21px,#0000 21px 30px);overflow:hidden}
 .copia::before,.copia::after{content:"";position:absolute;left:0;right:0;height:13px;background:var(--p)}.copia::before{top:8px}.copia::after{bottom:8px}
@@ -56,7 +57,8 @@
   .lecturas,.origen{grid-template-columns:minmax(0,1fr)}.lomo{max-width:440px;width:100%;margin-inline:auto}.origen figure{max-width:440px}
   .visor{width:100vw;height:100dvh}.visor-c{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 20px 30px;align-content:start}.visor video{height:auto;max-height:66dvh;max-width:100%;width:auto;margin-inline:auto}
 }
-@media(max-width:620px){.tira{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}html:not(.con-escena) .toma{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.tira{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.tira{gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}html:not(.con-escena) .toma{grid-template-columns:minmax(0,1fr)}}
 @media(max-aspect-ratio:1/1){
   .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.mesa .foto{bottom:9%}.mesa img{object-position:50% 100%}
   .con-escena .fotograma{--fh:min(52svh,94vw);top:calc(var(--nav) + 3svh);left:calc(50% - var(--fh)*.4)}.con-escena .toma .pie-toma{left:22px!important;right:22px!important;width:auto;top:auto;bottom:calc(clamp(24px,4svh,50px) + var(--mas,0px));translate:none;min-height:26svh}

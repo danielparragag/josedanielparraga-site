@@ -70,7 +70,7 @@
   /* ── La entrada. En la computadora cada plano es una pieza que mueve el navegador; en el teléfono y en Safari los dibuja el lienzo */
   const V = (el, o) => { for (const k in o) { const v = o[k].toFixed(3); if (el['_' + k] !== v) { el['_' + k] = v; el.style.setProperty('--' + k, v); } } };
   // Cada valor va solo a las piezas que lo usan: puesto en toda la escena, el navegador la recalcula entera en cada cuadro
-  const USA = { t: '.titulo', a: '.gal', v: '.velo,.titulo', l: '.velo' };
+  const USA = { t: '.titulo', a: '.gal', v: '.velo,.titulo,.es-cielo', l: '.velo' };
   const VP = (el, o) => { const q = el._usa || (el._usa = {}); for (const k in o) (q[k] || (q[k] = $$(USA[k], el))).forEach(n => V(n, { [k]: o[k] })); };
   // Las medidas de una lámina solo cambian con la ventana
   let talla = 0; const mide = el => { if (el._talla !== talla) { el._talla = talla; el._w = el.offsetWidth; el._h = el.offsetHeight; } return el; };
@@ -92,12 +92,11 @@
   const corta = (s, y, i, d) => { if (lienzos) { s._c = [y, i, d]; return; } s.style.clipPath = `polygon(-60% ${y},${i} ${y},${i} -60%,${d} -60%,${d} ${y},160% ${y},160% 160%,-60% 160%)`; };
   const FIN = .87;   // hasta dónde avanza la cámara en el patio
 
-  /* Un fundido entre varias piezas puestas en el mismo lugar. u: en cuál va (0, 1, 2…). La imagen nueva aparece encima de la anterior;
-     el texto anterior se va antes de que llegue el nuevo, para que nunca se lean los dos */
-  function fundir(el, u, piezas, negro) {   // negro (cuánto dura cada mitad): la anterior se apaga antes de que prenda la nueva; entre dos rostros, un fundido los mezclaría
-    const k = Math.min(piezas.length - 1, Math.floor(u)), f = u - k, t = lento(negro ? tramo(f, .49, .5 + negro) : tramo(f, .3, .7)), va = f > .5 ? k + 1 : k;
-    piezas.forEach((p, i) => { ver(p.img, i === k ? (negro ? 1 - lento(tramo(f, .5 - negro, .51)) : 1) : i === k + 1 ? t : 0); if (p.txt) ver(p.txt, i === k ? 1 - tramo(f, .46 - (negro || .2), negro ? .47 : .44) : i === k + 1 ? tramo(f, negro ? .53 : .56, .54 + (negro || .2)) : 0); });
-    if (el._va !== va) { el._va = va; piezas.forEach((p, i) => p.n.classList.toggle('va', i === va)); return true; }
+  /* Varias piezas en el mismo lugar, una a la vez. u: en cuál va (0, 1, 2…). Al pasar de una a otra el cambio corre solo, en medio segundo (recorrido.css):
+     quien se detiene a media bajada nunca se queda con dos láminas mezcladas ni con la pantalla a oscuras */
+  function turnar(el, u, piezas) {
+    const va = el._va !== undefined && Math.abs(u - el._va) < .53 ? el._va : Math.round(u); if (el._va === va) return false;
+    el._va = va; piezas.forEach((p, i) => p.classList.toggle('va', i === va)); return true;
   }
   const AIRE = .42;   // cuánto se queda la primera y la última, en pasos
   const paso = (p, n) => entre(p * (n - 1 + 2 * AIRE) - AIRE, 0, n - 1), parada = (i, n) => (i + AIRE) / (n - 1 + 2 * AIRE);
@@ -118,25 +117,25 @@
       if (!con()) return; const s = el._salon || (el._salon = $('.salon', el)); return () => { camara(el, 0); corta(s, '53.2%', '45.2%', '45.2%'); };
     },
     cuartos(el, vh, r, nav) {
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el).map(n => ({ n, img: n, txt: $('.texto', n) }))), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.n.id === 'cuarto-pantalla' ? 'aplicacion' : p.n.id.slice(7)), el)));
+      if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el)), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.id === 'cuarto-pantalla' ? 'aplicacion' : p.id.slice(7)), el)));
       const u = paso(avance(r, vh), ps.length); el._oscuro = true;
-      return () => { if (fundir(el, u, ps, .11)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
+      return () => { if (turnar(el, u, ps)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
     },
     guia(el, vh) {   // la lámina del área que se está leyendo
-      const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = [1, 2, 3, 4].map((k, i) => ({ n: s[i], is: $$('.foto', el).filter((x, j) => (j >> 1) === i) })));
+      const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el));
       const medio = lado <= 900 ? (el.getBoundingClientRect().bottom + vh) / 2 : vh * .54; let u = 0; s.forEach((x, i) => { if (i) u += entre((medio - x.getBoundingClientRect().top) / x.offsetHeight + .5); });
-      const k = Math.min(3, Math.floor(u)), t = lento(tramo(u - k, .3, .7)); return () => ps.forEach((p, i) => p.is.forEach(n => ver(n, i === k ? 1 : i === k + 1 ? t : 0)));
+      return () => turnar(el, Math.min(3, u), ps);
     },
     sala(el, vh, r) {   // el video de muestra corre solo mientras se ve
       const v = $('.muestra', el), ahorra = navigator.connection && navigator.connection.saveData, visible = v && r.top < vh * .9 && r.bottom > vh * .1; if (v && !v.src && !menos.matches && !ahorra) { v.preload = 'auto'; v.src = v.dataset.src; }
       return () => { if (!v) return; if (visible && !menos.matches && !document.hidden && !ahorra) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
     },
-    proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio; al bajar, el cuarto se queda a oscuras
-      const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el) }), ve = r.top < vh * .55 && r.bottom > 0;
-      return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .2, .5)); ver(q.s, 1 - tramo(p, .14, .4)); ver(q.m, 1 - lento(tramo(p, .2, .66))); };
+    proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio; al bajar se apaga, y después el cuarto queda a oscuras
+      const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el) }), ve = r.top < vh * .55 && r.bottom > 0 && p < .3;
+      return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .2, .5)); ver(q.s, 1 - tramo(p, .14, .4)); ver(q.m, 1 - lento(tramo(p, .42, .9))); };
     },
     cinta(el, vh, r) {   // seis fotogramas en el mismo lugar, uno por uno
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el).map(n => ({ n, img: $('.fotograma', n), txt: $('.pie-toma', n) }))), u = paso(avance(r, vh), ps.length); return () => fundir(el, u, ps, .21);
+      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el)), u = paso(avance(r, vh), ps.length); return () => turnar(el, u, ps);
     },
   };
   let escenas = [], lado = innerWidth;
@@ -163,7 +162,7 @@
     cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, t);
     const z = el._z = { el, host, cv, x: null, t, listo: false, pide: false, clave: '', capas: [] };
     $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = $('picture', n); if (!p) return;
-      z.capas.push({ n, u: cual(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
+      z.capas.push({ n, u: cual(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
     if (!pintores.includes(z)) pintores.push(z);
   }
   function cargar(z) {
@@ -177,7 +176,7 @@
   }
   const penumbras = {};
   function velar(x, b, a, cual) {   // la luz de adentro: oscurece todo menos lo que alumbra. El degradado se prepara una vez y se estira: dibujado directo, Safari lo aplica dos veces en algunas franjas
-    const V = [-.02, 1.02, -.02, 1.1], [cx, cy, rx, ry, cs] = cual ? [.452, .7236, .4992, .6272, [[0, '#FFE6C6'], [.34, '#DDB48D'], [.72, '#94847A'], [1, '#5E534C']]] : [.4542, .876, .312, .3808, [[0, '#FFD9A8'], [.22, '#D79A62'], [.58, '#5B4C42'], [1, '#231E1B']]]; let penumbra = penumbras[cual];
+    const V = [-.02, 1.02, -.02, 1.1], [cx, cy, rx, ry, cs] = cual ? [.452, .7236, .4992, .6272, [[0, '#FFEBD2'], [.34, '#E3C8AC'], [.72, '#AAA097'], [1, '#7A736C']]] : [.4542, .876, .312, .3808, [[0, '#FFDFB4'], [.22, '#DEA872'], [.58, '#6F665F'], [1, '#4C4A49']]]; let penumbra = penumbras[cual];
     if (!penumbra) {
       penumbra = penumbras[cual] = document.createElement('canvas'); penumbra.width = 640; penumbra.height = 480; const c = penumbra.getContext('2d'), sx = 640 / (V[1] - V[0]), sy = 480 / (V[3] - V[2]), g = c.createRadialGradient(0, 0, 0, 0, 0, 100); cs.forEach(k => g.addColorStop(...k));
       c.fillStyle = cs[3][1]; c.fillRect(0, 0, 640, 480); c.translate((cx - V[0]) * sx, (cy - V[2]) * sy); c.scale(rx * sx / 100, ry * sy / 100); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 100, 0, 7); c.fill();
@@ -185,7 +184,7 @@
     x.globalAlpha = a; x.globalCompositeOperation = 'multiply'; x.drawImage(penumbra, b.x + V[0] * b.w, b.y + V[2] * b.h, (V[1] - V[0]) * b.w, (V[3] - V[2]) * b.h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   }
   function pintarCapas(x, z, T, noche) {
-    let dentro = false; const pc = (v, l) => /%$/.test(v) ? parseFloat(v) / 100 * l : parseFloat(v);
+    let dentro = false; const a = noche || z.el.matches('.es-noche') ? 1 : z.el._v || 0, pc = (v, l) => /%$/.test(v) ? parseFloat(v) / 100 * l : parseFloat(v);
     z.capas.forEach(c => {
       if (c.v && !dentro) {   // la sala se ve solo donde ya se abrió la columnata
         dentro = true; const [cy, ci, cd] = $('.salon', z.t)._c || ['53.2%', '45.2%', '45.2%'], y = T.y + pc(cy, T.h), i = T.x + pc(ci, T.w), d = T.x + pc(cd, T.w), L = T.x - .6 * T.w, R = T.x + 1.6 * T.w, A = T.y - .6 * T.h, B = T.y + 1.6 * T.h;
@@ -196,11 +195,12 @@
       const [dx, dy, e] = c.n._m, p = c.b, ox = c.v ? .5 : .452, oy = c.v ? .684 : .736, w = p.w * e, h = p.h * e, X = T.x + p.x + ox * p.w + dx - ox * w, Y = T.y + p.y + oy * p.h + dy - oy * h;
       if (c.g) {   // la columnata se parte en dos hojas, cada una con el canto en sombra
         const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; x.drawImage(im, f0 * im.width, 0, (f1 - f0) * im.width, im.height, X + f0 * w, Y, (f1 - f0) * w, h);
-        const a = z.el._a || 0; if (a) { const x0 = X + .452 * w, an = .026 * w * -c.g, q = x.createLinearGradient(x0, 0, x0 + an, 0); [[0, '#FBF6EC'], [.01, '#FBF6EC'], [.02, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => q.addColorStop(...k)); x.globalAlpha = a; x.fillStyle = q; x.fillRect(Math.min(x0, x0 + an), Y + .46 * h, Math.abs(an), .64 * h); x.globalAlpha = 1; }
+        const ab = z.el._a || 0; if (ab) { const x0 = X + .452 * w, an = .026 * w * -c.g, q = x.createLinearGradient(x0, 0, x0 + an, 0); [[0, '#FBF6EC'], [.01, '#FBF6EC'], [.02, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => q.addColorStop(...k)); x.globalAlpha = ab; x.fillStyle = q; x.fillRect(Math.min(x0, x0 + an), Y + .46 * h, Math.abs(an), .64 * h); x.globalAlpha = 1; }
       } else x.drawImage(im, X, Y, w, h);
+      if (c.cielo && a) { x.globalAlpha = .6 * a; x.fillStyle = '#000'; x.fillRect(T.x - T.w, T.y - T.h, 3 * T.w, 3 * T.h); x.globalAlpha = 1; }
     });
     if (dentro) x.restore();
-    const a = noche || z.el.matches('.es-noche') ? 1 : z.el._v || 0; const l = noche && z.el._l || 0; if (a && l < 1) velar(x, T, a * (1 - l), 0); if (a && l) velar(x, T, a * l, 1);
+    const l = noche && z.el._l || 0; if (a && l < 1) velar(x, T, a * (1 - l), 0); if (a && l) velar(x, T, a * l, 1);
   }
   function pinta(z, r, vh) {
     if (!z.listo || r.bottom < 0 || r.top > vh * 1.5) return; const noche = raiz.dataset.theme === 'dark', el = z.el;

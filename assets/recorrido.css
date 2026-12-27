@@ -92,7 +92,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .salon{position:absolute;inset:0;clip-path:polygon(-60% var(--corte,53.2%),var(--iz,45.2%) var(--corte,53.2%),var(--iz,45.2%) -60%,var(--de,45.2%) -60%,var(--de,45.2%) var(--corte,53.2%),160% var(--corte,53.2%),160% 160%,-60% 160%)}
 .med{position:absolute;inset:0}.gal-i .med{clip-path:inset(-20% 54.8% -20% -20%)}.gal-d .med{clip-path:inset(-20% -20% -20% 45.17%)}
 .gal::after{content:"";position:absolute;top:46%;bottom:-10%;width:2.6%;left:45.2%;background:linear-gradient(90deg,#FBF6EC 0 1%,#0E0C0B99 2%,#0E0C0B40 30%,#0E0C0B00);opacity:0}.gal-d::after{left:auto;right:54.83%;transform:scaleX(-1)}.con-escena .gal::after{opacity:var(--a,0)}
-.velo{position:absolute;inset:0;pointer-events:none}.velo{visibility:hidden;inset:-2% -2% -10%;mix-blend-mode:multiply;background:radial-gradient(ellipse 30% 34% at 45.6% 80%,#FFD9A8 0,#D79A62 22%,#5B4C42 58%,#231E1B 100%)}.amanece .velo{visibility:visible;opacity:var(--v,0)}
+.velo{position:absolute;inset:0;pointer-events:none}.velo{visibility:hidden;inset:-2% -2% -10%;mix-blend-mode:multiply;background:radial-gradient(ellipse 30% 34% at 45.6% 80%,#FFDFB4 0,#DEA872 22%,#6F665F 58%,#4C4A49 100%)}.amanece .velo{visibility:visible;opacity:var(--v,0)}
 .muro{position:absolute;left:-60%;right:-60%;top:-60%;bottom:-20%;background:linear-gradient(#4A4845 46%,#B9B5AF 64%)}
 .titulo{position:relative;z-index:2;text-align:center;padding:calc(var(--nav) + clamp(20px,5.2svh,54px)) var(--pag) 0;max-width:1100px;margin-inline:auto}
 .titulo h1,.titulo h2{font-size:clamp(40px,5.5vw,84px);line-height:1.02;letter-spacing:-.042em;font-weight:650;text-wrap:balance}
@@ -114,8 +114,9 @@ html:not(.con-escena) [data-escena=patio] .foso{height:auto;padding-top:var(--al
 html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto-foso) + var(--baja) - var(--W)*.6479)}html:not(.con-escena) .salon{clip-path:inset(53.2% 0 0)}
 /* De noche el mismo patio tiene la luz adentro */
 .es-noche .velo,[data-theme=dark] .velo{visibility:visible;opacity:calc(1 - var(--l,0))}
+.amanece .es-cielo{filter:brightness(calc(1 - .6*var(--v,0)))}:is(.es-noche,[data-theme=dark]) .es-cielo{filter:brightness(.4)}
 /* Al entrar, la sala se enciende */
-.velo.luz{visibility:hidden;opacity:0;background:radial-gradient(ellipse 48% 56% at 45.4% 66.4%,#FFE6C6 0,#DDB48D 34%,#94847A 72%,#5E534C 100%)}[data-theme=dark] .con-luz .velo.luz{visibility:visible;opacity:var(--l,0)}
+.velo.luz{visibility:hidden;opacity:0;background:radial-gradient(ellipse 48% 56% at 45.4% 66.4%,#FFEBD2 0,#E3C8AC 34%,#AAA097 72%,#7A736C 100%)}[data-theme=dark] .con-luz .velo.luz{visibility:visible;opacity:var(--l,0)}
 .casa-pie{position:relative;background:var(--fondo)}.casa-pie b{white-space:nowrap}.casa-pie>.chico{text-align:center;padding:26px var(--pag);max-width:60em;margin-inline:auto!important}.credito{padding:22px max(var(--pag),calc((100% - var(--ancho))/2)) 26px;border-top:1px solid var(--linea);font-size:13.5px;line-height:1.5;color:var(--gris)}.credito cite{font-style:normal}
 
 .trabajo .tit,.dudas .tit,.formatos .tit{text-align:center;margin-bottom:clamp(34px,6vh,64px)}
@@ -154,15 +155,18 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;contain:none}
 .planta{display:none}
 .con-escena .cuartos{height:680vh;height:680svh}.con-escena .cuartos .foso{position:sticky;top:0}
-.con-escena .cuarto{position:absolute;inset:0;pointer-events:none}.con-escena .cuarto.va{pointer-events:auto}.con-escena .cuarto:not(:first-child){opacity:0}.con-escena .vista{min-height:0}
-.con-escena .cuartos:not(.lejos) .cuarto,.con-escena .cinta:not(.lejos) .fotograma{will-change:opacity}
+.con-escena .cuarto{position:absolute;inset:0;pointer-events:none}.con-escena .cuarto.va{pointer-events:auto}.con-escena .vista{min-height:0}
+/* Un lugar a la vez. El que llega sube encima en medio segundo; el que se va espera debajo y después deja de pintarse. Las palabras viejas salen antes de que entren las nuevas */
+.con-escena .cuarto{opacity:0;transition:opacity .3s .34s linear}.con-escena .cuarto.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
+.con-escena .cuarto .texto{opacity:0;transition:opacity .13s linear}.con-escena .cuarto.va .texto{opacity:1;transition:opacity .4s .2s ease-out}
+.con-escena .cuarto .vista{visibility:hidden;transition:visibility 0s .66s}.con-escena .cuarto.va .vista{visibility:visible;transition:none}
 @media(min-width:901px){.con-escena .planta{display:grid;grid-template:"ab ap ac" 24px "la ma ac" 24px/36px 36px 28px;gap:3px;position:absolute;z-index:3;left:clamp(24px,3.2vw,72px);bottom:clamp(20px,4svh,40px)}}
 .planta a{position:relative;background:#FFFFFF24;transition:background-color .35s}.planta a::after{content:"";position:absolute;inset:-2px}.planta a:hover{background:#FFFFFF52}.planta a[aria-current]{background:#CE8D58}
 
 /* ── Abogados: al leer cada área, la lámina de al lado se funde con la que le toca */
 .servicios{max-width:1280px;margin-inline:auto;padding:clamp(10px,2vh,30px) var(--pag) clamp(40px,8vh,100px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,120px)}
 .guia{overflow:hidden;border-radius:14px;background:#D6D3CE;isolation:isolate;position:sticky;top:calc(var(--nav) + 3.5svh);height:min(calc(100svh - var(--nav) - 7svh),760px);align-self:start}
-.guia .foto{position:absolute;inset:0}.guia .foto:nth-child(n+3){opacity:0}
+.guia .turno{position:absolute;inset:0;opacity:0;transition:opacity .3s .34s linear}.guia .turno.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
 .serv{min-height:74svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
 .serv h3{font-size:clamp(30px,3.1vw,46px);line-height:1.06;letter-spacing:-.036em;font-weight:650;text-wrap:balance}
 .serv .que{margin-top:16px!important;font-size:clamp(18px,1.5vw,20.5px);line-height:1.48;color:var(--gris);max-width:27em}
