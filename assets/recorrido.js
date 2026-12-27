@@ -158,13 +158,14 @@
   }
   // De día y de noche la sala es otra lámina: cuál le toca a esta escena según el modo elegido
   const deNoche = el => raiz.dataset.theme === 'dark' || !!el.closest('.es-noche'), toca = (el, x = 'picture') => $$(x, el).filter(n => !n.closest(deNoche(el) ? '.dia' : '.noc'));
-  const cual = (p, fina) => { const so = $$('source', p).find(s => (fina || !s.matches('.fina')) && matchMedia(s.media).matches), im = $('img', p); return so ? so.getAttribute('srcset') || so.dataset.srcset : im.getAttribute('src') || im.dataset.src; };
+  const nitida = p => { const s = !tactil && $('.fina', p); return s && matchMedia(s.media).matches ? s.dataset.fina : ''; };
+  const cual = p => { const so = $$('source:not(.fina)', p).find(s => matchMedia(s.media).matches), im = $('img', p); return so ? so.getAttribute('srcset') || so.dataset.srcset : im.getAttribute('src') || im.dataset.src; };
   function preparar(el) {   // de lejos a cerca, en el orden de la página
     const t = $('.tabla', el); if (!t) return; const host = t.parentElement, cv = document.createElement('canvas'); $$(':scope>.lienzo', host).forEach(n => n.remove());
     cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, t);
     const z = el._z = { el, host, cv, x: null, t, listo: false, pide: false, clave: '', capas: [] };
     $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = toca(n)[0]; if (!p) return;
-      const u = cual(p); z.capas.push({ n, u, base: u, fina: cual(p, true), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
+      const u = cual(p); z.capas.push({ n, u, base: u, fina: nitida(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
     if (!pintores.includes(z)) pintores.push(z);
   }
   function cargar(z) {
@@ -173,9 +174,17 @@
     z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); afinar(z); });
   }
   function afinar(z) {   // MacBook y monitores grandes: la escena abre con la lámina normal y, con la página en reposo, pasa a la fina, que aguanta el acercamiento
-    clearTimeout(z.af); const c = z.listo && z.capas.find(c => c.fina !== c.base && c.fina !== c.u && !c.sin); if (!c) return;
+    clearTimeout(z.af); const c = z.listo && z.capas.find(c => c.fina && c.fina !== c.u && !c.sin); if (!c) return;
     if (performance.now() - corre < 500) { z.af = setTimeout(() => afinar(z), 300); return; }
     const u = c.fina, h = hoja(u, c.s); h.p.then(() => { if (!z.listo) { sobra(u); return; } if (!h.c) c.sin = true; else { const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); pedir(); } afinar(z); });
+  }
+  const quieta = async () => { while (performance.now() - corre < 500 || document.hidden) await new Promise(r => setTimeout(r, 300)); };
+  const finas = []; async function afinarPlanos() {   // lo mismo sin lienzo: se baja y se descomprime aparte, y se cambia de una vez
+    if (lienzos || finas.length) return; const ps = $$('picture').filter(nitida);
+    for (const u of new Set(ps.map(nitida))) {
+      const i = new Image(); i.src = u; finas.push(i); try { await i.decode(); } catch (e) { continue; } await quieta();
+      ps.filter(p => nitida(p) === u).forEach(p => { $('img', p).decoding = 'sync'; $('.fina', p).srcset = u; }); await new Promise(r => setTimeout(r, 150));
+    }
   }
   const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.width = h.c.height = 0; } };
   function vestir(z) {   // al pasar de claro a oscuro cambian solo las láminas de la sala; la fachada sigue en pantalla
@@ -293,7 +302,7 @@
     const c = casas.find(x => x.id === 'cierre'); if (c) { e.preventDefault(); scrollTo({ top: c.y + c.h - innerHeight, behavior: 'instant' }); }
   });
   document.addEventListener('focusin', e => {   // lo que recibe el foco no queda debajo del pliego siguiente
-    const c = de(e.target); if (!c) return; const co = e.target.closest('.cuarto,.toma'), y = co && puesto(co); if (y != null) { if (!co.classList.contains('va')) scrollTo({ top: y, behavior: 'instant' }); return; }
+    const c = de(e.target); if (!c || e.target.closest('dialog')) return; const co = e.target.closest('.cuarto,.toma'), y = co && puesto(co); if (y != null) { if (!co.classList.contains('va')) scrollTo({ top: y, behavior: 'instant' }); return; }
     const oculto = e.target.closest('.pasado .titulo'); if (oculto) { scrollTo({ top: c.y, behavior: 'instant' }); return; } if (performance.now() < quieto) return;
     const s = c.el.nextElementSibling, t = s ? s.getBoundingClientRect().top : innerHeight, r = e.target.getBoundingClientRect(); if (r.height >= innerHeight || (r.top >= barra.offsetHeight && r.bottom <= Math.min(t, innerHeight))) return;
     scrollTo({ top: Math.max(0, Math.min(c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, c.y + c.h - innerHeight)), behavior: 'instant' });   // se adelanta al navegador, que lo centraría aunque quede debajo
@@ -343,10 +352,10 @@
     for (const h of listas) { despues.after(h.s); despues = h.id === 'lawyerist' ? cierre : h.s; if (h.id === 'lawyerist') h.s.after(cierre); vida(h.s); }
     if (listas.length === giro.length) {   // la vuelta: una copia muda del comienzo; al cubrir la pantalla, se vuelve arriba sin que se note
       tapa = document.createElement('div'); tapa.className = entrada.className + ' casa-vuelta'; tapa.dataset.casa = 'vuelta'; tapa.setAttribute('aria-hidden', 'true'); tapa.inert = true;
-      const c = entrada.cloneNode(true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script', c).forEach(x => x.remove()); $$('.titulo,.salon,.tabla,.velo,.lienzo', c).forEach(x => x.removeAttribute('style'));
+      const c = document.implementation.createHTMLDocument('').importNode(entrada, true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script,.previa', c).forEach(x => x.remove()); $$('.titulo,.salon,.tabla,.velo,.lienzo', c).forEach(x => x.removeAttribute('style'));
       tapa.append(...c.childNodes); anillo.append(tapa); raiz.classList.add('con-anillo'); tapaEscena();
     }
-    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo);
+    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo); quieta().then(afinarPlanos);
     const g = listas.find(h => h.guion); if (g) traer('script', { src: g.guion }).then(medir).catch(() => {});
     if ('ResizeObserver' in window) { const o = new ResizeObserver(() => { clearTimeout(o.t); o.t = setTimeout(medir, 60); }); casas.forEach(c => o.observe(c.el)); }
   }

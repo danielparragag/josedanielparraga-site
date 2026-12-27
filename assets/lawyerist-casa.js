@@ -4,16 +4,16 @@
   const $ = s => casa.querySelector(s), $$ = s => [...casa.querySelectorAll(s)], CAT = JSON.parse(dato.textContent), visor = $('.visor'), video = visor.querySelector('video'), busca = $('#video-search'), cuenta = $('#video-results');
   const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let tema = 'Todos', antes = null;
-  function abrir(id, escribe = true) {
+  function abrir(id, escribe = true, desde = null) {
     const v = CAT.find(x => x.id === id); if (!v) return false;
     visor.querySelector('h2').textContent = v.title; visor.querySelector('.visor-q').textContent = v.que; visor.querySelector('.visor-m').textContent = v.year + ' · ' + v.dura; visor.querySelector('.enlace').href = v.src;
-    video.src = v.src; video.setAttribute('aria-label', v.title); antes = document.activeElement; if (!visor.open) visor.showModal(); video.play().catch(() => {});
+    video.src = v.src; video.setAttribute('aria-label', v.title); if (!visor.open) { antes = desde; if (desde) desde.focus({ preventScroll: true }); visor.showModal(); } video.play().catch(() => {});
     if (escribe) history.replaceState(history.state, '', '/the-lawyerist/#video-' + id); return true;
   }
   visor.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); if (/^#video-/.test(location.hash)) history.replaceState(history.state, '', '/the-lawyerist/'); if (antes && antes.focus) antes.focus({ preventScroll: true }); });
   visor.querySelector('.cierra-v').addEventListener('click', () => visor.close());
   visor.addEventListener('click', e => { if (e.target === visor || e.target.classList.contains('visor-c')) visor.close(); });
-  casa.addEventListener('click', e => { const a = e.target.closest('[data-abrir]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); abrir(a.dataset.abrir); });
+  casa.addEventListener('click', e => { const a = e.target.closest('[data-abrir]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); abrir(a.dataset.abrir, true, a); });
   function filtrar() {
     const q = llano(busca.value.trim()).split(/\s+/).filter(Boolean); let n = 0;
     $$('.tira li').forEach(li => { const t = llano(li.textContent + ' ' + li.dataset.tema), si = (tema === 'Todos' || li.dataset.tema === tema) && q.every(p => t.includes(p)); li.hidden = !si; n += si; });

@@ -79,7 +79,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 
 /* ── Las escenas: láminas quietas que se funden una con otra. Nada se acerca, se aleja ni se va de lado */
 .foto{display:block}.foto img{position:absolute;inset:0;width:100%!important;height:100%;max-width:none!important;object-fit:cover}
-.noc,[data-theme=dark] .dia{display:none}[data-theme=dark] .noc{display:block}.pl :is(.dia,.noc){position:absolute;inset:0}
+.noc,[data-theme=dark] .dia{display:none}[data-theme=dark] .noc{display:block}.pl :is(.dia,.noc){position:absolute;inset:0}.previa .noc,[data-theme=dark] .previa .dia{display:none}[data-theme=dark] .previa .noc{display:block}
 .foso{position:relative;height:100vh;height:100svh;min-height:560px;overflow:clip;contain:paint}
 .tactil.con-escena :is(.cuartos,.proyector,.cinta) .foso{height:100vh;height:100lvh}
 /* ── El teatro: un aguafuerte de 1743 cortado en planos y, detrás de la columnata, la sala del estudio. La cámara avanza al bajar */
