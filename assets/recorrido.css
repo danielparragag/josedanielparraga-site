@@ -133,14 +133,14 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 .casa-corte,.cierra{position:relative;text-align:center;padding:clamp(70px,12vh,130px) var(--pag)}.casa-corte>i{position:absolute;top:0}
 .abre .sub{margin:14px auto 0!important;color:var(--tinta)}.abre .sub,.cierra a{font-size:clamp(17px,1.3vw,24px)}
 .abre .tit,.cierra .tit{font-size:clamp(30px,3.6vw,60px);letter-spacing:-.036em;font-weight:650}
-.edificio{position:relative;display:grid;grid-template:"ab ap ac" 1fr "la ma ac" 1fr/1.15fr 1.15fr .8fr;gap:clamp(7px,.75vw,12px);width:min(100%,1240px);height:min(66svh,720px);margin:clamp(44px,7.5vh,78px) auto 0!important;padding:clamp(7px,.75vw,12px);background:#121316}
+.edificio{position:relative;display:grid;grid-template:"ab ap ac" 1fr "la ma ac" 1fr/1.15fr 1.15fr .8fr;gap:clamp(7px,.75vw,12px);width:min(100%,1240px);height:min(70svh,790px);margin:clamp(44px,7.5vh,78px) auto 0!important;padding:clamp(7px,.75vw,12px) clamp(7px,.75vw,12px) 0;row-gap:0;background:#121316}
 .edificio::before{content:"";position:absolute;left:-1.6%;right:-1.6%;bottom:100%;height:clamp(9px,1vw,15px);background:#121316}
 .edificio::after{content:"";position:absolute;left:-6%;right:-6%;top:100%;height:2px;background:#121316}
 [data-theme=dark] .edificio,[data-theme=dark] .edificio::before{background:#050506;box-shadow:0 0 0 1px #FFFFFF14}[data-theme=dark] .edificio::after{background:#FFFFFF26}
-.pieza{position:relative;overflow:hidden;background:#1a1a1b;color:#F4F2EF!important;text-decoration:none}
+.pieza{position:relative;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;color:#F4F2EF!important;text-decoration:none}.pieza .foto{position:relative;grid-area:1/1;overflow:hidden}
 .p-abogados{grid-area:ab}.p-aplicacion{grid-area:ap}.p-academy{grid-area:ac}.p-lawyerist{grid-area:la}.p-marketing{grid-area:ma}
-.pieza::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B0A0900 52%,#0B0A09b8 88%,#0B0A09d9)}
-.pieza b{position:absolute;z-index:1;left:clamp(12px,1.2vw,20px);right:12px;bottom:clamp(11px,1.1vw,18px);text-align:left;font-size:clamp(16px,1.3vw,21px);line-height:1.15;letter-spacing:-.02em;font-weight:600}
+/* el nombre va en la losa del piso, fuera de la lámina */
+.pieza b{grid-area:2/1;display:flex;align-items:center;min-height:clamp(38px,5.4svh,50px);padding:2px 6px 0 clamp(4px,.5vw,8px);text-align:left;font-size:clamp(15.5px,1.2vw,20px);line-height:1.15;letter-spacing:-.02em;font-weight:600;text-decoration:underline transparent 1.5px;text-underline-offset:6px;transition:text-decoration-color .3s}.pieza:hover b{text-decoration-color:#CE8D58}
 .pieza .logo-law{width:clamp(108px,10vw,158px)!important;min-width:0;filter:none}
 .pieza img:not(.logo-law){transition:filter .4s}.pieza:hover img:not(.logo-law){filter:brightness(1.09)}
 .pieza:focus-visible{outline-offset:-4px;outline-color:#E2A574}
@@ -241,7 +241,7 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
   /* en el teléfono se ve la aplicación como es en un teléfono, no la pantalla de escritorio recortada */
   .c-pantalla{grid-template-rows:minmax(0,1fr) auto}.c-pantalla .vista img{left:50%;top:calc(var(--nav) + 26px);transform:translateX(-50%);width:min(76%,46svh,400px)!important;max-height:none;border-radius:30px 30px 0 0;box-shadow:0 0 0 1px #000,0 0 0 7px #1E1F23,0 0 0 8px #54555C}.c-pantalla .vista::after{content:"";position:absolute;inset:auto 0 0;height:15%;background:linear-gradient(#12131600,#121316)}.c-pantalla .texto{padding:16px 22px calc(40px + var(--mas,0px));justify-self:center;max-width:27em;text-align:center}
   .escenario{--w:calc(min(100svh,1440px)*1.36);aspect-ratio:1;top:calc(51% - .464*var(--w))}.pantalla{left:var(--xc);width:var(--ac)}
-  .edificio{grid-template:"ab ab" 1fr "ap ac" 1.05fr "ma ac" 1.05fr "la la" 1fr/1fr 1fr;height:auto;aspect-ratio:.66}
+  .edificio{grid-template:"ab ab" 1fr "ap ac" 1.05fr "ma ac" 1.05fr "la la" 1fr/1fr 1fr;height:auto;aspect-ratio:.61}
   .servicios{display:block;padding-inline:0}.serv-lista{padding:0 var(--pag)}.serv{min-height:56svh;padding:34px 0;scroll-margin-top:calc(var(--nav) + clamp(36svh,69vw,46svh))}
   .guia{top:var(--nav);height:clamp(36svh,69vw,46svh);border-radius:0;z-index:2;box-shadow:0 18px 30px -18px #0E0C0B80}
   .tres,.formatos ul{grid-template-columns:minmax(0,1fr);gap:40px;max-width:460px;margin-inline:auto!important}.formatos ul{gap:64px}
