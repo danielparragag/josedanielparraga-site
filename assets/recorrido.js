@@ -9,7 +9,7 @@
   /* ── Claro u oscuro */
   let elegido = null; try { elegido = localStorage.getItem('isonomy-theme'); } catch (e) {}
   const valido = m => m === 'light' || m === 'dark';
-  function tema(m) { raiz.dataset.theme = m; const t = 'Cambiar a modo ' + (m === 'dark' ? 'claro' : 'oscuro'); claro.setAttribute('aria-label', t); claro.title = t; pintar(); if (pinto) pedir(); }
+  function tema(m) { raiz.dataset.theme = m; const t = 'Cambiar a modo ' + (m === 'dark' ? 'claro' : 'oscuro'); claro.setAttribute('aria-label', t); claro.title = t; pintar(); $$('.salon').forEach(sala); pintores.forEach(vestir); if (pinto) pedir(); }
   claro.addEventListener('click', () => { elegido = raiz.dataset.theme === 'dark' ? 'light' : 'dark'; tema(elegido); try { localStorage.setItem('isonomy-theme', elegido); } catch (e) {} });
   sistema.addEventListener('change', () => { if (!valido(elegido)) tema(sistema.matches ? 'dark' : 'light'); });
 
@@ -96,7 +96,7 @@
      quien se detiene a media bajada nunca se queda con dos láminas mezcladas ni con la pantalla a oscuras */
   function turnar(el, u, piezas) {
     const va = el._va !== undefined && Math.abs(u - el._va) < .53 ? el._va : Math.round(u); if (el._va === va) return false;
-    el._va = va; piezas.forEach((p, i) => p.classList.toggle('va', i === va)); return true;
+    el._va = va; piezas.forEach((p, i) => { p.classList.toggle('va', i === va); p.classList.toggle('junto', Math.abs(i - va) === 1); }); return true;   // junto: la vecina, pintada debajo para que su turno no se trabe
   }
   const AIRE = .42;   // cuánto se queda la primera y la última, en pasos
   const paso = (p, n) => entre(p * (n - 1 + 2 * AIRE) - AIRE, 0, n - 1), parada = (i, n) => (i + AIRE) / (n - 1 + 2 * AIRE);
@@ -108,8 +108,8 @@
       const p = entre(-r.top / (r.height - vh)), q = entre(p / .93), c = FIN * (1 - Math.pow(1 - q, 1.6)), s = el._salon || (el._salon = $('.salon', el)), ab = Math.pow(tramo(c, .54, .8), 1.7);
       const m = .452 * mide(s)._w - raton.ax * 9 / (1 - c), g = ab * Math.max(lado * .75, s._w * .36);
       return () => {
-        camara(el, c, g); amanecer(el, r, vh); el.classList.toggle('pasado', p > .12);
-        el._a = tramo(ab, .004, .03); el._l = lento(tramo(p, .56, .92)); VP(el, { a: el._a, l: el._l, t: tramo(p, .02, .2) });   // l: de noche, la sala se enciende al entrar
+        camara(el, c, g); amanecer(el, r, vh); el.classList.toggle('pasado', p > .12); el.classList.toggle('abierta', ab > 0);
+        el._a = tramo(ab, .004, .03); el._l = lento(tramo(p, .6, .88)); VP(el, { a: el._a, l: el._l, t: tramo(p, .02, .2) });   // l: de noche, la penumbra de afuera se quita al entrar
         corta(s, Math.max(-60, 73.6 - 20.4 / (1 - c)).toFixed(2) + '%', (m - g).toFixed(1) + 'px', (m + g).toFixed(1) + 'px');
       };
     },
@@ -127,8 +127,8 @@
       return () => turnar(el, Math.min(3, u), ps);
     },
     sala(el, vh, r) {   // el video de muestra corre solo mientras se ve
-      const v = $('.muestra', el), ahorra = navigator.connection && navigator.connection.saveData, visible = v && r.top < vh * .9 && r.bottom > vh * .1; if (v && !v.src && !menos.matches && !ahorra) { v.preload = 'auto'; v.src = v.dataset.src; }
-      return () => { if (!v) return; if (visible && !menos.matches && !document.hidden && !ahorra) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
+      const v = $('.muestra', el), ahorra = navigator.connection && navigator.connection.saveData, visible = v && r.top < vh * .9 && r.bottom > vh * .1; const pasa = performance.now() - corre < 220; clearTimeout(el._t); if (visible && pasa) el._t = setTimeout(pedir, 240);   // en plena bajada se ve la foto: el video arranca cuando la persona se detiene
+      return () => { if (!v) return; if (visible && !menos.matches && !document.hidden && !ahorra) { if (!pasa && v.paused) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } } else if (!v.paused) v.pause(); };
     },
     proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio; al bajar se apaga, y después el cuarto queda a oscuras
       const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el) }), ve = r.top < vh * .55 && r.bottom > 0 && p < .3;
@@ -156,29 +156,43 @@
     }).catch(() => { if (hojas.get(u) === h) hojas.delete(u); });
     return h;
   }
-  const cual = p => { const so = $('source', p), im = $('img', p); return so && matchMedia(so.media).matches ? so.getAttribute('srcset') || so.dataset.srcset : im.getAttribute('src') || im.dataset.src; };
+  // De día y de noche la sala es otra lámina: cuál le toca a esta escena según el modo elegido
+  const deNoche = el => raiz.dataset.theme === 'dark' || !!el.closest('.es-noche'), toca = (el, x = 'picture') => $$(x, el).filter(n => !n.closest(deNoche(el) ? '.dia' : '.noc'));
+  const cual = (p, fina) => { const so = $$('source', p).find(s => (fina || !s.matches('.fina')) && matchMedia(s.media).matches), im = $('img', p); return so ? so.getAttribute('srcset') || so.dataset.srcset : im.getAttribute('src') || im.dataset.src; };
   function preparar(el) {   // de lejos a cerca, en el orden de la página
     const t = $('.tabla', el); if (!t) return; const host = t.parentElement, cv = document.createElement('canvas'); $$(':scope>.lienzo', host).forEach(n => n.remove());
     cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, t);
     const z = el._z = { el, host, cv, x: null, t, listo: false, pide: false, clave: '', capas: [] };
-    $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = $('picture', n); if (!p) return;
-      z.capas.push({ n, u: cual(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
+    $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = toca(n)[0]; if (!p) return;
+      const u = cual(p); z.capas.push({ n, u, base: u, fina: cual(p, true), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
     if (!pintores.includes(z)) pintores.push(z);
   }
   function cargar(z) {
     if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s)));
-    if (hs.every(h => h.c)) { z.listo = true; return; }
-    z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); });
+    if (hs.every(h => h.c)) { z.listo = true; afinar(z); return; }
+    z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); afinar(z); });
+  }
+  function afinar(z) {   // MacBook y monitores grandes: la escena abre con la lámina normal y, con la página en reposo, pasa a la fina, que aguanta el acercamiento
+    clearTimeout(z.af); const c = z.listo && z.capas.find(c => c.fina !== c.base && c.fina !== c.u && !c.sin); if (!c) return;
+    if (performance.now() - corre < 500) { z.af = setTimeout(() => afinar(z), 300); return; }
+    const u = c.fina, h = hoja(u, c.s); h.p.then(() => { if (!z.listo) { sobra(u); return; } if (!h.c) c.sin = true; else { const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); pedir(); } afinar(z); });
+  }
+  const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.width = h.c.height = 0; } };
+  function vestir(z) {   // al pasar de claro a oscuro cambian solo las láminas de la sala; la fachada sigue en pantalla
+    z.capas.filter(c => c.v).forEach(c => {
+      const u = c.quiere = cual(toca(c.n)[0]); if (u === c.u) return; if (!z.listo && !z.pide) { c.u = u; return; }
+      const h = hoja(u); h.p.then(() => { if (c.quiere !== u || c.u === u) { if (c.u !== u) sobra(u); return; } const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); if (!z.listo && !z.pide) sobra(u); pedir(); });
+    });
   }
   function soltar(z) {
     if (!z.listo && !z.pide) return; z.listo = z.pide = false; z.clave = ''; z.cv.width = z.cv.height = 0;
-    z.capas.forEach(({ u }) => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.width = h.c.height = 0; } });
+    z.capas.forEach(c => { sobra(c.u); if (!c.v) c.u = c.base; });
   }
-  const penumbras = {};
-  function velar(x, b, a, cual) {   // la luz de adentro: oscurece todo menos lo que alumbra. El degradado se prepara una vez y se estira: dibujado directo, Safari lo aplica dos veces en algunas franjas
-    const V = [-.02, 1.02, -.02, 1.1], [cx, cy, rx, ry, cs] = cual ? [.452, .7236, .4992, .6272, [[0, '#FFEBD2'], [.34, '#E3C8AC'], [.72, '#AAA097'], [1, '#7A736C']]] : [.4542, .876, .312, .3808, [[0, '#FFDFB4'], [.22, '#DEA872'], [.58, '#6F665F'], [1, '#4C4A49']]]; let penumbra = penumbras[cual];
+  let penumbra = null;
+  function velar(x, b, a) {   // la luz de adentro: oscurece todo menos lo que alumbra. El degradado se prepara una vez y se estira: dibujado directo, Safari lo aplica dos veces en algunas franjas
+    const V = [-.02, 1.02, -.02, 1.1], [cx, cy, rx, ry, cs] = [.4522, .876, .3536, .4256, [[0, '#FFF0DB'], [.3, '#F0CB9C'], [.66, '#857568'], [1, '#4C4A49']]];
     if (!penumbra) {
-      penumbra = penumbras[cual] = document.createElement('canvas'); penumbra.width = 640; penumbra.height = 480; const c = penumbra.getContext('2d'), sx = 640 / (V[1] - V[0]), sy = 480 / (V[3] - V[2]), g = c.createRadialGradient(0, 0, 0, 0, 0, 100); cs.forEach(k => g.addColorStop(...k));
+      penumbra = document.createElement('canvas'); penumbra.width = 640; penumbra.height = 480; const c = penumbra.getContext('2d'), sx = 640 / (V[1] - V[0]), sy = 480 / (V[3] - V[2]), g = c.createRadialGradient(0, 0, 0, 0, 0, 100); cs.forEach(k => g.addColorStop(...k));
       c.fillStyle = cs[3][1]; c.fillRect(0, 0, 640, 480); c.translate((cx - V[0]) * sx, (cy - V[2]) * sy); c.scale(rx * sx / 100, ry * sy / 100); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 100, 0, 7); c.fill();
     }
     x.globalAlpha = a; x.globalCompositeOperation = 'multiply'; x.drawImage(penumbra, b.x + V[0] * b.w, b.y + V[2] * b.h, (V[1] - V[0]) * b.w, (V[3] - V[2]) * b.h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
@@ -193,14 +207,15 @@
       } else if (!c.v && dentro) { dentro = false; x.restore(); }
       const im = c.h && c.h.c; if (!im || !im.width || !c.n._ve) return;
       const [dx, dy, e] = c.n._m, p = c.b, ox = c.v ? .5 : .452, oy = c.v ? .684 : .736, w = p.w * e, h = p.h * e, X = T.x + p.x + ox * p.w + dx - ox * w, Y = T.y + p.y + oy * p.h + dy - oy * h;
-      if (c.g) {   // la columnata se parte en dos hojas, cada una con el canto en sombra
+      if (c.g && z.capas.every(k => !k.g || k.n._m[0] === dx)) { if (c.g < 0) x.drawImage(im, X, Y, w, h); }   // cerrada: de una pieza, o la sombra se repite en la unión
+      else if (c.g) {   // la columnata se parte en dos hojas, cada una con el canto en sombra
         const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; x.drawImage(im, f0 * im.width, 0, (f1 - f0) * im.width, im.height, X + f0 * w, Y, (f1 - f0) * w, h);
         const ab = z.el._a || 0; if (ab) { const x0 = X + .452 * w, an = .026 * w * -c.g, q = x.createLinearGradient(x0, 0, x0 + an, 0); [[0, '#FBF6EC'], [.01, '#FBF6EC'], [.02, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => q.addColorStop(...k)); x.globalAlpha = ab; x.fillStyle = q; x.fillRect(Math.min(x0, x0 + an), Y + .46 * h, Math.abs(an), .64 * h); x.globalAlpha = 1; }
       } else x.drawImage(im, X, Y, w, h);
       if (c.cielo && a) { x.globalAlpha = .6 * a; x.fillStyle = '#000'; x.fillRect(T.x - T.w, T.y - T.h, 3 * T.w, 3 * T.h); x.globalAlpha = 1; }
     });
     if (dentro) x.restore();
-    const l = noche && z.el._l || 0; if (a && l < 1) velar(x, T, a * (1 - l), 0); if (a && l) velar(x, T, a * l, 1);
+    const l = noche && z.el._l || 0; if (a && l < 1) velar(x, T, a * (1 - l));
   }
   function pinta(z, r, vh) {
     if (!z.listo || r.bottom < 0 || r.top > vh * 1.5) return; const noche = raiz.dataset.theme === 'dark', el = z.el;
@@ -279,22 +294,24 @@
   });
   document.addEventListener('focusin', e => {   // lo que recibe el foco no queda debajo del pliego siguiente
     const c = de(e.target); if (!c) return; const co = e.target.closest('.cuarto,.toma'), y = co && puesto(co); if (y != null) { if (!co.classList.contains('va')) scrollTo({ top: y, behavior: 'instant' }); return; }
-    const oculto = e.target.closest('.pasado .titulo'); if (oculto) { scrollTo({ top: c.y, behavior: 'instant' }); return; } const s = c.el.nextElementSibling; if (!s) return; const t = s.getBoundingClientRect().top, r = e.target.getBoundingClientRect();
-    if (t < innerHeight && r.bottom > t && r.height < innerHeight) scrollTo({ top: c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' });
+    const oculto = e.target.closest('.pasado .titulo'); if (oculto) { scrollTo({ top: c.y, behavior: 'instant' }); return; } if (performance.now() < quieto) return;
+    const s = c.el.nextElementSibling, t = s ? s.getBoundingClientRect().top : innerHeight, r = e.target.getBoundingClientRect(); if (r.height >= innerHeight || (r.top >= barra.offsetHeight && r.bottom <= Math.min(t, innerHeight))) return;
+    scrollTo({ top: Math.max(0, Math.min(c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, c.y + c.h - innerHeight)), behavior: 'instant' });   // se adelanta al navegador, que lo centraría aunque quede debajo
   });
 
   /* ── Lo que cada casa necesita al entrar */
   /* Cada plano aparece entero, con su sombra, cuando sus imágenes ya están; con conexión lenta la sombra llegaría sola. La fachada aparece completa */
+  // «Cargada» no basta: guardada en el navegador llega completa pero sin descomprimir, y la sombra, más liviana, se pinta primero
+  const cargada = i => i.complete && i.naturalWidth > 0, abrir = i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { i.decoding = 'sync'; });
+  const llega = i => cargada(i) ? abrir(i) : new Promise(si => { i.addEventListener('load', () => abrir(i).then(si), { once: true }); i.addEventListener('error', si, { once: true }); });
+  function sala(s) {   // la sala llega entera: hasta tener los planos del modo elegido se ve la lámina liviana
+    const v = $$('.es-v:not(.previa)', s), n = deNoche(s), is = v.flatMap(e => toca(e, 'img')), previas = $$('.previa', s); if (!previas.length || !is.length || s._n === n) return;
+    s._n = n; previas.forEach(e => { e.style.display = ''; }); v.forEach(e => { e.style.opacity = '0'; });
+    Promise.all(is.map(llega)).then(() => { if (s._n !== n) return; v.forEach(e => { e.style.opacity = ''; }); setTimeout(() => { if (s._n === n) previas.forEach(e => { e.style.display = 'none'; }); }, 700); });
+  }
   function esperar(casa) {
-    // «Cargada» no basta: guardada en el navegador llega completa pero sin descomprimir, y la sombra, más liviana, se pinta primero
-    const lista = i => i.complete && i.naturalWidth > 0, pinta = i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { i.decoding = 'sync'; });
-    const llega = i => lista(i) ? pinta(i) : new Promise(si => { i.addEventListener('load', () => pinta(i).then(si), { once: true }); i.addEventListener('error', si, { once: true }); });
     const cuando = (e, is) => { if (!e || !is.length) return; e.style.opacity = '0'; Promise.all(is.map(llega)).then(() => { e.style.opacity = ''; }); };
-    $$('.salon', casa).forEach(s => {   // la sala llega entera: hasta tener los cuatro planos se ve la lámina liviana
-      const v = $$('.es-v:not(.previa)', s), is = v.flatMap(e => $$('img', e)); if (!is.length) return;
-      v.forEach(e => { e.style.opacity = '0'; });
-      Promise.all(is.map(llega)).then(() => { v.forEach(e => { e.style.opacity = ''; }); setTimeout(() => $$('.previa', s).forEach(e => { e.style.display = 'none'; }), 700); });
-    });
+    $$('.salon', casa).forEach(sala);
     $$('.tabla', casa).forEach(t => cuando(t, $$('img', t).filter(i => !i.closest('.salon'))));
   }
   function vida(casa) {

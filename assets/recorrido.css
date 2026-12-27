@@ -79,7 +79,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 
 /* ── Las escenas: láminas quietas que se funden una con otra. Nada se acerca, se aleja ni se va de lado */
 .foto{display:block}.foto img{position:absolute;inset:0;width:100%!important;height:100%;max-width:none!important;object-fit:cover}
-.noc,[data-theme=dark] .dia{display:none}[data-theme=dark] .noc{display:block}
+.noc,[data-theme=dark] .dia{display:none}[data-theme=dark] .noc{display:block}.pl :is(.dia,.noc){position:absolute;inset:0}
 .foso{position:relative;height:100vh;height:100svh;min-height:560px;overflow:clip;contain:paint}
 .tactil.con-escena :is(.cuartos,.proyector,.cinta) .foso{height:100vh;height:100lvh}
 /* ── El teatro: un aguafuerte de 1743 cortado en planos y, detrás de la columnata, la sala del estudio. La cámara avanza al bajar */
@@ -90,9 +90,9 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .pl img{position:absolute;inset:0;width:100%!important;height:100%;max-width:none!important}
 .pl.es-v{inset:auto;left:-3.97%;top:4.76%;width:98.33%;aspect-ratio:1888/1252;transform-origin:50% 68.4%}
 .salon{position:absolute;inset:0;clip-path:polygon(-60% var(--corte,53.2%),var(--iz,45.2%) var(--corte,53.2%),var(--iz,45.2%) -60%,var(--de,45.2%) -60%,var(--de,45.2%) var(--corte,53.2%),160% var(--corte,53.2%),160% 160%,-60% 160%)}
-.med{position:absolute;inset:0}.gal-i .med{clip-path:inset(-20% 54.8% -20% -20%)}.gal-d .med{clip-path:inset(-20% -20% -20% 45.17%)}
+.med{position:absolute;inset:0}.gal-i img{clip-path:inset(-20% 54.8% -20% -20%)}.gal-d img{clip-path:inset(-20% -20% -20% 45.17%)}.teatro:not(.abierta) .gal-i .som{clip-path:none}.teatro:not(.abierta) .gal-d .som{visibility:hidden}
 .gal::after{content:"";position:absolute;top:46%;bottom:-10%;width:2.6%;left:45.2%;background:linear-gradient(90deg,#FBF6EC 0 1%,#0E0C0B99 2%,#0E0C0B40 30%,#0E0C0B00);opacity:0}.gal-d::after{left:auto;right:54.83%;transform:scaleX(-1)}.con-escena .gal::after{opacity:var(--a,0)}
-.velo{position:absolute;inset:0;pointer-events:none}.velo{visibility:hidden;inset:-2% -2% -10%;mix-blend-mode:multiply;background:radial-gradient(ellipse 30% 34% at 45.6% 80%,#FFDFB4 0,#DEA872 22%,#6F665F 58%,#4C4A49 100%)}.amanece .velo{visibility:visible;opacity:var(--v,0)}
+.velo{position:absolute;inset:0;pointer-events:none}.velo{visibility:hidden;inset:-2% -2% -10%;mix-blend-mode:multiply;background:radial-gradient(ellipse 34% 38% at 45.4% 80%,#FFF0DB 0,#F0CB9C 30%,#857568 66%,#4C4A49 100%)}.amanece .velo{visibility:visible;opacity:var(--v,0)}
 .muro{position:absolute;left:-60%;right:-60%;top:-60%;bottom:-20%;background:linear-gradient(#4A4845 46%,#B9B5AF 64%)}
 .titulo{position:relative;z-index:2;text-align:center;padding:calc(var(--nav) + clamp(20px,5.2svh,54px)) var(--pag) 0;max-width:1100px;margin-inline:auto}
 .titulo h1,.titulo h2{font-size:clamp(40px,5.5vw,84px);line-height:1.02;letter-spacing:-.042em;font-weight:650;text-wrap:balance}
@@ -115,8 +115,6 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 /* De noche el mismo patio tiene la luz adentro */
 .es-noche .velo,[data-theme=dark] .velo{visibility:visible;opacity:calc(1 - var(--l,0))}
 .amanece .es-cielo{filter:brightness(calc(1 - .6*var(--v,0)))}:is(.es-noche,[data-theme=dark]) .es-cielo{filter:brightness(.4)}
-/* Al entrar, la sala se enciende */
-.velo.luz{visibility:hidden;opacity:0;background:radial-gradient(ellipse 48% 56% at 45.4% 66.4%,#FFEBD2 0,#E3C8AC 34%,#AAA097 72%,#7A736C 100%)}[data-theme=dark] .con-luz .velo.luz{visibility:visible;opacity:var(--l,0)}
 .casa-pie{position:relative;background:var(--fondo)}.casa-pie b{white-space:nowrap}.casa-pie>.chico{text-align:center;padding:26px var(--pag);max-width:60em;margin-inline:auto!important}.credito{padding:22px max(var(--pag),calc((100% - var(--ancho))/2)) 26px;border-top:1px solid var(--linea);font-size:13.5px;line-height:1.5;color:var(--gris)}.credito cite{font-style:normal}
 
 .trabajo .tit,.dudas .tit,.formatos .tit{text-align:center;margin-bottom:clamp(34px,6vh,64px)}
@@ -159,7 +157,7 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
 /* Un lugar a la vez. El que llega sube encima en medio segundo; el que se va espera debajo y después deja de pintarse. Las palabras viejas salen antes de que entren las nuevas */
 .con-escena .cuarto{opacity:0;transition:opacity .3s .34s linear}.con-escena .cuarto.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
 .con-escena .cuarto .texto{opacity:0;transition:opacity .13s linear}.con-escena .cuarto.va .texto{opacity:1;transition:opacity .4s .2s ease-out}
-.con-escena .cuarto .vista{visibility:hidden;transition:visibility 0s .66s}.con-escena .cuarto.va .vista{visibility:visible;transition:none}
+.con-escena .cuarto .vista{visibility:hidden;transition:visibility 0s .66s}.con-escena .cuarto:is(.va,.junto) .vista{visibility:visible;transition:none}.con-escena .cuarto.junto{opacity:.004}
 @media(min-width:901px){.con-escena .planta{display:grid;grid-template:"ab ap ac" 24px "la ma ac" 24px/36px 36px 28px;gap:3px;position:absolute;z-index:3;left:clamp(24px,3.2vw,72px);bottom:clamp(20px,4svh,40px)}}
 .planta a{position:relative;background:#FFFFFF24;transition:background-color .35s}.planta a::after{content:"";position:absolute;inset:-2px}.planta a:hover{background:#FFFFFF52}.planta a[aria-current]{background:#CE8D58}
 

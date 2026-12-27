@@ -23,7 +23,7 @@
 .pie-toma p{margin-top:16px!important;font-size:clamp(18px,1.5vw,27px);line-height:1.46;color:#D8D0C3;text-wrap:pretty}
 .con-escena .cinta{height:600vh;height:600svh;margin-top:-64vh;margin-top:-64svh;padding:0;background:none}.con-escena .cinta .foso{background:none}.con-escena .cinta .foso{position:sticky;top:0}html:not(.con-escena) .cinta .foso{height:auto;min-height:0;overflow:visible;contain:none}
 .con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma.va>*{pointer-events:auto}.con-escena .fotograma{opacity:0;transition:opacity .16s linear}.con-escena .va .fotograma{opacity:1;transition:opacity .5s .15s ease-out}.con-escena .pie-toma{opacity:0;transition:opacity .13s linear}.con-escena .va .pie-toma{opacity:1;transition:opacity .4s .24s ease-out}
-.con-escena .toma picture{visibility:hidden;transition:visibility 0s .2s}.con-escena .va picture{visibility:visible;transition:none}
+.con-escena .toma picture{visibility:hidden;transition:visibility 0s .2s}.con-escena :is(.va,.junto) picture{visibility:visible;transition:none}.con-escena .junto .fotograma{opacity:.004}
 .con-escena .fotograma{--fh:min(70svh,60vw);position:absolute;height:var(--fh);width:calc(var(--fh)*.8);left:calc(50% - var(--fh)*.8 - 3vw);top:calc(50% + var(--nav)/2 - var(--fh)/2)}
 .con-escena .pie-toma{position:absolute;top:calc(50% + var(--nav)/2);width:min(36vw,560px);translate:0 -50%;left:calc(50% + 3vw)}
 /* La hoja de contactos */
