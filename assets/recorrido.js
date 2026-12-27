@@ -167,17 +167,25 @@
     const t = $('.tabla', el); if (!t) return; const host = t.parentElement, cv = document.createElement('canvas'); $$(':scope>.lienzo', host).forEach(n => n.remove());
     cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, t);
     const z = el._z = { el, host, cv, x: null, t, listo: false, pide: false, clave: '', capas: [] };
-    $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = toca(n)[0]; if (!p) return;
-      const u = cual(p); z.capas.push({ n, u, q: n.dataset.caja && n.dataset.caja.split(';').map(k => k.split(' ').map(Number)), base: u, fina: nitida(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
+    $$('.pl', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = toca(n)[0]; if (!p) return;
+      const u = cual(p); z.capas.push({ n, u, q: n.dataset.caja && n.dataset.caja.split(';').map(k => k.split(' ').map(Number)), base: u, fina: nitida(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), pv: n.matches('.previa'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
     if (!pintores.includes(z)) pintores.push(z);
   }
+  /* Primero la fachada, con la sala en una sola lámina liviana; los tres planos de la sala llegan después. Con mala señal la portada aparece mucho antes */
   function cargar(z) {
-    if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s, c.q)));
-    if (hs.every(h => h.c)) { z.listo = true; afinar(z); return; }
-    z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); afinar(z); });
+    if (z.listo || z.pide) return; const vez = z.vez = {}, planos = z.capas.filter(c => c.v && !c.pv), trae = cs => Promise.all(cs.map(c => (c.h = hoja(c.u, c.s, c.q)).p));
+    z.sala = !z.capas.some(c => c.pv) || planos.every(c => (hojas.get(c.u) || {}).c);
+    const antes = z.capas.filter(c => z.sala ? !c.pv : c.pv || !c.v), ya = trae(antes);
+    const abre = () => { z.pide = false; z.listo = true; if (z.sala) afinar(z); else trae(planos).then(() => { if (z.vez === vez) completar(z); }); };
+    if (antes.every(c => c.h.c)) { abre(); return; }
+    z.pide = true; z.cv.style.opacity = 0; ya.then(() => { if (z.vez !== vez) return; z.cv.style.opacity = ''; abre(); pedir(); });
+  }
+  function completar(z) {   // ya están los tres planos: la lámina liviana se suelta
+    if (!z.listo || z.sala || !z.capas.every(c => c.pv || !c.v || c.h && c.h.c)) return;
+    z.sala = true; z.clave = ''; z.capas.forEach(c => { if (c.pv) sobra(c.u); }); pedir(); afinar(z);
   }
   function afinar(z) {   // MacBook y monitores grandes: la escena abre con la lámina normal y, con la página en reposo, pasa a la fina, que aguanta el acercamiento
-    clearTimeout(z.af); const c = z.listo && z.capas.find(c => c.fina && c.fina !== c.u && !c.sin); if (!c) return;
+    clearTimeout(z.af); const c = z.listo && z.sala && z.capas.find(c => c.fina && c.fina !== c.u && !c.sin); if (!c) return;
     if (performance.now() - corre < 500) { z.af = setTimeout(() => afinar(z), 300); return; }
     const u = c.fina, h = hoja(u, c.s, c.q); h.p.then(() => { if (!z.listo) { sobra(u); return; } if (!h.c) c.sin = true; else { const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); pedir(); } afinar(z); });
   }
@@ -189,15 +197,15 @@
       ps.filter(p => nitida(p) === u).forEach(p => { $('img', p).decoding = 'sync'; $('.fina', p).srcset = u; }); await new Promise(r => setTimeout(r, 150));
     }
   }
-  const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.forEach(t => { t.c.width = t.c.height = 0; }); } };
+  const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u && !(k.pv && o.sala)))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.forEach(t => { t.c.width = t.c.height = 0; }); } };
   function vestir(z) {   // al pasar de claro a oscuro cambian solo las láminas de la sala; la fachada sigue en pantalla
     z.capas.filter(c => c.v).forEach(c => {
-      const u = c.quiere = cual(toca(c.n)[0]); if (u === c.u) return; if (!z.listo && !z.pide) { c.u = u; return; }
-      const h = hoja(u, null, c.q); h.p.then(() => { if (c.quiere !== u || c.u === u) { if (c.u !== u) sobra(u); return; } const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); if (!z.listo && !z.pide) sobra(u); pedir(); });
+      const u = c.quiere = cual(toca(c.n)[0]); if (u === c.u) return; if (!z.listo && !z.pide || c.pv && z.sala) { c.u = u; return; }
+      const h = hoja(u, null, c.q); h.p.then(() => { if (c.quiere !== u || c.u === u) { if (c.u !== u) sobra(u); return; } const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); if (!z.listo && !z.pide || c.pv && z.sala) sobra(u); completar(z); pedir(); });
     });
   }
   function soltar(z) {
-    if (!z.listo && !z.pide) return; z.listo = z.pide = false; z.clave = ''; z.cv.width = z.cv.height = 0;
+    if (!z.listo && !z.pide) return; z.listo = z.pide = z.sala = false; z.vez = null; z.clave = ''; z.cv.width = z.cv.height = 0;
     z.capas.forEach(c => { sobra(c.u); if (!c.v) c.u = c.base; });
   }
   let canto = null;
@@ -223,7 +231,7 @@
         x.save(); x.beginPath(); [[L, y], [i, y], [i, A], [d, A], [d, y], [R, y], [R, B], [L, B]].forEach((p, k) => k ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.clip();
         const m = x.createLinearGradient(0, A, 0, T.y + 1.2 * T.h); m.addColorStop(.46, '#4A4845'); m.addColorStop(.64, '#B9B5AF'); x.fillStyle = m; x.fillRect(L, A, R - L, 1.8 * T.h);
       } else if (!c.v && dentro) { dentro = false; x.restore(); }
-      const P = c.h && c.h.c; if (!P || !c.n._ve) return;
+      const P = c.h && c.h.c; if (!P || !c.n._ve || (c.pv ? z.sala : c.v && !z.sala)) return;
       const [dx, dy, e] = c.n._m, p = c.b, ox = c.v ? .5 : .452, oy = c.v ? .684 : .736, w = p.w * e, h = p.h * e, X = T.x + p.x + ox * p.w + dx - ox * w, Y = T.y + p.y + oy * p.h + dy - oy * h;
       const pon = (f0, f1) => P.forEach(({ c: im, q }) => {   // cada parte con dibujo que caiga en pantalla
         const a = Math.max(q[0], f0), b = Math.min(q[2], f1), k = im.width / (q[2] - q[0]), u = X + a * w, v = Y + q[1] * h, l = (b - a) * w, t = (q[3] - q[1]) * h; if (b <= a || !im.width || u > z.w || v > z.h || u + l < 0 || v + t < 0) return;
@@ -324,6 +332,14 @@
     scrollTo({ top: Math.max(0, Math.min(c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, c.y + c.h - innerHeight)), behavior: 'instant' });   // se adelanta al navegador, que lo centraría aunque quede debajo
   });
 
+  async function adelantar() {   // con la portada lista y la página en reposo, los cuartos se bajan de uno en uno, para que ya estén al llegar
+    if (navigator.connection && navigator.connection.saveData) return;
+    for (const i of [...$$('.edificio .foto img,.cuartos .foto img', entrada), ...$$('.toma img')]) {   // las seis de The Lawyerist pesan poco y, pedidas de golpe al llegar, trababan la bajada
+      if (cargada(i) || !i.offsetWidth) continue; await quieta();
+      await new Promise(si => { ['load', 'error'].forEach(t => i.addEventListener(t, si, { once: true })); i.loading = 'eager'; if (cargada(i)) si(); });
+    }
+  }
+
   /* ── Lo que cada casa necesita al entrar */
   /* Cada plano aparece entero, con su sombra, cuando sus imágenes ya están; con conexión lenta la sombra llegaría sola. La fachada aparece completa */
   // «Cargada» no basta: guardada en el navegador llega completa pero sin descomprimir, y la sombra, más liviana, se pinta primero
@@ -371,7 +387,7 @@
       const c = document.implementation.createHTMLDocument('').importNode(entrada, true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script,.previa', c).forEach(x => x.remove()); $$('.titulo,.salon,.tabla,.velo,.lienzo', c).forEach(x => x.removeAttribute('style'));
       tapa.append(...c.childNodes); anillo.append(tapa); raiz.classList.add('con-anillo'); tapaEscena();
     }
-    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo); quieta().then(afinarPlanos);
+    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo); quieta().then(afinarPlanos).then(adelantar);
     const g = listas.find(h => h.guion); if (g) traer('script', { src: g.guion }).then(medir).catch(() => {});
     if ('ResizeObserver' in window) { const o = new ResizeObserver(() => { clearTimeout(o.t); o.t = setTimeout(medir, 60); }); casas.forEach(c => o.observe(c.el)); }
   }

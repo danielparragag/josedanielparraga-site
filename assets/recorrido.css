@@ -87,6 +87,8 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 .tabla{--W:max(110.6vw,calc(100svh*1.667),calc(560px*1.667));position:absolute;width:var(--W);aspect-ratio:1920/1244;left:calc(50% - .452*var(--W));bottom:calc(-1*var(--baja));--baja:max(72px + min(11vh,.65*max(0px,var(--W)*.6479 - 108vh)),var(--aire,0px));isolation:isolate;pointer-events:none}
 .pl{position:absolute;inset:0;transform-origin:45.2% 73.6%;transform:scale(var(--e,1))}
 .con-js .pl,.con-js .salon,.con-js .tabla{transition:opacity .45s}.con-js:not(.listo) :is(.som,.salon,.tabla){opacity:0}
+/* mientras arranca, la página aún es corta y el edificio queda «cerca»: sin esto, sus láminas le quitan la conexión a la portada */
+.con-js:not(.listo) :is(.edificio,.cuartos) .foto img{display:none}
 .pl img{position:absolute;inset:0;width:100%!important;height:100%;max-width:none!important}
 .pl.es-v{inset:auto;left:-3.97%;top:4.76%;width:98.33%;aspect-ratio:1888/1252;transform-origin:50% 68.4%}
 .salon{position:absolute;inset:0;clip-path:polygon(-60% var(--corte,53.2%),var(--iz,45.2%) var(--corte,53.2%),var(--iz,45.2%) -60%,var(--de,45.2%) -60%,var(--de,45.2%) var(--corte,53.2%),160% var(--corte,53.2%),160% 160%,-60% 160%)}
