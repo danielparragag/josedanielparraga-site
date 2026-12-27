@@ -147,12 +147,15 @@
   const hojas = new Map(), pintores = []; let corre = -1e4, turnos = Promise.resolve();
   const turno = () => performance.now() - corre > 500 ? null : (turnos = turnos.then(() => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); })));
   const bajar = u => { const i = new Image(); i.src = u; return i.decode().then(() => i); };
-  function hoja(u, s, tope) {
+  function hoja(u, s, q) {   // q: las partes con dibujo. Se guardan solo esas: el resto del plano es aire
     let h = hojas.get(u); if (h) return h; h = { c: null }; hojas.set(u, h);
     h.p = Promise.all([bajar(u), s ? bajar(s).catch(() => null) : null]).then(async ([i, o]) => {
       const t = turno(); if (t) await t;
-      if (hojas.get(u) !== h) return; const c = document.createElement('canvas'), k = Math.min(1, (tope || 1e4) / i.naturalWidth), x = (c.width = Math.round(i.naturalWidth * k), c.height = Math.round(i.naturalHeight * k), c.getContext('2d'));
-      if (o) x.drawImage(o, 0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); h.c = c;
+      if (hojas.get(u) !== h) return; const w = i.naturalWidth, a = i.naturalHeight;
+      h.c = (q || [[0, 0, 1, 1]]).map(([x0, y0, x1, y1]) => {
+        const c = document.createElement('canvas'), l = Math.floor(x0 * w), t = Math.floor(y0 * a), r = Math.ceil(x1 * w), b = Math.ceil(y1 * a), x = (c.width = r - l, c.height = b - t, c.getContext('2d'));
+        if (o) x.drawImage(o, -l, -t, w, a); x.drawImage(i, -l, -t, w, a); return { c, q: [l / w, t / a, r / w, b / a] };
+      });
     }).catch(() => { if (hojas.get(u) === h) hojas.delete(u); });
     return h;
   }
@@ -165,18 +168,18 @@
     cv.className = 'lienzo'; cv.width = cv.height = 0; cv.setAttribute('aria-hidden', 'true'); host.insertBefore(cv, t);
     const z = el._z = { el, host, cv, x: null, t, listo: false, pide: false, clave: '', capas: [] };
     $$('.pl:not(.previa)', t).forEach(n => { n._m = [0, 0, +n.style.getPropertyValue('--e') || 1]; n._ve = true; const som = $('.som', n), p = toca(n)[0]; if (!p) return;
-      const u = cual(p); z.capas.push({ n, u, base: u, fina: nitida(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
+      const u = cual(p); z.capas.push({ n, u, q: n.dataset.caja && n.dataset.caja.split(';').map(k => k.split(' ').map(Number)), base: u, fina: nitida(p), s: som ? som.getAttribute('src') || som.dataset.src : null, v: n.matches('.es-v'), cielo: n.matches('.es-cielo'), g: n.matches('.gal-i') ? -1 : n.matches('.gal-d') ? 1 : 0 }); });
     if (!pintores.includes(z)) pintores.push(z);
   }
   function cargar(z) {
-    if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s)));
+    if (z.listo || z.pide) return; const hs = z.capas.map(c => (c.h = hoja(c.u, c.s, c.q)));
     if (hs.every(h => h.c)) { z.listo = true; afinar(z); return; }
     z.pide = true; z.cv.style.opacity = 0; Promise.all(hs.map(h => h.p)).then(() => { if (!z.pide) return; z.pide = false; z.listo = true; z.cv.style.opacity = ''; pedir(); afinar(z); });
   }
   function afinar(z) {   // MacBook y monitores grandes: la escena abre con la lámina normal y, con la página en reposo, pasa a la fina, que aguanta el acercamiento
     clearTimeout(z.af); const c = z.listo && z.capas.find(c => c.fina && c.fina !== c.u && !c.sin); if (!c) return;
     if (performance.now() - corre < 500) { z.af = setTimeout(() => afinar(z), 300); return; }
-    const u = c.fina, h = hoja(u, c.s); h.p.then(() => { if (!z.listo) { sobra(u); return; } if (!h.c) c.sin = true; else { const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); pedir(); } afinar(z); });
+    const u = c.fina, h = hoja(u, c.s, c.q); h.p.then(() => { if (!z.listo) { sobra(u); return; } if (!h.c) c.sin = true; else { const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); pedir(); } afinar(z); });
   }
   const quieta = async () => { while (performance.now() - corre < 500 || document.hidden) await new Promise(r => setTimeout(r, 300)); };
   const finas = []; async function afinarPlanos() {   // lo mismo sin lienzo: se baja y se descomprime aparte, y se cambia de una vez
@@ -186,11 +189,11 @@
       ps.filter(p => nitida(p) === u).forEach(p => { $('img', p).decoding = 'sync'; $('.fina', p).srcset = u; }); await new Promise(r => setTimeout(r, 150));
     }
   }
-  const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.width = h.c.height = 0; } };
+  const sobra = u => { if (pintores.some(o => (o.listo || o.pide) && o.capas.some(k => k.u === u))) return; const h = hojas.get(u); if (h) { hojas.delete(u); if (h.c) h.c.forEach(t => { t.c.width = t.c.height = 0; }); } };
   function vestir(z) {   // al pasar de claro a oscuro cambian solo las láminas de la sala; la fachada sigue en pantalla
     z.capas.filter(c => c.v).forEach(c => {
       const u = c.quiere = cual(toca(c.n)[0]); if (u === c.u) return; if (!z.listo && !z.pide) { c.u = u; return; }
-      const h = hoja(u); h.p.then(() => { if (c.quiere !== u || c.u === u) { if (c.u !== u) sobra(u); return; } const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); if (!z.listo && !z.pide) sobra(u); pedir(); });
+      const h = hoja(u, null, c.q); h.p.then(() => { if (c.quiere !== u || c.u === u) { if (c.u !== u) sobra(u); return; } const antes = c.u; c.u = u; c.h = h; z.clave = ''; sobra(antes); if (!z.listo && !z.pide) sobra(u); pedir(); });
     });
   }
   function soltar(z) {
@@ -214,13 +217,17 @@
         x.save(); x.beginPath(); [[L, y], [i, y], [i, A], [d, A], [d, y], [R, y], [R, B], [L, B]].forEach((p, k) => k ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.clip();
         const m = x.createLinearGradient(0, A, 0, T.y + 1.2 * T.h); m.addColorStop(.46, '#4A4845'); m.addColorStop(.64, '#B9B5AF'); x.fillStyle = m; x.fillRect(L, A, R - L, 1.8 * T.h);
       } else if (!c.v && dentro) { dentro = false; x.restore(); }
-      const im = c.h && c.h.c; if (!im || !im.width || !c.n._ve) return;
+      const P = c.h && c.h.c; if (!P || !c.n._ve) return;
       const [dx, dy, e] = c.n._m, p = c.b, ox = c.v ? .5 : .452, oy = c.v ? .684 : .736, w = p.w * e, h = p.h * e, X = T.x + p.x + ox * p.w + dx - ox * w, Y = T.y + p.y + oy * p.h + dy - oy * h;
-      if (c.g && z.capas.every(k => !k.g || k.n._m[0] === dx)) { if (c.g < 0) x.drawImage(im, X, Y, w, h); }   // cerrada: de una pieza, o la sombra se repite en la unión
+      const pon = (f0, f1) => P.forEach(({ c: im, q }) => {   // cada parte con dibujo que caiga en pantalla
+        const a = Math.max(q[0], f0), b = Math.min(q[2], f1), k = im.width / (q[2] - q[0]), u = X + a * w, v = Y + q[1] * h, l = (b - a) * w, t = (q[3] - q[1]) * h; if (b <= a || !im.width || u > z.w || v > z.h || u + l < 0 || v + t < 0) return;
+        x.drawImage(im, (a - q[0]) * k, 0, (b - a) * k, im.height, u, v, l, t);
+      });
+      if (c.g && z.capas.every(k => !k.g || k.n._m[0] === dx)) { if (c.g < 0) pon(0, 1); }   // cerrada: de una pieza, o la sombra se repite en la unión
       else if (c.g) {   // la columnata se parte en dos hojas, cada una con el canto en sombra
-        const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; x.drawImage(im, f0 * im.width, 0, (f1 - f0) * im.width, im.height, X + f0 * w, Y, (f1 - f0) * w, h);
+        const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; pon(f0, f1);
         const ab = z.el._a || 0; if (ab) { const x0 = X + .452 * w, an = .026 * w * -c.g, q = x.createLinearGradient(x0, 0, x0 + an, 0); [[0, '#FBF6EC'], [.01, '#FBF6EC'], [.02, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => q.addColorStop(...k)); x.globalAlpha = ab; x.fillStyle = q; x.fillRect(Math.min(x0, x0 + an), Y + .46 * h, Math.abs(an), .64 * h); x.globalAlpha = 1; }
-      } else x.drawImage(im, X, Y, w, h);
+      } else pon(0, 1);
       if (c.cielo && a) { x.globalAlpha = .6 * a; x.fillStyle = '#000'; x.fillRect(T.x - T.w, T.y - T.h, 3 * T.w, 3 * T.h); x.globalAlpha = 1; }
     });
     if (dentro) x.restore();
