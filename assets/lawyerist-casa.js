@@ -8,7 +8,7 @@
     const v = CAT.find(x => x.id === id); if (!v) return false;
     visor.querySelector('h2').textContent = v.title; visor.querySelector('.visor-q').textContent = v.que; visor.querySelector('.visor-m').textContent = v.year + ' · ' + v.dura; visor.querySelector('.visor-f').hidden = true; visor.querySelector('.visor-f a').href = v.src;
     const n = CAT[(CAT.indexOf(v) + 1) % CAT.length], s = visor.querySelector('.sigue'); s.textContent = 'Siguiente: ' + n.title; s.href = '/the-lawyerist/#video-' + n.id; s.dataset.abrir = n.id; visor.querySelector('.comparte').textContent = 'Compartir'; visor.scrollTop = 0;
-    visor.style.setProperty('--r', v.r); visor.classList.toggle('es-ancho', v.r >= 1); video.poster = v.mini;
+    visor.style.setProperty('--r', v.r); visor.classList.toggle('es-ancho', v.r >= 1); video.poster = v.portada || v.mini;
     video.src = v.src; video.setAttribute('aria-label', v.title); elegido = v; if (!visor.open) { antes = desde; if (desde) desde.focus({ preventScroll: true }); visor.showModal(); } video.play().catch(() => {});
     if (escribe) history.replaceState(history.state, '', '/the-lawyerist/#video-' + id); return true;
   }
