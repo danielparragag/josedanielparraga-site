@@ -285,7 +285,7 @@
       const sig = casas[i + 1]; c.el.classList.toggle('ya-paso', !!sig && sig.y <= y);
     });
     if (id && ORDEN.some(o => o[0] === id)) llegar(id);
-    const c = casas.find(x => x.id === 'cierre'), n = casas[casas.indexOf(c) + 1], ci = !!c && c.y - y <= nav + 8 && !(n && n.y - y <= nav + 8), co = !ci && con() && $$('.cuartos', anillo || document).find(x => { const q = x.getBoundingClientRect(); return q.top <= nav && q.bottom > nav + 8; });
+    const c = casas.find(x => x.id === 'cierre'), n = casas[casas.indexOf(c) + 1], ci = !!c && c.y - y <= nav + 8 && !(n && n.y - y <= nav + 8), co = !ci && id === 'inicio' && con() && $$('.cuartos', anillo || document).find(x => { const q = x.getBoundingClientRect(); return q.top <= nav && q.bottom > nav + 8; });
     const tono = ci ? c.el : co ? 'cuartos' : actual === 'lawyerist' ? 'law' : '';   // la barra se oscurece cuando lo que tiene debajo es oscuro
     if (ci !== enCierre) { enCierre = ci; rotular(); }
     if (tono !== tonoDe) { tonoDe = tono; barra.classList.toggle('es-noche', !!tono); pintar(); }

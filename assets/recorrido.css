@@ -54,6 +54,7 @@ html:not(.con-js) .trazo-nav{display:none}html:not(.con-js) .enlaces [aria-curre
 @media(max-width:369px){.donde:not(:empty){display:none}}
 
 /* ── Pliegos y lengüetas */
+:where(.casa) :where(p,li,dd){text-wrap:pretty}
 .anillo{position:relative}
 .casa{position:relative;isolation:isolate;background:var(--fondo)}
 .casa+.casa::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(40px,9vh,90px);background:linear-gradient(#0E0C0B00,#0E0C0B08 45%,#0E0C0B30);pointer-events:none}
