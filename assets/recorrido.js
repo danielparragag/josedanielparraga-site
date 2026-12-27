@@ -293,6 +293,9 @@
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
   addEventListener('scroll', pedir, { passive: true });
+  // al imprimir sale la casa que se está leyendo, no el recorrido entero
+  const enHoja = si => { const a = $('.enlaces [aria-current]'); $$('.anillo>.casa').forEach(c => c.classList.toggle('en-hoja', si && !!a && c.dataset.casa === a.dataset.ir)); raiz.classList.toggle('con-hoja', si && !!$('.en-hoja')); };
+  addEventListener('beforeprint', () => enHoja(true)); addEventListener('afterprint', () => enHoja(false));
   let ancho = innerWidth; addEventListener('resize', () => { if (!tallar() && innerWidth === ancho) return; if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } alto(); medir(); subrayar(); });
   const alto = () => {
     const si = !menos.matches && !cayo && (tactil ? baja : innerHeight) >= 600 && !!window.CSS && CSS.supports('height', '100svh');
