@@ -200,6 +200,12 @@
     if (!z.listo && !z.pide) return; z.listo = z.pide = false; z.clave = ''; z.cv.width = z.cv.height = 0;
     z.capas.forEach(c => { sobra(c.u); if (!c.v) c.u = c.base; });
   }
+  let canto = null;
+  function cantear() {   // la sombra que cada hoja echa sobre la sala, preparada una vez
+    if (canto) return canto; canto = document.createElement('canvas'); canto.width = 128; canto.height = 256; const c = canto.getContext('2d'), g = c.createLinearGradient(0, 0, 128, 0), v = c.createLinearGradient(0, 0, 0, 256);
+    [[.01, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => g.addColorStop(...k)); [[.325, '#000'], [.4, '#0000'], [.61, '#0000'], [.636, '#000']].forEach(k => v.addColorStop(...k));
+    c.fillStyle = g; c.fillRect(0, 0, 128, 256); c.globalCompositeOperation = 'destination-in'; c.fillStyle = v; c.fillRect(0, 0, 128, 256); return canto;
+  }
   let penumbra = null;
   function velar(x, b, a) {   // la luz de adentro: oscurece todo menos lo que alumbra. El degradado se prepara una vez y se estira: dibujado directo, Safari lo aplica dos veces en algunas franjas
     const V = [-.02, 1.02, -.02, 1.1], [cx, cy, rx, ry, cs] = [.4522, .876, .3536, .4256, [[0, '#FFF0DB'], [.3, '#F0CB9C'], [.66, '#857568'], [1, '#4C4A49']]];
@@ -226,7 +232,10 @@
       if (c.g && z.capas.every(k => !k.g || k.n._m[0] === dx)) { if (c.g < 0) pon(0, 1); }   // cerrada: de una pieza, o la sombra se repite en la unión
       else if (c.g) {   // la columnata se parte en dos hojas, cada una con el canto en sombra
         const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; pon(f0, f1);
-        const ab = z.el._a || 0; if (ab) { const x0 = X + .452 * w, an = .026 * w * -c.g, q = x.createLinearGradient(x0, 0, x0 + an, 0); [[0, '#FBF6EC'], [.01, '#FBF6EC'], [.02, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => q.addColorStop(...k)); x.globalAlpha = ab; x.fillStyle = q; x.fillRect(Math.min(x0, x0 + an), Y + .46 * h, Math.abs(an), .64 * h); x.globalAlpha = 1; }
+        const ab = z.el._a || 0; if (ab) {   // la luz del canto, solo donde hay piedra; su sombra se pierde hacia el vano
+          const an = .026 * w, y0 = Y + .434 * h; x.save(); x.translate(X + .452 * w, 0); x.scale(-c.g, 1); x.globalAlpha = ab; x.drawImage(cantear(), 0, y0, an, .666 * h);
+          x.fillStyle = '#FBF6EC'; x.fillRect(0, y0, .01 * an, .2236 * h); x.fillRect(0, Y + .8577 * h, .01 * an, .2423 * h); x.restore();
+        }
       } else pon(0, 1);
       if (c.cielo && a) { x.globalAlpha = .6 * a; x.fillStyle = '#000'; x.fillRect(T.x - T.w, T.y - T.h, 3 * T.w, 3 * T.h); x.globalAlpha = 1; }
     });
