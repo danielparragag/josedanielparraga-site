@@ -15,7 +15,7 @@
   visor.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); if (/^#video-/.test(location.hash)) history.replaceState(history.state, '', '/the-lawyerist/'); if (antes && antes.focus) antes.focus({ preventScroll: true }); });
   // compartir: el menú del teléfono; en la computadora se copia el enlace
   visor.querySelector('.comparte').addEventListener('click', async e => {
-    const b = e.currentTarget, url = location.origin + '/the-lawyerist/#video-' + elegido.id;
+    const b = e.currentTarget, url = location.origin + '/the-lawyerist/' + elegido.id + '/';   // esa dirección trae la tarjeta del video
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: elegido.title + ' · The Lawyerist', url }); else { await navigator.clipboard.writeText(url); b.textContent = 'Enlace copiado'; setTimeout(() => { b.textContent = 'Compartir'; }, 2400); } } catch (x) { if (x.name !== 'AbortError') b.textContent = 'No se pudo copiar'; }
   });
   video.addEventListener('error', () => { if (visor.open && video.getAttribute('src')) visor.querySelector('.visor-f').hidden = false; });
