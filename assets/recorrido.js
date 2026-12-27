@@ -94,9 +94,9 @@
 
   /* Un fundido entre varias piezas puestas en el mismo lugar. u: en cuál va (0, 1, 2…). La imagen nueva aparece encima de la anterior;
      el texto anterior se va antes de que llegue el nuevo, para que nunca se lean los dos */
-  function fundir(el, u, piezas, negro) {   // negro: la anterior se apaga antes de que prenda la nueva; entre dos rostros, un fundido los mezclaría
-    const k = Math.min(piezas.length - 1, Math.floor(u)), f = u - k, t = lento(tramo(f, negro ? .5 : .3, .7)), va = f > .5 ? k + 1 : k;
-    piezas.forEach((p, i) => { ver(p.img, i === k ? (negro ? 1 - lento(tramo(f, .28, .5)) : 1) : i === k + 1 ? t : 0); if (p.txt) ver(p.txt, i === k ? 1 - tramo(f, .26, .44) : i === k + 1 ? tramo(f, .56, .74) : 0); });
+  function fundir(el, u, piezas, negro) {   // negro (cuánto dura cada mitad): la anterior se apaga antes de que prenda la nueva; entre dos rostros, un fundido los mezclaría
+    const k = Math.min(piezas.length - 1, Math.floor(u)), f = u - k, t = lento(negro ? tramo(f, .49, .5 + negro) : tramo(f, .3, .7)), va = f > .5 ? k + 1 : k;
+    piezas.forEach((p, i) => { ver(p.img, i === k ? (negro ? 1 - lento(tramo(f, .5 - negro, .51)) : 1) : i === k + 1 ? t : 0); if (p.txt) ver(p.txt, i === k ? 1 - tramo(f, .46 - (negro || .2), negro ? .47 : .44) : i === k + 1 ? tramo(f, negro ? .53 : .56, .54 + (negro || .2)) : 0); });
     if (el._va !== va) { el._va = va; piezas.forEach((p, i) => p.n.classList.toggle('va', i === va)); return true; }
   }
   const AIRE = .42;   // cuánto se queda la primera y la última, en pasos
@@ -120,7 +120,7 @@
     cuartos(el, vh, r, nav) {
       if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el).map(n => ({ n, img: n, txt: $('.texto', n) }))), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.n.id === 'cuarto-pantalla' ? 'aplicacion' : p.n.id.slice(7)), el)));
       const u = paso(avance(r, vh), ps.length); el._oscuro = true;
-      return () => { if (fundir(el, u, ps)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
+      return () => { if (fundir(el, u, ps, .11)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
     },
     guia(el, vh) {   // la lámina del área que se está leyendo
       const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = [1, 2, 3, 4].map((k, i) => ({ n: s[i], is: $$('.foto', el).filter((x, j) => (j >> 1) === i) })));
@@ -136,7 +136,7 @@
       return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .2, .5)); ver(q.s, 1 - tramo(p, .14, .4)); ver(q.m, 1 - lento(tramo(p, .2, .66))); };
     },
     cinta(el, vh, r) {   // seis fotogramas en el mismo lugar, uno por uno
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el).map(n => ({ n, img: $('.fotograma', n), txt: $('.pie-toma', n) }))), u = paso(avance(r, vh), ps.length); return () => fundir(el, u, ps, true);
+      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el).map(n => ({ n, img: $('.fotograma', n), txt: $('.pie-toma', n) }))), u = paso(avance(r, vh), ps.length); return () => fundir(el, u, ps, .21);
     },
   };
   let escenas = [], lado = innerWidth;
