@@ -3,26 +3,17 @@
 .casa-lawyerist h2{font:400 clamp(34px,4.3vw,74px)/1.04 var(--fo);letter-spacing:-.022em;text-wrap:balance;text-shadow:0 0 1px #FFB36B66,0 0 22px #FF5A1F3d}
 .casa-lawyerist .enlace{text-decoration-color:var(--ocre)}
 .casa-lawyerist .foso{background:#0B0A09}
-.grano{position:absolute;inset:-128px;z-index:6;pointer-events:none;background:url(/assets/ley/grano.webp?v=a3bc2) 0 0/256px;opacity:.36;animation:grano 1s steps(1) infinite}
-@keyframes grano{0%{transform:none}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-88px)}37%{transform:translate(-97px,-21px)}50%{transform:translate(18px,74px)}62%{transform:translate(91px,-45px)}75%{transform:translate(-33px,-103px)}87%{transform:translate(67px,59px)}}
-/* La proyección: la lámpara prende y el nombre se enciende; al bajar, la cámara entra en el punto de la i */
+.grano{position:absolute;inset:-128px;z-index:6;pointer-events:none;background:url(/assets/ley/grano.webp?v=a3bc2) 0 0/256px;opacity:.3}
+/* La mesa de noche: la lámpara prende despacio, sin parpadeo; al bajar, el cuarto se queda a oscuras */
 .proyector{position:relative;background:#0B0A09}
-.proyector .lam{--w:max(104vw,calc(100svh*1.68));width:var(--w);left:calc(50% - .49*var(--w));bottom:-2%;aspect-ratio:1.6}
-.proyector .pv picture{position:absolute;inset:0}
+.mesa,.mesa .foto{position:absolute;inset:0}.mesa img{object-position:49% 60%}.lampara{opacity:1;transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}
 .sombra-l{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 24% at 50% 27%,#080706c4,#08070600),linear-gradient(#0B0A0900 74%,#0B0A09 90%)}
-.marca{position:absolute;z-index:2;left:50%;top:27%;width:min(60vw,1100px);aspect-ratio:1425/285;margin:0!important;transform:translate(-50%,-50%);transform-origin:84.456% 18.07%}.con-escena .marca{will-change:transform}.marca img{position:absolute;max-width:none!important}
+.marca{position:absolute;z-index:2;left:50%;top:27%;width:min(60vw,1100px);aspect-ratio:1425/285;margin:0!important;transform:translate(-50%,-50%)}.marca img{position:absolute;max-width:none!important}
 .marca .letras{inset:0;width:100%;height:100%}.marca .halo{left:-12.63%;top:-63.16%;width:125.26%;height:226.3%}
 .soy{position:absolute;z-index:3;left:50%;bottom:calc(clamp(20px,3.4svh,46px) + var(--mas,0px));translate:-50% 0;width:min(92vw,34em);text-align:center;font:400 clamp(19px,1.62vw,29px)/1.42 var(--fo);color:var(--tinta);text-wrap:balance}
-.aura,.destello{display:none}
-.con-escena .proyector{height:270vh;height:270svh}.con-escena .proyector .foso{position:sticky;top:0}
-.con-escena .proyector :is(.aura,.destello){display:block;position:absolute;pointer-events:none}
-.con-escena .aura{z-index:3;left:-50px;top:-50px;width:100px;height:100px;background:radial-gradient(closest-side,#FFD9A0 12%,#FF8A3Cb3 20%,#FF4E1A55 46%,#FF4E1A00);opacity:0}
-.con-escena .destello{z-index:4;inset:0;background:#F3DCA6;clip-path:circle(0 at 50% 50%)}
-.con-escena .proyector:not(.prendio) :is(.lampara,.halo){opacity:0}.con-escena .proyector:not(.prendio) .letras{opacity:.16}
-@media(prefers-reduced-motion:no-preference){.con-escena .prendio .lampara{animation:prende 1.5s linear both}.con-escena .prendio .letras{animation:letras 1.5s linear both}.con-escena .prendio .halo{animation:prende 1.5s .12s linear both}}
-@keyframes prende{0%,8%{opacity:0}10%{opacity:.75}14%{opacity:.08}30%{opacity:.05}33%{opacity:.9}37%{opacity:.3}42%{opacity:.86}50%{opacity:.7}100%{opacity:1}}
-@keyframes letras{0%,8%{opacity:.16}10%{opacity:.8}14%{opacity:.2}30%{opacity:.2}33%{opacity:1}37%{opacity:.4}42%{opacity:.95}50%,100%{opacity:1}}
-/* La cinta: seis fotogramas en profundidad. La cámara se detiene en cada uno */
+.con-escena .proyector{height:185vh;height:185svh}.con-escena .proyector .foso{position:sticky;top:0}
+.marca img{transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}.con-escena .proyector:not(.prendio) :is(.lampara,.halo){opacity:0}.con-escena .proyector:not(.prendio) .letras{opacity:.2}
+/* La cinta: seis fotogramas en el mismo lugar; cada uno se funde con el siguiente */
 .cinta{position:relative;background:#0B0A09;padding:clamp(40px,8vh,90px) 0}
 .toma{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;max-width:960px;margin:0 auto 60px;padding:0 var(--pag)}
 .fotograma{position:relative;display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#15120F;box-shadow:0 0 0 1px #F4EFE61f,0 0 90px #FF6A2A1c}
@@ -30,13 +21,10 @@
 .ver{position:absolute;left:18px;bottom:18px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px 0 17px;border-radius:99px;background:var(--mant);color:#14110E;font-weight:600;font-size:15.5px;font-variant-numeric:tabular-nums}.ver svg{width:11px;fill:currentColor}
 .fotograma:hover .ver{background:#FFF0B4}
 .pie-toma p{margin-top:16px!important;font-size:clamp(18px,1.5vw,27px);line-height:1.46;color:#D8D0C3;text-wrap:pretty}
-.con-escena .cinta{height:730vh;height:730svh;margin-top:-100vh;margin-top:-100svh;padding:0;background:none;pointer-events:none}.con-escena .cinta.entro{pointer-events:auto}
-.con-escena .cinta .foso{position:sticky;top:0;visibility:hidden}.con-escena .cinta.entro .foso{visibility:visible}
-.con-escena .cinta .destello{display:block;position:absolute;clip-path:none;pointer-events:none}
-.con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma>*{pointer-events:auto}
-.con-escena .fotograma{--fh:min(70svh,60vw);position:absolute;height:var(--fh);width:calc(var(--fh)*.8);left:calc(50% - var(--fh)*.4);top:calc(50% + var(--nav)/2 - var(--fh)/2);will-change:transform}
-.con-escena .pie-toma{position:absolute;top:calc(50% + var(--nav)/2);width:min(36vw,560px);translate:0 -50%}
-.con-escena .toma:nth-child(odd) .pie-toma{left:calc(50% + 5vw)}.con-escena .toma:nth-child(even) .pie-toma{right:calc(50% + 5vw)}
+.con-escena .cinta{height:600vh;height:600svh;margin-top:-64vh;margin-top:-64svh;padding:0;background:none}.con-escena .cinta .foso{background:none}.con-escena .cinta .foso{position:sticky;top:0}html:not(.con-escena) .cinta .foso{height:auto;min-height:0;overflow:visible;contain:none}
+.con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma.va>*{pointer-events:auto}.con-escena .toma:not(:first-child)>*{opacity:0}
+.con-escena .fotograma{--fh:min(70svh,60vw);position:absolute;height:var(--fh);width:calc(var(--fh)*.8);left:calc(50% - var(--fh)*.8 - 3vw);top:calc(50% + var(--nav)/2 - var(--fh)/2)}
+.con-escena .pie-toma{position:absolute;top:calc(50% + var(--nav)/2);width:min(36vw,560px);translate:0 -50%;left:calc(50% + 3vw)}
 /* La hoja de contactos */
 .archivo,.lecturas,.origen{position:relative;max-width:1560px;margin-inline:auto;padding:clamp(80px,14vh,170px) var(--pag) 0}
 .archivo h2{text-align:center}
@@ -70,6 +58,6 @@
 }
 @media(max-width:620px){.tira{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}html:not(.con-escena) .toma{grid-template-columns:minmax(0,1fr)}}
 @media(max-aspect-ratio:1/1){
-  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.proyector .lam{left:calc(50% - .335*var(--w));bottom:9%}
-  .con-escena .fotograma{--fh:min(52svh,94vw);top:calc(var(--nav) + 3svh)}.con-escena .toma .pie-toma{left:22px!important;right:22px!important;width:auto;top:auto;bottom:calc(clamp(24px,4svh,50px) + var(--mas,0px));translate:none;min-height:26svh}
+  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.mesa .foto{bottom:9%}.mesa img{object-position:50% 100%}
+  .con-escena .fotograma{--fh:min(52svh,94vw);top:calc(var(--nav) + 3svh);left:calc(50% - var(--fh)*.4)}.con-escena .toma .pie-toma{left:22px!important;right:22px!important;width:auto;top:auto;bottom:calc(clamp(24px,4svh,50px) + var(--mas,0px));translate:none;min-height:26svh}
 }
