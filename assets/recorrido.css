@@ -142,7 +142,7 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
 
 /* ── Abogados: al leer cada área, la lámina de al lado se funde con la que le toca */
 .servicios{max-width:1280px;margin-inline:auto;padding:clamp(10px,2vh,30px) var(--pag) clamp(40px,8vh,100px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,120px)}
-.guia{overflow:hidden;border-radius:14px;background:#D6D3CE;isolation:isolate;position:sticky;top:calc(var(--nav) + 3.5svh);height:min(calc(100svh - var(--nav) - 7svh),760px);align-self:start}
+.guia{overflow:hidden;border-radius:14px;background:#1a1310;isolation:isolate;position:sticky;top:calc(var(--nav) + 3.5svh);height:min(calc(100svh - var(--nav) - 7svh),760px);align-self:start}
 .guia .foto{position:absolute;inset:0}.guia .foto:nth-child(n+3){opacity:0}
 .serv{min-height:74svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
 .serv h3{font-size:clamp(30px,3.1vw,46px);line-height:1.06;letter-spacing:-.036em;font-weight:650;text-wrap:balance}
@@ -166,23 +166,21 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
 .faq [open] summary::after{transform:rotate(45deg)}.faq details p{padding:0 48px 26px 0;color:var(--gris);max-width:38em}
 
 /* ── Academy: el lugar quieto, y las tarjetas pasan por delante */
-.rotonda{position:relative}.rotonda .foso{position:sticky;top:0;background:#C9D3CA}
-.rotonda .foso::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:26%;background:linear-gradient(var(--fondo),transparent)}
+.rotonda{position:relative}.rotonda .foso{position:sticky;top:0;background:#0d1a14}
 .cedulas{position:relative;z-index:2;display:grid;gap:62svh;max-width:1280px;margin:-24svh auto 0!important;padding:0 var(--pag) 34svh}
 .cedula{--tinta:#13201A;--gris:#46524B;justify-self:start;width:min(100%,400px);padding:34px 36px 38px;background:#FAFAF6;color:var(--tinta);border-radius:3px;box-shadow:0 1px 1px #0E0C0B26,0 10px 22px -6px #0E0C0B40,0 44px 80px -22px #0E0C0B80}
 .cedula:nth-child(even){justify-self:end}
 .casa-academy{--gris:#46524A}[data-theme=dark] .casa-academy{--gris:#B3C0B7}.casa-marketing{--gris:#55524E}[data-theme=dark] .casa-marketing{--gris:#B7B3AD}
 
 /* ── Marketing: la pieza en el escenario de la sala */
-.sala .foso{height:min(100vh,1440px);height:min(100svh,1440px);background:#D6D3CE}
-.escenario{--w:max(106vw,calc(min(100svh,1440px)*1.68));position:absolute;width:var(--w);aspect-ratio:1890/1248;left:calc(50% - .496*var(--w));bottom:-4%}
-.sala .foso::before,.sala .foso::after{content:"";position:absolute;z-index:1;left:0;right:0;height:16%;pointer-events:none}.sala .foso::before{top:0;background:linear-gradient(var(--fondo),transparent)}.sala .foso::after{bottom:0;background:linear-gradient(transparent,var(--fondo))}
+.sala .foso{height:min(100vh,1440px);height:min(100svh,1440px);background:#120d0a}
+.escenario{--w:max(100vw,calc(min(100svh,1440px)*1.56));position:absolute;width:var(--w);aspect-ratio:3/2;left:calc(50% - .5*var(--w));top:calc(53% - .31*var(--w))}
 .con-escena .sala{height:130svh}.con-escena .sala .foso{position:sticky;top:0}
-.pantalla{position:absolute;z-index:2;margin:0}.film{height:100%}
+.pantalla{position:absolute;z-index:2;margin:0;left:var(--x);top:var(--y);width:var(--a);height:var(--h)}.film{height:100%}
 .film video{width:100%;height:100%;object-fit:cover;display:block}
 .ver-pieza{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 22px;border:0;border-radius:99px;background:#fff;color:#14161A;font-size:15.5px;font-weight:600;white-space:nowrap}.ver-pieza svg{width:11px;fill:currentColor}
 .frase{text-align:center;padding:clamp(20px,4vh,50px) var(--pag) clamp(40px,8vh,90px)}.frase p:first-child{font-size:clamp(29px,3.7vw,54px);line-height:1.08;letter-spacing:-.037em;font-weight:650;text-wrap:balance;max-width:18em;margin-inline:auto!important}.frase .sub{margin:18px auto 0!important}
-.formatos li{text-align:center}.figura{height:210px;width:auto!important;margin:0 auto 26px;filter:drop-shadow(0 1px 1px #0E0C0B33) drop-shadow(7px 12px 12px #0E0C0B59)}.formatos p{max-width:21em;margin-inline:auto!important}
+.formatos li{text-align:center}.figura{position:relative;aspect-ratio:4/3;margin:0 0 24px;border-radius:12px;overflow:hidden;background:#1a1512}.formatos p{max-width:21em;margin-inline:auto!important}
 .proyecto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,100px);align-items:center;max-width:calc(var(--ancho) + 2*var(--pag));margin-inline:auto;padding:clamp(56px,9vh,110px) var(--pag)}
 .proyecto .sub{margin-top:18px!important}.proyecto legend{padding:0;font-weight:600;margin-bottom:16px}
 .opciones{display:flex;flex-wrap:wrap;gap:10px}.opciones label{position:relative;cursor:pointer}.opciones input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.opciones span{display:flex;align-items:center;min-height:50px;padding:0 22px;border:1.5px solid var(--tinta);border-radius:99px;font-weight:600;transition:background-color .15s,color .15s}
@@ -209,6 +207,7 @@ html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;c
   .c-pantalla .vista img{left:22px;top:calc(var(--nav) + 26px);transform:none;width:190%!important;max-height:none;border-radius:10px 0 0 10px}
   .edificio{grid-template:"ab ab" 1fr "ap ac" 1.05fr "ma ac" 1.05fr "la la" 1fr/1fr 1fr;height:auto;aspect-ratio:.66}
   .servicios{display:block;padding-inline:0}.serv-lista{padding:0 var(--pag)}.serv{min-height:56svh;padding:34px 0;scroll-margin-top:calc(var(--nav) + 36svh)}
+  .escenario{--w:calc(min(100svh,1440px)*1.36);aspect-ratio:1;top:calc(51% - .464*var(--w))}.pantalla{left:var(--xc);width:var(--ac)}
   .guia{top:var(--nav);height:36svh;border-radius:0;z-index:2;box-shadow:0 18px 30px -18px #0E0C0B80}
   .tres,.formatos ul{grid-template-columns:minmax(0,1fr);gap:40px;max-width:460px;margin-inline:auto!important}.formatos ul{gap:64px}
   .cuatro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
