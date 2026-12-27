@@ -405,7 +405,10 @@
     if (location.hash.length > 1) requestAnimationFrame(() => ir(entrada.dataset.casa, decodeURIComponent(location.hash.slice(1))));
     // Primero se pinta la casa por la que se entró; las demás llegan apenas termina de cargar o con el primer gesto
     let ya = false; const empezar = () => { if (ya) return; ya = true; $$('.salon', entrada).forEach(tarde); if (!cayo) armar(); };
-    if (document.readyState === 'complete') empezar(); else addEventListener('load', () => setTimeout(empezar, 60), { once: true });
+    // las láminas que ya se están viendo terminan primero (a lo sumo seis segundos): las otras casas no les quitan la conexión
+    const propias = () => Promise.race([new Promise(si => setTimeout(si, 6000)), Promise.all($$('.foto img', entrada).filter(i => i.offsetWidth && !cargada(i) && i.getBoundingClientRect().top < innerHeight).map(i => new Promise(si => { ['load', 'error'].forEach(t => i.addEventListener(t, si, { once: true })); })))]);
+    const luego = () => setTimeout(() => propias().then(empezar), 60);
+    if (document.readyState === 'complete') luego(); else addEventListener('load', luego, { once: true });
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, empezar, { once: true, passive: true }));
   } else { raiz.classList.add('sin-anillo', 'listo'); }
   if (document.fonts) document.fonts.ready.then(() => { medir(); subrayar(); }); addEventListener('load', () => { medir(); subrayar(); });
