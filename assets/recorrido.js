@@ -10,7 +10,17 @@
   let elegido = null; try { elegido = localStorage.getItem('isonomy-theme'); } catch (e) {}
   const valido = m => m === 'light' || m === 'dark';
   function tema(m) { raiz.dataset.theme = m; const t = 'Cambiar a modo ' + (m === 'dark' ? 'claro' : 'oscuro'); claro.setAttribute('aria-label', t); claro.title = t; pintar(); $$('.salon').forEach(sala); pintores.forEach(vestir); if (pinto) pedir(); }
-  claro.addEventListener('click', () => { elegido = raiz.dataset.theme === 'dark' ? 'light' : 'dark'; tema(elegido); try { localStorage.setItem('isonomy-theme', elegido); } catch (e) {} });
+  /* Al cambiar de modo, la sombra baja por la página y anochece; de vuelta, la luz sube desde abajo. Nada se mueve de lugar.
+     Las láminas del otro modo que están a la vista se descomprimen antes, para que el paso no descubra huecos */
+  let cambiando = false;
+  async function anochecer(m) {
+    if (cambiando) return; const o = m === 'dark' ? '.noc' : '.dia', ve = $$(`.casa .foto${o} img`).filter(i => { const r = i.closest('.pieza,.vista,.turno,.foso,.figura,.escenario'), q = r && r.getBoundingClientRect(), c = i.closest('.cuarto,.turno'); return q && q.bottom > 0 && q.top < innerHeight && (!c || c.classList.contains('va')); });
+    cambiando = true; const listo = () => { cambiando = false; raiz.classList.remove('anochece', 'amanece-ya'); };
+    await Promise.race([Promise.all(ve.map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise(r => setTimeout(r, 700))]);
+    if (!document.startViewTransition || menos.matches || document.hidden) { tema(m); listo(); return; }
+    raiz.classList.add(m === 'dark' ? 'anochece' : 'amanece-ya'); const v = document.startViewTransition(() => tema(m)); v.ready.catch(() => {}); v.finished.then(listo, listo);
+  }
+  claro.addEventListener('click', () => { if (cambiando) return; elegido = raiz.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('isonomy-theme', elegido); } catch (e) {} anochecer(elegido); });
   sistema.addEventListener('change', () => { if (!valido(elegido)) tema(sistema.matches ? 'dark' : 'light'); });
 
   /* ── Menú */
@@ -116,6 +126,9 @@
     noche(el) {   // el contacto: el mismo patio, de noche y quieto
       if (!con()) return; const s = el._salon || (el._salon = $('.salon', el)); return () => { camara(el, 0); corta(s, '53.2%', '45.2%', '45.2%'); };
     },
+    edificio(el, vh, r) {   // al llegar, los cuartos se encienden uno por uno, como un edificio al caer la tarde
+      return () => { el.classList.toggle('apagado', con() && r.top > vh * .5); };
+    },
     cuartos(el, vh, r, nav) {
       if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el)), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.id === 'cuarto-pantalla' ? 'aplicacion' : p.id.slice(7)), el)));
       const u = paso(avance(r, vh), ps.length); el._oscuro = true;
@@ -125,6 +138,10 @@
       const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el));
       const pie = el.getBoundingClientRect().bottom, medio = lado <= 900 && pie < vh * .8 ? (pie + vh) / 2 : vh * .54; let u = 0; s.forEach((x, i) => { if (i) u += entre((medio - x.getBoundingClientRect().top) / x.offsetHeight + .5); });
       return () => turnar(el, Math.min(3, u), ps);
+    },
+    fichas(el, vh) {   // Academy: cada ficha trae su lámina
+      const s = el._s || (el._s = $$('.tarjeton', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el)); let u = 0; s.forEach(x => { u += entre((vh * .86 - x.getBoundingClientRect().top) / (vh * .3)); });
+      return () => turnar(el, Math.min(ps.length - 1, u), ps);
     },
     sala(el, vh, r) {   // el video de muestra corre solo mientras se ve
       const v = $('.muestra', el), ahorra = navigator.connection && navigator.connection.saveData, visible = v && r.top < vh * .9 && r.bottom > vh * .1; const pasa = performance.now() - corre < 220; clearTimeout(el._t); if (visible && pasa) el._t = setTimeout(pedir, 240);   // en plena bajada se ve la foto: el video arranca cuando la persona se detiene
@@ -358,13 +375,29 @@
     $$('.salon', casa).forEach(sala);
     $$('.tabla', casa).forEach(t => cuando(t, $$('img', t).filter(i => !i.closest('.salon'))));
   }
+  /* El mensaje de WhatsApp se escribe con lo que la persona elige. No se guarda nada: solo cambia el enlace */
+  const FRASES = {
+    caso: v => ['Hola, vengo de isonomy.ec y quisiera una consulta. Es sobre ', [v.asunto], '. ', [v.aviso === 'si' ? (v.dia ? 'Me llegó una notificación el ' + v.dia + '.' : 'Ya me llegó una notificación.') + ' Le puedo enviar el documento.' : 'Todavía no me ha llegado ninguna notificación.'], ' Esto es lo que pasó:'],
+    video: v => ['Hola, vengo de isonomy.ec. Soy abogado y quiero grabar ', [v.format || 'un video, pero todavía no sé de qué tipo'], '. Quisiera saber cómo trabajan y cuánto cuesta.'],
+  };
+  function escribir(f) {
+    const p = $('.carta-t', f), a = $('.carta .boton', f), dia = $('[name=dia]', f), hace = FRASES[f.dataset.arma]; let antes = $$('mark', p).map(m => m.textContent); if (!hace) return;
+    if (dia) dia.max = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const pon = () => {
+      const v = {}; $$('input:checked', f).forEach(i => { v[i.name] = i.value; });
+      if (dia) { dia.parentElement.hidden = v.aviso !== 'si'; const d = dia.value && dia.validity.valid && new Date(dia.value + 'T12:00'); v.dia = d && !isNaN(d) ? d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
+      let k = 0; const ps = hace(v).map(x => { if (!Array.isArray(x)) return x; const m = document.createElement('mark'); m.textContent = x[0]; if (antes[k] !== x[0]) m.className = 'nuevo'; antes[k++] = x[0]; return m; });
+      p.replaceChildren(...ps); a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(p.textContent + (f.dataset.arma === 'caso' ? ' ' : ''));
+    };
+    f.addEventListener('change', pon); if (dia) dia.addEventListener('input', pon); pon();
+  }
   function vida(casa) {
     esperar(casa);
     $$('[data-escena]', casa).forEach(el => { const f = ESCENAS[el.dataset.escena]; if (!f) return; escenas.push([el, f]); if (pinto) preparar(el); });
     $$('.ver-pieza', casa).forEach(b => b.addEventListener('click', () => {
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
     }));
-    const m = $('.arma-mensaje', casa); if (m) $$('input[name=format]', casa).forEach(i => i.addEventListener('change', () => { m.href = m.href.split('?')[0] + '?text=' + encodeURIComponent('Hola José, me interesa producir ' + i.value + ' con Isonomy. Me gustaría conversar sobre mi proyecto.'); }));
+    $$('.armador', casa).forEach(escribir);
   }
   const tarde = e => { $$('[data-srcset]', e).forEach(x => { x.srcset = x.dataset.srcset; x.removeAttribute('data-srcset'); }); $$('img[data-src]', e).forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); };
   const traer = (tag, o) => new Promise((si, no) => { const x = Object.assign(document.createElement(tag), o); x.onload = si; x.onerror = no; document.head.append(x); });
@@ -388,6 +421,7 @@
     if (listas.length === giro.length) {   // la vuelta: una copia muda del comienzo; al cubrir la pantalla, se vuelve arriba sin que se note
       tapa = document.createElement('div'); tapa.className = entrada.className + ' casa-vuelta'; tapa.dataset.casa = 'vuelta'; tapa.setAttribute('aria-hidden', 'true'); tapa.inert = true;
       const c = document.implementation.createHTMLDocument('').importNode(entrada, true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script,.previa', c).forEach(x => x.remove()); $$('.titulo,.salon,.tabla,.velo,.lienzo', c).forEach(x => x.removeAttribute('style'));
+      $$('input', c).forEach(x => x.removeAttribute('name'));   // con el mismo nombre, la copia desmarcaba lo que la persona eligió en la página
       tapa.append(...c.childNodes); anillo.append(tapa); raiz.classList.add('con-anillo'); tapaEscena();
     }
     anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo); quieta().then(afinarPlanos).then(adelantar);
