@@ -14,7 +14,7 @@
      Las láminas del otro modo que están a la vista se descomprimen antes, para que el paso no descubra huecos */
   let cambiando = false;
   async function anochecer(m) {
-    if (cambiando) return; const o = m === 'dark' ? '.noc' : '.dia', ve = $$(`.casa .foto${o} img`).filter(i => { const r = i.closest('.vista,.turno,.foso,.figura,.escenario'), q = r && r.getBoundingClientRect(), c = i.closest('.turno'); return q && q.bottom > 0 && q.top < innerHeight && (!c || c.classList.contains('va')); });
+    if (cambiando) return; const o = m === 'dark' ? '.noc' : '.dia', ve = $$(`.casa .foto${o} img`).filter(i => { const r = i.closest('.pieza,.lamina,.monitor,.turno,.foso,.figura,.escenario'), q = r && r.getBoundingClientRect(), c = i.closest('.turno'); return q && q.bottom > 0 && q.top < innerHeight && (!c || c.classList.contains('va')); });
     cambiando = true; const listo = () => { cambiando = false; raiz.classList.remove('anochece', 'amanece-ya'); };
     await Promise.race([Promise.all(ve.map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise(r => setTimeout(r, 700))]);
     if (!document.startViewTransition || menos.matches || document.hidden) { tema(m); listo(); return; }
@@ -106,6 +106,9 @@
     },
     noche(el) {   // el contacto: el mismo patio, de noche y quieto
       if (!con()) return; const s = el._salon || (el._salon = $('.salon', el)); return () => { camara(el, 0); corta(s, '53.2%', '45.2%', '45.2%'); };
+    },
+    edificio(el, vh, r) {   // al llegar, los cuartos se encienden uno por uno
+      return () => { el.classList.toggle('apagado', con() && r.top > vh * .62); };
     },
     luz(el, vh, r) {   // al llegar a una lámina se prende su lámpara. No se mueve nada: solo cambia la luz
       return () => { el.classList.toggle('apagado', con() && r.top > vh * .74); };
@@ -285,7 +288,7 @@
   menos.addEventListener('change', () => { alto(); medir(); }); alto();
 
   /* ── Ir a una parte de la página */
-  const ALIAS = { isonomy: 'que-es', casa: 'que-es', casos: 'abogado', areas: 'abogado', 'cuarto-abogados': 'abogado', 'cuarto-aplicacion': 'aplicacion', 'cuarto-movimientos': 'aplicacion', 'cuarto-pantalla': 'aplicacion', 'cuarto-academy': 'academy', 'cuarto-marketing': 'marketing', 'cuarto-lawyerist': 'lawyerist' };
+  const ALIAS = { isonomy: 'que-es', casa: 'que-es', casos: 'abogado', areas: 'abogado', colega: 'aplicacion', 'cuarto-abogados': 'abogado', 'cuarto-aplicacion': 'aplicacion', 'cuarto-movimientos': 'aplicacion', 'cuarto-pantalla': 'aplicacion', 'cuarto-academy': 'academy', 'cuarto-marketing': 'marketing', 'cuarto-lawyerist': 'lawyerist' };
   function ir(ancla, foco) {
     const k = ALIAS[ancla] || ancla, el = k ? anillo && $('#' + CSS.escape(k), anillo) : entrada, c = el && casas.find(x => x.el.contains(el)); if (!c) return false;
     const g = el.matches('.serv') && $('.guia', c.el), y = el === c.el ? c.y : c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - (el.matches('.teatro') ? 0 : barra.offsetHeight) - (g && g.offsetWidth > innerWidth * .9 ? g.offsetHeight : 0) - (el.matches('.serv,section') ? 0 : 24);
@@ -340,18 +343,55 @@
     };
     f.addEventListener('change', pon); if (dia) dia.addEventListener('input', pon); pon();
   }
+  /* El video de Isonomy corre dentro del monitor. Al llegar empieza sin sonido, que para eso lleva las frases escritas; con «Ver con sonido» arranca desde el principio.
+     El teléfono de pie recibe la versión vertical. Con movimiento reducido o ahorro de datos espera a que lo toquen */
+  function proyectar(m) {
+    const v = $('video', m), vidrio = $('.vidrio', m), ver = $('.ver', m), pausa = $('.pausa', m), partes = $$('.salta', m.parentElement), dePie = matchMedia('(max-width:620px) and (orientation:portrait)').matches;
+    const ahorra = navigator.connection && navigator.connection.saveData, src = dePie ? v.dataset.alto : v.getAttribute('src');
+    let visible = false, detenido = false, espera = 0;
+    v.removeAttribute('src'); v.controls = false; v.muted = true;
+    const carga = () => { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = src; } };
+    const solo = () => {   // arranca sin sonido cuando la persona se detiene frente a él
+      clearTimeout(espera);
+      if (m.classList.contains('oye')) return;
+      if (!visible || document.hidden) { v.pause(); return; }
+      if (detenido || v.ended || menos.matches || ahorra) return;
+      espera = setTimeout(() => {
+        if (performance.now() - corre < 240) { solo(); return; }
+        carga(); v.play().then(() => m.classList.add('anda')).catch(() => {});
+      }, 260);
+    };
+    const oir = t => {
+      clearTimeout(espera); carga(); m.classList.add('prendido', 'oye'); v.muted = false; v.controls = true;
+      const va = () => { v.currentTime = t; };
+      if (v.readyState) va(); else v.addEventListener('loadedmetadata', va, { once: true });
+      v.play().catch(() => {});
+      const r = vidrio.getBoundingClientRect();
+      if (r.top < barra.offsetHeight || r.bottom > innerHeight) { quieto = performance.now() + 1200; vidrio.scrollIntoView({ block: 'center', behavior: menos.matches ? 'instant' : 'smooth' }); }
+      v.focus({ preventScroll: true });
+    };
+    v.addEventListener('playing', () => { m.classList.add('prendido'); m.classList.remove('quieto'); pausa.setAttribute('aria-label', 'Pausar el video'); });
+    v.addEventListener('pause', () => { m.classList.add('quieto'); pausa.setAttribute('aria-label', 'Seguir viendo el video'); });
+    v.addEventListener('timeupdate', () => {   // la parte que se está viendo queda marcada en la lista
+      const t = v.currentTime; let k = -1; partes.forEach((b, i) => { if (t >= +b.dataset.t - .05) k = i; }); if (t > 94) k = -1;
+      partes.forEach((b, i) => b.parentElement.classList.toggle('va', i === k));
+    });
+    ver.addEventListener('click', () => oir(0)); $('.suena', m).addEventListener('click', () => oir(0)); partes.forEach(b => b.addEventListener('click', () => oir(+b.dataset.t)));
+    pausa.addEventListener('click', () => { detenido = !v.paused; if (detenido) v.pause(); else v.play().catch(() => {}); });
+    document.addEventListener('visibilitychange', solo);
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(es => { visible = es[es.length - 1].intersectionRatio >= .55; solo(); }, { threshold: [0, .55] }).observe(vidrio);
+    new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting && m.classList.contains('oye')) v.pause(); }).observe(m.parentElement);   // al irse a otra parte de la página, deja de sonar
+    const cerca = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; cerca.disconnect(); v.poster = dePie ? v.dataset.fotoAlto : v.dataset.foto; m.classList.add('prendido'); }, { rootMargin: '90% 0px' });
+    cerca.observe(m);
+  }
   function vida(casa) {
     esperar(casa);
     $$('[data-escena]', casa).forEach(el => { const f = ESCENAS[el.dataset.escena]; if (!f) return; escenas.push([el, f]); if (pinto) preparar(el); });
     $$('.ver-pieza', casa).forEach(b => b.addEventListener('click', () => {
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
     }));
-    // El video de Isonomy: hasta tocarlo no se baja nada. El teléfono de pie recibe la versión vertical
-    $$('a.cine', casa).forEach(a => a.addEventListener('click', e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const v = document.createElement('video'), alto = matchMedia('(max-width:820px) and (orientation:portrait)').matches;
-      v.className = 'cine' + (alto ? ' es-alto' : ''); v.controls = true; v.playsInline = true; v.src = alto ? a.dataset.vertical : a.getAttribute('href'); v.setAttribute('aria-label', 'Qué es Isonomy'); a.replaceWith(v); quieto = performance.now() + 1500; medir();
-      const r = v.getBoundingClientRect(); if (r.top < barra.offsetHeight || r.bottom > innerHeight) v.scrollIntoView({ block: 'center', behavior: menos.matches ? 'instant' : 'smooth' }); v.play().then(() => v.focus({ preventScroll: true })).catch(() => {});
-    }));
+    $$('.monitor', casa).forEach(proyectar);
     $$('.armador', casa).forEach(escribir);
   }
   const tarde = e => { $$('[data-srcset]', e).forEach(x => { x.srcset = x.dataset.srcset; x.removeAttribute('data-srcset'); }); $$('img[data-src]', e).forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); };
