@@ -130,7 +130,7 @@
       return () => { el.classList.toggle('apagado', con() && r.top > vh * .5); };
     },
     cuartos(el, vh, r, nav) {
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el)), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.id === 'cuarto-pantalla' ? 'aplicacion' : p.id.slice(7)), el)));
+      if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el)), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.matches('.c-pantalla') ? 'aplicacion' : p.id.slice(7)), el)));
       const u = paso(avance(r, vh), ps.length); el._oscuro = true;
       return () => { if (turnar(el, u, ps)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
     },

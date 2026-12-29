@@ -161,17 +161,17 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 .c-pantalla{grid-template-columns:minmax(0,24fr) minmax(0,76fr)}.c-pantalla .vista img{inset:auto;left:0;top:calc(50% + var(--nav)/2);transform:translateY(-50%);width:calc(100% - clamp(20px,3.4vw,54px))!important;height:auto;max-height:calc(100% - var(--nav) - 60px);object-fit:contain;object-position:0 50%;border-radius:10px}
 html:not(.con-escena) .cuartos .foso{height:auto;min-height:0;overflow:visible;contain:none}
 .planta{display:none}
-.con-escena .cuartos{height:680vh;height:680svh}.con-escena .cuartos .foso{position:sticky;top:0}
+.con-escena .cuartos{height:790vh;height:790svh}.con-escena .cuartos .foso{position:sticky;top:0}
 .con-escena .cuarto{position:absolute;inset:0;pointer-events:none}.con-escena .cuarto.va{pointer-events:auto}.con-escena .vista{min-height:0}
 /* Un lugar a la vez. El que llega sube encima en medio segundo; el que se va espera debajo y después deja de pintarse. Las palabras viejas salen antes de que entren las nuevas */
-.con-escena .cuarto{opacity:0;transition:opacity .3s .34s linear}.con-escena .cuarto.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
+.con-escena .cuarto{opacity:0;transition:opacity .3s .34s linear}.con-escena .cuarto.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}.con-escena .c-pantalla.va{transition-duration:.26s}
 .con-escena .cuarto .texto{opacity:0;transition:opacity .13s linear}.con-escena .cuarto.va .texto{opacity:1;transition:opacity .4s .2s ease-out}
 .con-escena .cuarto .vista{visibility:hidden;transition:visibility 0s .66s}.con-escena .cuarto:is(.va,.junto) .vista{visibility:visible;transition:none}.con-escena .cuarto.junto{opacity:.004}
 /* Al entrar en un cuarto la luz crece desde su lámpara o su ventana */
 .vista::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),#0A090800 0,#0A0908B0 38%,#0A0908E8 80%)}
 .c-abogados{--lx:26%;--ly:24%}.c-aplicacion{--lx:22%;--ly:30%}.c-academy{--lx:50%;--ly:74%}.c-marketing{--lx:18%;--ly:16%}.c-lawyerist{--lx:30%;--ly:26%}.c-pantalla .vista::after{display:none}
 .con-escena .cuarto.va .vista::after{animation:prende 1.15s .1s cubic-bezier(.2,.65,.3,1) both}@keyframes prende{from{opacity:1}to{opacity:0}}
-[data-theme=light] .cuarto:not(.c-lawyerist) .vista::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),#0A090800 0,#0A090866 45%,#0A090899 90%)}
+[data-theme=light] .cuarto:not(.c-lawyerist,.c-pantalla) .vista::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),#0A090800 0,#0A090866 45%,#0A090899 90%)}
 @media(min-width:901px){.con-escena .planta{display:grid;grid-template:"ab ap ac" 24px "la ma ac" 24px/36px 36px 28px;gap:3px;position:absolute;z-index:3;left:clamp(24px,3.2vw,72px);bottom:clamp(20px,4svh,40px)}}
 .planta a{position:relative;background:#FFFFFF24;transition:background-color .35s}.planta a::after{content:"";position:absolute;inset:-2px}.planta a:hover{background:#FFFFFF52}.planta a[aria-current]{background:#CE8D58}
 
