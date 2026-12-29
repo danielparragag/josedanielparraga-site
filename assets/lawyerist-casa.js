@@ -1,6 +1,6 @@
 /* The Lawyerist: buscar, filtrar y ver los videos sin salir de la página */
 (() => {
-  const casa = document.querySelector('.casa-lawyerist:not(.casa-vuelta)'), dato = document.getElementById('video-catalog'); if (!casa || !dato) return;
+  const casa = document.querySelector('.casa-lawyerist'), dato = document.getElementById('video-catalog'); if (!casa || !dato) return;
   const $ = s => casa.querySelector(s), $$ = s => [...casa.querySelectorAll(s)], CAT = JSON.parse(dato.textContent), visor = $('.visor'), video = visor.querySelector('video'), busca = $('#video-search'), cuenta = $('#video-results');
   const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let tema = 'Todos', antes = null, elegido = null;

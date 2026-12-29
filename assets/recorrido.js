@@ -1,5 +1,5 @@
-/* Isonomy: un solo recorrido. Al bajar, cada casa llega como un pliego sobre la anterior; después de la última vuelve la primera.
-   Cada casa sigue siendo también una página con su dirección. Sin este guion, todo se lee igual, página por página. */
+/* Isonomy. Cada página empieza, se lee y termina en el contacto y el pie. La cámara solo se mueve en la entrada del Inicio.
+   Sin este guion todo se lee igual. */
 (() => {
   const raiz = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const barra = $('.barra'), menu = $('.menu-toggle'), claro = $('.theme-toggle'), anillo = $('.anillo'), enlaces = $('.enlaces'), trazo = $('.trazo-nav'), donde = $('.donde');
@@ -14,7 +14,7 @@
      Las láminas del otro modo que están a la vista se descomprimen antes, para que el paso no descubra huecos */
   let cambiando = false;
   async function anochecer(m) {
-    if (cambiando) return; const o = m === 'dark' ? '.noc' : '.dia', ve = $$(`.casa .foto${o} img`).filter(i => { const r = i.closest('.pieza,.vista,.turno,.foso,.figura,.escenario'), q = r && r.getBoundingClientRect(), c = i.closest('.cuarto,.turno'); return q && q.bottom > 0 && q.top < innerHeight && (!c || c.classList.contains('va')); });
+    if (cambiando) return; const o = m === 'dark' ? '.noc' : '.dia', ve = $$(`.casa .foto${o} img`).filter(i => { const r = i.closest('.vista,.turno,.foso,.figura,.escenario'), q = r && r.getBoundingClientRect(), c = i.closest('.turno'); return q && q.bottom > 0 && q.top < innerHeight && (!c || c.classList.contains('va')); });
     cambiando = true; const listo = () => { cambiando = false; raiz.classList.remove('anochece', 'amanece-ya'); };
     await Promise.race([Promise.all(ve.map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise(r => setTimeout(r, 700))]);
     if (!document.startViewTransition || menos.matches || document.hidden) { tema(m); listo(); return; }
@@ -31,35 +31,21 @@
   document.addEventListener('pointerdown', e => { if (abierto() && !barra.contains(e.target)) poner(false); });
 
   /* ── Las casas y sus medidas */
-  const ORDEN = [['inicio', '/'], ['abogados', '/abogados/'], ['academy', '/academy/'], ['marketing', '/marketing-juridico/'], ['lawyerist', '/the-lawyerist/']];
-  const entrada = $('.casa[data-ruta]', anillo || document), titulos = {};
-  let casas = [], tapa = null, actual = null, quieto = 0, enCierre = false, tonoDe = '';
-  if (entrada) titulos[entrada.dataset.casa] = document.title;
+  const entrada = $('.casa[data-ruta]', anillo || document), pie = $('.casa-cierre');
+  let casas = [], quieto = 0, enCierre = false, tonoDe = null;
   function medir() {
     if (!anillo) return;
     talla++; let y = 0; casas = $$(':scope>.casa', anillo).filter(c => c.offsetParent !== null || c.offsetHeight).map(el => { const h = el.getBoundingClientRect().height, d = { el, id: el.dataset.casa, y, h }; el.style.setProperty('--alto', h + 'px'); y += h; return d; });
     mover();
   }
-  const de = el => casas.find(c => c.el === el || c.el.contains(el));
-
-  function pintar() {
-    const c = actual && casas.find(x => x.id === actual); if (!c) return;
-    const f = tonoDe === 'cuartos' ? getComputedStyle(raiz).getPropertyValue('--negro').trim() : getComputedStyle(tonoDe && tonoDe !== 'law' ? tonoDe : c.el).getPropertyValue('--fondo').trim(); if (f) barra.style.setProperty('--fb', f);
+  function pintar() {   // la barra toma el color de lo que tiene debajo
+    const el = tonoDe || entrada; if (!el) return; const f = getComputedStyle(el).getPropertyValue('--fondo').trim(); if (f) barra.style.setProperty('--fb', f);
   }
   function subrayar() {
     const a = $('.enlaces [aria-current]'); if (!a || !a.offsetWidth) return;
     trazo.style.width = a.offsetWidth + 8 + 'px'; trazo.style.transform = `translateX(${a.offsetLeft - 4}px)`;
   }
-  function rotular() { if (!donde) return; const a = $(`.enlaces [data-ir="${actual}"]`); donde.textContent = enCierre ? 'Contacto' : a && actual !== 'inicio' ? a.textContent : ''; }
-  function llegar(id) {
-    if (id === actual) return; actual = id;
-    $$('.enlaces [data-ir]').forEach(a => a.dataset.ir === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    rotular();
-    subrayar(); pintar();
-    if (titulos[id]) document.title = titulos[id];
-    const ruta = ORDEN.find(o => o[0] === id)[1];
-    if (location.pathname !== ruta && performance.now() > quieto) history.replaceState({ casa: id }, '', ruta);
-  }
+  function rotular() { if (!donde || !entrada) return; donde.textContent = enCierre ? 'Contacto' : entrada.dataset.casa === 'inicio' ? '' : entrada.dataset.nombre || ''; }
 
   /* ── Escenas. La cámara se mueve una sola vez, en la entrada: avanza de frente entre los pilares hasta la sala.
      De ahí en adelante todo queda quieto y un lugar se funde con el siguiente: con más movimiento, a algunas personas las mareaba */
@@ -70,7 +56,7 @@
   const vara = document.createElement('i'); vara.setAttribute('aria-hidden', 'true'); vara.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;top:0;height:0'; let alta = innerHeight, baja = innerHeight;
   const tallar = () => { if (!tactil) return true; const a = alta, m = u => { vara.style.height = u; return vara.offsetHeight || innerHeight; }; if (!vara.isConnected) document.body.append(vara); alta = m('100lvh'); baja = m('100svh'); vara.style.height = '0'; return a !== alta; };
   tallar(); const pantalla = () => tactil ? alta : innerHeight;
-  // Seguro: si el teléfono cerró la página mientras se miraba, la siguiente vez se abre quieta y sin las demás casas
+  // Seguro: si el teléfono cerró la página mientras se miraba, la siguiente vez se abre quieta
   let cayo = false; if (tactil) try {
     const m = sessionStorage, marca = si => { try { m.setItem('isonomy-abierta', si ? '1' : ''); } catch (e) {} };
     if (m.getItem('isonomy-abierta')) m.setItem('isonomy-quieta', '1'); cayo = !!m.getItem('isonomy-quieta');
@@ -97,8 +83,6 @@
       lleva(p.n, x, y, e);
     });
   }
-  // Después de la noche del contacto, el patio llega oscuro y amanece mientras sube
-  function amanecer(el, r, vh) { const v = el._v = el._antes ? tramo(r.top, vh * .06, vh * .8) : 0; el.classList.toggle('amanece', v > 0); VP(el, { v }); }
   const corta = (s, y, i, d) => { if (lienzos) { s._c = [y, i, d]; return; } s.style.clipPath = `polygon(-60% ${y},${i} ${y},${i} -60%,${d} -60%,${d} ${y},160% ${y},160% 160%,-60% 160%)`; };
   const FIN = .87;   // hasta dónde avanza la cámara en el patio
 
@@ -108,9 +92,6 @@
     const va = el._va !== undefined && Math.abs(u - el._va) < .53 ? el._va : Math.round(u); if (el._va === va) return false;
     el._va = va; piezas.forEach((p, i) => { p.classList.toggle('va', i === va); p.classList.toggle('junto', Math.abs(i - va) === 1); }); return true;   // junto: la vecina, pintada debajo para que su turno no se trabe
   }
-  const AIRE = .42;   // cuánto se queda la primera y la última, en pasos
-  const paso = (p, n) => entre(p * (n - 1 + 2 * AIRE) - AIRE, 0, n - 1), parada = (i, n) => (i + AIRE) / (n - 1 + 2 * AIRE);
-  const avance = (r, vh) => entre(-r.top / Math.max(1, r.height - vh));
   const con = () => raiz.classList.contains('con-escena');
   const ESCENAS = {
     patio(el, vh, r) {   // de la columnata a la sala, siempre de frente; el último trecho queda quieto y la página sigue
@@ -118,7 +99,7 @@
       const p = entre(-r.top / (r.height - vh)), q = entre(p / .93), c = FIN * (1 - Math.pow(1 - q, 1.6)), s = el._salon || (el._salon = $('.salon', el)), ab = Math.pow(tramo(c, .54, .8), 1.7);
       const m = .452 * mide(s)._w - raton.ax * 9 / (1 - c), g = ab * Math.max(lado * .75, s._w * .36);
       return () => {
-        camara(el, c, g); amanecer(el, r, vh); el.classList.toggle('pasado', p > .12); el.classList.toggle('abierta', ab > 0);
+        camara(el, c, g); el.classList.toggle('pasado', p > .12); el.classList.toggle('abierta', ab > 0);
         el._a = tramo(ab, .004, .03); el._l = lento(tramo(p, .6, .88)); VP(el, { a: el._a, l: el._l, t: tramo(p, .02, .2) });   // l: de noche, la penumbra de afuera se quita al entrar
         corta(s, Math.max(-60, 73.6 - 20.4 / (1 - c)).toFixed(2) + '%', (m - g).toFixed(1) + 'px', (m + g).toFixed(1) + 'px');
       };
@@ -126,13 +107,8 @@
     noche(el) {   // el contacto: el mismo patio, de noche y quieto
       if (!con()) return; const s = el._salon || (el._salon = $('.salon', el)); return () => { camara(el, 0); corta(s, '53.2%', '45.2%', '45.2%'); };
     },
-    edificio(el, vh, r) {   // al llegar, los cuartos se encienden uno por uno, como un edificio al caer la tarde
-      return () => { el.classList.toggle('apagado', con() && r.top > vh * .5); };
-    },
-    cuartos(el, vh, r, nav) {
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.cuarto', el)), pl = el._pl || (el._pl = ps.map(p => $('.planta .p-' + (p.matches('.c-pantalla') ? 'aplicacion' : p.id.slice(7)), el)));
-      const u = paso(avance(r, vh), ps.length); el._oscuro = true;
-      return () => { if (turnar(el, u, ps)) $$('.planta a', el).forEach(a => a === pl[el._va] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
+    luz(el, vh, r) {   // al llegar a una lámina se prende su lámpara. No se mueve nada: solo cambia la luz
+      return () => { el.classList.toggle('apagado', con() && r.top > vh * .74); };
     },
     guia(el, vh) {   // la lámina del área que se está leyendo
       const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el));
@@ -147,17 +123,13 @@
       const v = $('.muestra', el), ahorra = navigator.connection && navigator.connection.saveData, visible = v && r.top < vh * .9 && r.bottom > vh * .1; const pasa = performance.now() - corre < 220; clearTimeout(el._t); if (visible && pasa) el._t = setTimeout(pedir, 240);   // en plena bajada se ve la foto: el video arranca cuando la persona se detiene
       return () => { if (!v) return; if (visible && !menos.matches && !document.hidden && !ahorra) { if (!pasa && v.paused) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } } else if (!v.paused) v.pause(); };
     },
-    proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio; al bajar se apaga, y después el cuarto queda a oscuras
-      const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el), g: $('.grano', el) }), ve = r.top < vh * .55 && r.bottom > 0 && p < .35;
-      return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .32, .47)); ver(q.s, 1 - tramo(p, .26, .43)); ver(q.m, 1 - lento(tramo(p, .36, .49))); ver(q.g, p < .49 ? .17 : 0); };
-    },
-    cinta(el, vh, r) {   // seis fotogramas en el mismo lugar, uno por uno. El primero se prende donde se apagó la lámpara
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el)), espera = r.top > 1, u = espera ? -1 : paso(avance(r, vh), ps.length); return () => { el.classList.toggle('espera', espera); turnar(el, u, ps); };
+    proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio al llegar
+      return () => { el.classList.toggle('prendio', r.bottom > vh * .2); };
     },
   };
   let escenas = [], lado = innerWidth;
   // Las láminas de una escena se descomprimen antes de llegar, para que ningún fundido se trabe
-  const alistar = el => { if (el._lista) return; el._lista = true; $$('.foto img,.fotograma img', el).forEach(i => { if (i.offsetParent === null) return; i.loading = 'eager'; const d = () => i.decode && i.decode().catch(() => {}); if (i.complete) d(); else i.addEventListener('load', d, { once: true }); }); };
+  const alistar = el => { if (el._lista) return; el._lista = true; $$('.foto img', el).forEach(i => { if (i.offsetParent === null) return; i.loading = 'eager'; const d = () => i.decode && i.decode().catch(() => {}); if (i.complete) d(); else i.addEventListener('load', d, { once: true }); }); };
 
   /* ── El lienzo. Safari guarda cada lámina en movimiento al triple de su tamaño y en el teléfono cierra la página por falta de memoria.
      Ahí cada escena se dibuja en un solo lienzo: las láminas se bajan al acercarse, con su sombra ya fundida, y se sueltan al alejarse */
@@ -228,7 +200,7 @@
   let canto = null;
   function cantear() {   // la sombra que cada hoja echa sobre la sala, preparada una vez
     if (canto) return canto; canto = document.createElement('canvas'); canto.width = 128; canto.height = 256; const c = canto.getContext('2d'), g = c.createLinearGradient(0, 0, 128, 0), v = c.createLinearGradient(0, 0, 0, 256);
-    [[.01, '#0E0C0B99'], [.3, '#0E0C0B40'], [1, '#0E0C0B00']].forEach(k => g.addColorStop(...k)); [[.325, '#000'], [.4, '#0000'], [.61, '#0000'], [.636, '#000']].forEach(k => v.addColorStop(...k));
+    [[.01, '#0E0C0B99'], [.13, '#0E0C0B68'], [.3, '#0E0C0B3A'], [.5, '#0E0C0B1B'], [.74, '#0E0C0B08'], [1, '#0E0C0B00']].forEach(k => g.addColorStop(...k)); [[.325, '#000'], [.4, '#0000'], [.61, '#0000'], [.636, '#000']].forEach(k => v.addColorStop(...k));
     c.fillStyle = g; c.fillRect(0, 0, 128, 256); c.globalCompositeOperation = 'destination-in'; c.fillStyle = v; c.fillRect(0, 0, 128, 256); return canto;
   }
   let penumbra = null;
@@ -241,7 +213,7 @@
     x.globalAlpha = a; x.globalCompositeOperation = 'multiply'; x.drawImage(penumbra, b.x + V[0] * b.w, b.y + V[2] * b.h, (V[1] - V[0]) * b.w, (V[3] - V[2]) * b.h); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   }
   function pintarCapas(x, z, T, noche) {
-    let dentro = false; const a = noche || z.el.matches('.es-noche') ? 1 : z.el._v || 0, pc = (v, l) => /%$/.test(v) ? parseFloat(v) / 100 * l : parseFloat(v);
+    let dentro = false; const a = noche || z.el.matches('.es-noche') ? 1 : 0, pc = (v, l) => /%$/.test(v) ? parseFloat(v) / 100 * l : parseFloat(v);
     z.capas.forEach(c => {
       if (c.v && !dentro) {   // la sala se ve solo donde ya se abrió la columnata
         dentro = true; const [cy, ci, cd] = $('.salon', z.t)._c || ['53.2%', '45.2%', '45.2%'], y = T.y + pc(cy, T.h), i = T.x + pc(ci, T.w), d = T.x + pc(cd, T.w), L = T.x - .6 * T.w, R = T.x + 1.6 * T.w, A = T.y - .6 * T.h, B = T.y + 1.6 * T.h;
@@ -259,7 +231,7 @@
         const f0 = c.g < 0 ? 0 : .4517, f1 = c.g < 0 ? .452 : 1; pon(f0, f1);
         const ab = z.el._a || 0; if (ab) {   // la luz del canto, solo donde hay piedra; su sombra se pierde hacia el vano
           const an = .026 * w, y0 = Y + .434 * h; x.save(); x.translate(X + .452 * w, 0); x.scale(-c.g, 1); x.globalAlpha = ab; x.drawImage(cantear(), 0, y0, an, .666 * h);
-          x.fillStyle = '#FBF6EC'; x.fillRect(0, y0, .01 * an, .2236 * h); x.fillRect(0, Y + .8577 * h, .01 * an, .2423 * h); x.restore();
+          x.fillStyle = '#1A1816'; x.fillRect(0, y0, .01 * an, .2236 * h); x.fillRect(0, Y + .8577 * h, .01 * an, .2423 * h); x.restore();
         }
       } else pon(0, 1);
       if (c.cielo && a) { x.globalAlpha = .6 * a; x.fillStyle = '#000'; x.fillRect(T.x - T.w, T.y - T.h, 3 * T.w, 3 * T.h); x.globalAlpha = 1; }
@@ -272,12 +244,13 @@
     if (z.talla !== talla) {   // las medidas solo cambian con la ventana
       z.talla = talla; z.w = z.host.clientWidth; z.h = z.host.clientHeight; z.clave = ''; const m = n => ({ x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight }); z.b = m(z.t); z.capas.forEach(c => { c.b = m(c.n); });
     }
-    const clave = [noche, el._a, el._v, el._l, $('.salon', z.t)._c, ...z.capas.map(c => c.n._ve ? c.n._m.map(v => v.toFixed(4)) : 0)].join('|'); if (clave === z.clave) return; z.clave = clave;
+    const clave = [noche, el._a, el._l, $('.salon', z.t)._c, ...z.capas.map(c => c.n._ve ? c.n._m.map(v => v.toFixed(4)) : 0)].join('|'); if (clave === z.clave) return; z.clave = clave;
     const K = Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(7e6 / (z.w * z.h)))), W = Math.round(z.w * K), H = Math.round(z.h * K), x = z.x || (z.x = z.cv.getContext('2d')); if (z.cv.width !== W || z.cv.height !== H) { z.cv.width = W; z.cv.height = H; } else { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); }
     x.setTransform(K, 0, 0, K, 0, 0); pintarCapas(x, z, z.b, noche);
   }
 
   /* ── El movimiento */
+  const bandas = $$('.banda');
   let pedido = 0, suave = scrollY, yAntes = scrollY, tAntes = 0;
   /* El teléfono avisa a saltos cuánto se ha bajado. En la entrada la cámara no copia cada salto: lo alcanza en una décima de segundo.
      Al llegar al borde de la escena ya no hay retraso */
@@ -287,7 +260,6 @@
   }
   function mover() {
     pedido = 0; lado = innerWidth; const y = scrollY, vh = pantalla(), nav = barra.offsetHeight, ahora = performance.now();
-    if (tapa && y >= casas[casas.length - 1].y - 1 && ahora > quieto) { const Y = casas[casas.length - 1].y; suave -= Y; yAntes -= Y; scrollTo({ top: Math.max(0, y - Y), behavior: 'instant' }); if (lienzos) mover(); return; }
     if (!lienzos || !tactil || Math.abs(y - yAntes) > vh * 1.2) suave = y; else { suave += (y - suave) * (1 - Math.exp(-Math.min(50, Math.max(8, ahora - tAntes)) / 80)); if (Math.abs(y - suave) < .4) suave = y; else pedir(); }
     if (y !== yAntes) corre = ahora; yAntes = y; tAntes = ahora;
     const listas = escenas.map(([el, f]) => { const r = el.getBoundingClientRect(), cerca = r.bottom > -vh * .5 && r.top < vh * 1.6; return [el, cerca, cerca && f(el, vh, seguir(el, r, vh), nav), r]; });
@@ -296,71 +268,48 @@
       if (r.bottom > -vh * 2 && r.top < vh * 3) cargar(el._z); else if (r.bottom < -vh * 3 || r.top > vh * 4) soltar(el._z);
       if (cerca) pinta(el._z, r, vh);
     });
-    let id = casas[0] && casas[0].id;
-    casas.forEach((c, i) => {
-      if (c.y - y <= nav + 8 && c.id !== 'cierre') id = c.id === 'vuelta' ? entrada.dataset.casa : c.id;
-      const sig = casas[i + 1]; c.el.classList.toggle('ya-paso', !!sig && sig.y <= y);
-    });
-    if (id && ORDEN.some(o => o[0] === id)) llegar(id);
-    const c = casas.find(x => x.id === 'cierre'), n = casas[casas.indexOf(c) + 1], ci = !!c && c.y - y <= nav + 8 && !(n && n.y - y <= nav + 8), co = !ci && id === 'inicio' && con() && $$('.cuartos', anillo || document).find(x => { const q = x.getBoundingClientRect(); return q.top <= nav && q.bottom > nav + 8; });
-    const tono = ci ? c.el : co ? 'cuartos' : actual === 'lawyerist' ? 'law' : '';   // la barra se oscurece cuando lo que tiene debajo es oscuro
-    if (ci !== enCierre) { enCierre = ci; rotular(); trazo.classList.toggle('sin', ci); }
-    if (tono !== tonoDe) { tonoDe = tono; barra.classList.toggle('es-noche', !!tono); pintar(); }
+    casas.forEach((c, i) => { const sig = casas[i + 1]; c.el.classList.toggle('ya-paso', !!sig && sig.y <= y); });
+    const bajo = e => { const q = e.getBoundingClientRect(); return q.top <= nav + 8 && q.bottom > nav + 8; }, ci = !!pie && bajo(pie), t = ci ? pie : bandas.find(bajo) || null;
+    if (ci !== enCierre) { enCierre = ci; rotular(); }
+    if (t !== tonoDe) { tonoDe = t; barra.classList.toggle('es-noche', !!t && t.matches('.es-oscura,.casa-cierre') || !!entrada && entrada.dataset.casa === 'lawyerist'); pintar(); }
     raton.ax += (raton.x - raton.ax) * .09; raton.ay += (raton.y - raton.ay) * .09; if (Math.abs(raton.x - raton.ax) + Math.abs(raton.y - raton.ay) > .004) pedir();
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
   addEventListener('scroll', pedir, { passive: true });
-  // al imprimir sale la casa que se está leyendo, no el recorrido entero
-  const enHoja = si => { const a = $('.enlaces [aria-current]'); $$('.anillo>.casa').forEach(c => c.classList.toggle('en-hoja', si && !!a && c.dataset.casa === a.dataset.ir)); raiz.classList.toggle('con-hoja', si && !!$('.en-hoja')); };
-  addEventListener('beforeprint', () => enHoja(true)); addEventListener('afterprint', () => enHoja(false));
   let ancho = innerWidth; addEventListener('resize', () => { if (!tallar() && innerWidth === ancho) return; if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } alto(); medir(); subrayar(); });
   const alto = () => {
     const si = !menos.matches && !cayo && (tactil ? baja : innerHeight) >= 600 && !!window.CSS && CSS.supports('height', '100svh');
-    if (!si && con()) $$('.cuarto,.texto,.marca,.soy,.mesa,.fotograma,.pie-toma,.pl,.salon').forEach(n => { n.style.opacity = n.style.transform = n.style.visibility = n.style.clipPath = ''; if (!n.matches('.pl,.salon')) n._v = undefined; });   // quieta desde aquí: sin rastro del último cuadro
+    if (!si && con()) $$('.pl,.salon').forEach(n => { n.style.opacity = n.style.transform = n.style.visibility = n.style.clipPath = ''; });   // quieta desde aquí: sin rastro del último cuadro
     raiz.classList.toggle('con-escena', si); lienzos = pinto && si; raiz.classList.toggle('con-lienzo', lienzos); if (!lienzos) pintores.forEach(soltar); raiz.style.setProperty('--mas', (si && tactil ? alta - baja : 0) + 'px');
   };
   menos.addEventListener('change', () => { alto(); medir(); }); alto();
 
-  /* ── Ir a una casa o a una parte de ella */
-  const ALIAS = { isonomy: 'casa', casos: 'cuarto-abogados', areas: 'cuarto-abogados', aplicacion: 'cuarto-aplicacion' };
-  // Dónde hay que estar para ver una pieza que comparte lugar con otras
-  function puesto(el) { const s = el.closest('.cuartos,.cinta'), n = s && con() && el.closest('.cuarto,.toma'); if (!n) return null; const ps = $$('.cuarto,.toma', s); return s.getBoundingClientRect().top + scrollY + parada(ps.indexOf(n), ps.length) * (s.offsetHeight - pantalla()); }
-  function ir(id, ancla, foco) {
-    const c = casas.find(x => x.id === id); if (!c) return false;
-    const el = ancla && c.el.querySelector('#' + CSS.escape(ALIAS[ancla] || ancla)), q = el ? puesto(el) : null, y = q != null ? c.y + (q - (c.el.getBoundingClientRect().top + scrollY)) : el ? c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - barra.offsetHeight - (el.matches('.serv') && $('.guia', c.el).offsetWidth > innerWidth * .9 ? $('.guia', c.el).offsetHeight : 0) - (el.matches('.casa,.serv,section') ? 0 : 24) : c.y;
-    const lejos = Math.abs(y - scrollY) > innerHeight * 1.2, salta = () => scrollTo({ top: Math.max(0, y), behavior: 'instant' });   // lejos no se corre la página: se funde con el destino
+  /* ── Ir a una parte de la página */
+  const ALIAS = { isonomy: 'que-es', casa: 'que-es', casos: 'abogado', areas: 'abogado', 'cuarto-abogados': 'abogado', 'cuarto-aplicacion': 'aplicacion', 'cuarto-movimientos': 'aplicacion', 'cuarto-pantalla': 'aplicacion', 'cuarto-academy': 'academy', 'cuarto-marketing': 'marketing', 'cuarto-lawyerist': 'lawyerist' };
+  function ir(ancla, foco) {
+    const k = ALIAS[ancla] || ancla, el = k ? anillo && $('#' + CSS.escape(k), anillo) : entrada, c = el && casas.find(x => x.el.contains(el)); if (!c) return false;
+    const g = el.matches('.serv') && $('.guia', c.el), y = el === c.el ? c.y : c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - (el.matches('.teatro') ? 0 : barra.offsetHeight) - (g && g.offsetWidth > innerWidth * .9 ? g.offsetHeight : 0) - (el.matches('.serv,section') ? 0 : 24);
+    const lejos = Math.abs(y - scrollY) > innerHeight * 1.2, salta = () => scrollTo({ top: Math.max(0, y), behavior: 'instant' }); quieto = performance.now() + 900;   // lejos no se corre la página: se funde con el destino
     if (menos.matches) salta(); else if (!lejos) scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); else if (document.startViewTransition) document.startViewTransition(() => { salta(); mover(); }).ready.catch(() => {}); else salta();
-    if (foco) { const t = el || c.el; if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    if (foco) { if (!el.hasAttribute('tabindex')) el.tabIndex = -1; el.focus({ preventScroll: true }); }
     return true;
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
-    const u = new URL(a.href), o = ORDEN.find(x => x[1] === u.pathname); if (u.origin !== location.origin) return;
+    const u = new URL(a.href); if (u.origin !== location.origin) return;
     if (abierto()) poner(false);
-    if (!o || !casas.some(c => c.id === o[0])) return;
-    e.preventDefault(); quieto = performance.now() + 900; history.pushState({ casa: o[0] }, '', u.pathname + u.hash); ir(o[0], u.hash.slice(1), true);
+    if (u.pathname !== location.pathname || !casas.length || !ir(u.hash.slice(1), true)) return;
+    e.preventDefault(); if (u.hash !== location.hash) history.pushState(null, '', u.pathname + u.hash);
   });
-  addEventListener('popstate', () => { const o = ORDEN.find(x => x[1] === location.pathname); quieto = performance.now() + 900; if (o) ir(o[0], location.hash.slice(1)); });
-  document.addEventListener('keydown', e => {   // Fin lleva al contacto y al pie, no a la vuelta
-    if (e.key !== 'End' || !tapa || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    const c = casas.find(x => x.id === 'cierre'); if (c) { e.preventDefault(); scrollTo({ top: c.y + c.h - innerHeight, behavior: 'instant' }); }
-  });
-  document.addEventListener('focusin', e => {   // lo que recibe el foco no queda debajo del pliego siguiente
-    const c = de(e.target); if (!c || e.target.closest('dialog')) return; const co = e.target.closest('.cuarto,.toma'), y = co && puesto(co); if (y != null) { if (!co.classList.contains('va')) scrollTo({ top: y, behavior: 'instant' }); return; }
-    const oculto = e.target.closest('.pasado .titulo'); if (oculto) { scrollTo({ top: c.y, behavior: 'instant' }); return; } if (performance.now() < quieto) return;
+  addEventListener('popstate', () => { if (casas.length) ir(decodeURIComponent(location.hash.slice(1))); });
+  document.addEventListener('focusin', e => {   // lo que recibe el foco no queda debajo del pliego del contacto
+    const c = casas.find(x => x.el.contains(e.target)); if (!c || e.target.closest('dialog')) return;
+    if (e.target.closest('.pasado .titulo')) { scrollTo({ top: c.y, behavior: 'instant' }); return; } if (performance.now() < quieto) return;
     const s = c.el.nextElementSibling, t = s ? s.getBoundingClientRect().top : innerHeight, r = e.target.getBoundingClientRect(); if (r.height >= innerHeight || (r.top >= barra.offsetHeight && r.bottom <= Math.min(t, innerHeight))) return;
     scrollTo({ top: Math.max(0, Math.min(c.y + r.top - c.el.getBoundingClientRect().top - innerHeight / 2, c.y + c.h - innerHeight)), behavior: 'instant' });   // se adelanta al navegador, que lo centraría aunque quede debajo
   });
 
-  async function adelantar() {   // con la portada lista y la página en reposo, los cuartos se bajan de uno en uno, para que ya estén al llegar
-    if (navigator.connection && navigator.connection.saveData) return;
-    for (const i of [...$$('.edificio .foto img,.cuartos .foto img', entrada), ...$$('.toma img')]) {   // las seis de The Lawyerist pesan poco y, pedidas de golpe al llegar, trababan la bajada
-      if (cargada(i) || !i.offsetWidth) continue; await quieta();
-      await new Promise(si => { ['load', 'error'].forEach(t => i.addEventListener(t, si, { once: true })); i.loading = 'eager'; if (cargada(i)) si(); });
-    }
-  }
-
-  /* ── Lo que cada casa necesita al entrar */
+  /* ── Lo que cada página necesita al entrar */
   /* Cada plano aparece entero, con su sombra, cuando sus imágenes ya están; con conexión lenta la sombra llegaría sola. La fachada aparece completa */
   // «Cargada» no basta: guardada en el navegador llega completa pero sin descomprimir, y la sombra, más liviana, se pinta primero
   const cargada = i => i.complete && i.naturalWidth > 0, abrir = i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { i.decoding = 'sync'; });
@@ -397,56 +346,27 @@
     $$('.ver-pieza', casa).forEach(b => b.addEventListener('click', () => {
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
     }));
+    // El video de Isonomy: hasta tocarlo no se baja nada. El teléfono de pie recibe la versión vertical
+    $$('a.cine', casa).forEach(a => a.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const v = document.createElement('video'), alto = matchMedia('(max-width:820px) and (orientation:portrait)').matches;
+      v.className = 'cine' + (alto ? ' es-alto' : ''); v.controls = true; v.playsInline = true; v.src = alto ? a.dataset.vertical : a.getAttribute('href'); v.setAttribute('aria-label', 'Qué es Isonomy'); a.replaceWith(v); quieto = performance.now() + 1500; medir();
+      const r = v.getBoundingClientRect(); if (r.top < barra.offsetHeight || r.bottom > innerHeight) v.scrollIntoView({ block: 'center', behavior: menos.matches ? 'instant' : 'smooth' }); v.play().then(() => v.focus({ preventScroll: true })).catch(() => {});
+    }));
     $$('.armador', casa).forEach(escribir);
   }
   const tarde = e => { $$('[data-srcset]', e).forEach(x => { x.srcset = x.dataset.srcset; x.removeAttribute('data-srcset'); }); $$('img[data-src]', e).forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); };
-  const traer = (tag, o) => new Promise((si, no) => { const x = Object.assign(document.createElement(tag), o); x.onload = si; x.onerror = no; document.head.append(x); });
-
-  async function armar() {
-    if (!entrada || !$('.casa-cierre')) return;
-    const i0 = ORDEN.findIndex(o => o[0] === entrada.dataset.casa), giro = [...ORDEN.slice(i0 + 1), ...ORDEN.slice(0, i0)], cierre = $('.casa-cierre');
-    anillo.classList.add('armando');
-    const hojas = await Promise.all(giro.map(async ([id, ruta]) => {
-      try {
-        const r = await fetch(ruta); if (!r.ok) return null; const d = new DOMParser().parseFromString(await r.text(), 'text/html'), m = d.querySelector('.casa[data-ruta]'); if (!m) return null;
-        if (id === 'lawyerist') await traer('link', { rel: 'stylesheet', href: d.querySelector('link[href*="lawyerist-casa"]').getAttribute('href') });
-        titulos[id] = d.title; const s = document.createElement('section'); [...m.attributes].forEach(a => { if (!['id', 'tabindex'].includes(a.name)) s.setAttribute(a.name, a.value); });
-        s.setAttribute('aria-label', m.dataset.nombre); s.append(...m.childNodes); $$('img', s).forEach(i => { i.loading = 'lazy'; i.removeAttribute('fetchpriority'); }); $$('h1', s).forEach(h => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
-        return { id, s: document.adoptNode(s), guion: id === 'lawyerist' && d.querySelector('script[src*="lawyerist-casa"]').getAttribute('src') };
-      } catch (e) { return null; }
-    }));
-    const listas = hojas.filter(Boolean); let despues = entrada;
-    if (entrada.dataset.casa === 'lawyerist') despues = cierre;
-    for (const h of listas) { despues.after(h.s); despues = h.id === 'lawyerist' ? cierre : h.s; if (h.id === 'lawyerist') h.s.after(cierre); vida(h.s); }
-    if (listas.length === giro.length) {   // la vuelta: una copia muda del comienzo; al cubrir la pantalla, se vuelve arriba sin que se note
-      tapa = document.createElement('div'); tapa.className = entrada.className + ' casa-vuelta'; tapa.dataset.casa = 'vuelta'; tapa.setAttribute('aria-hidden', 'true'); tapa.inert = true;
-      const c = document.implementation.createHTMLDocument('').importNode(entrada, true); $$('[id]', c).forEach(x => { if (!x.closest('.trz')) x.removeAttribute('id'); }); $$('video,script,.previa', c).forEach(x => x.remove()); $$('.titulo,.salon,.tabla,.velo,.lienzo', c).forEach(x => x.removeAttribute('style'));
-      $$('input', c).forEach(x => x.removeAttribute('name'));   // con el mismo nombre, la copia desmarcaba lo que la persona eligió en la página
-      tapa.append(...c.childNodes); anillo.append(tapa); raiz.classList.add('con-anillo'); tapaEscena();
-    }
-    anillo.classList.remove('armando'); $$('.casa-cierre+.casa [data-escena=patio]', anillo).forEach(el => { el._antes = true; }); medir(); tarde(anillo); quieta().then(afinarPlanos).then(adelantar);
-    const g = listas.find(h => h.guion); if (g) traer('script', { src: g.guion }).then(medir).catch(() => {});
-    if ('ResizeObserver' in window) { const o = new ResizeObserver(() => { clearTimeout(o.t); o.t = setTimeout(medir, 60); }); casas.forEach(c => o.observe(c.el)); }
-  }
-  function tapaEscena() {
-    $$('[data-escena=patio]', tapa).forEach(el => {
-      $$('.pl', el).forEach(n => { n.style.transform = ''; n.style.visibility = ''; n.style.opacity = ''; }); $('.salon', el).style.cssText = ''; VP(el, { t: 0, a: 0, l: 0 }); el._antes = true; if (pinto) preparar(el); el.classList.toggle('lejos', false);
-      escenas.push([el, (e, vh, r) => () => amanecer(e, r, vh)]);
-    });
-  }
 
   tema(valido(elegido) ? elegido : sistema.matches ? 'dark' : 'light');
   if (entrada) {
     if ('scrollRestoration' in history && !/reload/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) history.scrollRestoration = 'auto';
-    vida(entrada); if ($('.casa-cierre')) vida($('.casa-cierre')); raiz.classList.add('listo'); medir(); subrayar();
-    if (location.hash.length > 1) requestAnimationFrame(() => ir(entrada.dataset.casa, decodeURIComponent(location.hash.slice(1))));
-    // Primero se pinta la casa por la que se entró; las demás llegan apenas termina de cargar o con el primer gesto
-    let ya = false; const empezar = () => { if (ya) return; ya = true; $$('.salon', entrada).forEach(tarde); if (!cayo) armar(); };
-    // las láminas que ya se están viendo terminan primero (a lo sumo seis segundos): las otras casas no les quitan la conexión
-    const propias = () => Promise.race([new Promise(si => setTimeout(si, 6000)), Promise.all($$('.foto img', entrada).filter(i => i.offsetWidth && !cargada(i) && i.getBoundingClientRect().top < innerHeight).map(i => new Promise(si => { ['load', 'error'].forEach(t => i.addEventListener(t, si, { once: true })); })))]);
-    const luego = () => setTimeout(() => propias().then(empezar), 60);
+    vida(entrada); if (pie) vida(pie); raiz.classList.add('listo'); medir(); subrayar(); rotular();
+    if (location.hash.length > 1) requestAnimationFrame(() => ir(decodeURIComponent(location.hash.slice(1))));
+    // Primero se pinta la portada; los planos de la sala llegan apenas termina de cargar o con el primer gesto
+    let ya = false; const empezar = () => { if (ya) return; ya = true; tarde(anillo); medir(); quieta().then(afinarPlanos); };
+    const luego = () => setTimeout(empezar, 60);
     if (document.readyState === 'complete') luego(); else addEventListener('load', luego, { once: true });
     ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, empezar, { once: true, passive: true }));
+    if ('ResizeObserver' in window) { const o = new ResizeObserver(() => { clearTimeout(o.t); o.t = setTimeout(medir, 60); }); casas.forEach(c => o.observe(c.el)); }
   } else { raiz.classList.add('sin-anillo', 'listo'); }
   if (document.fonts) document.fonts.ready.then(() => { medir(); subrayar(); }); addEventListener('load', () => { medir(); subrayar(); });
 })();

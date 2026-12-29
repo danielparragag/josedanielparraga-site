@@ -6,28 +6,12 @@
 .grano{position:absolute;inset:-128px;z-index:6;pointer-events:none;background:url(/assets/ley/grano.webp?v=a3bc2) 0 0/256px;opacity:.17}
 /* La mesa de noche: la lámpara prende despacio, sin parpadeo; al bajar, el cuarto se queda a oscuras */
 .proyector{position:relative;background:#0B0A09}
-.mesa,.mesa .foto{position:absolute;inset:0}.mesa img{object-position:49% 60%}.lampara{opacity:1;transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}
-.sombra-l{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 24% at 50% 27%,#080706c4,#08070600),linear-gradient(#0B0A0900 74%,#0B0A09 90%)}
+.mesa,.mesa .foto{position:absolute;inset:0}.mesa img{object-position:50% 78%}.lampara{opacity:1;transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}
+.sombra-l{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 52% 24% at 50% 27%,#080706c4,#08070600),linear-gradient(#0B0A0900 58%,#0B0A091f 66%,#0B0A0961 75%,#0B0A09ad 83%,#0B0A09e0 91%,#0B0A09)}
 .marca{position:absolute;z-index:2;left:50%;top:27%;width:min(60vw,1100px);aspect-ratio:1425/285;margin:0!important;transform:translate(-50%,-50%)}.marca img{position:absolute;max-width:none!important}
 .marca .letras{inset:0;width:100%;height:100%}.marca .halo{left:-12.63%;top:-63.16%;width:125.26%;height:226.3%}
-.soy{position:absolute;z-index:3;left:50%;bottom:calc(clamp(20px,3.4svh,46px) + var(--mas,0px));translate:-50% 0;width:min(92vw,34em);text-align:center;font:400 clamp(19px,1.62vw,29px)/1.42 var(--fo);color:var(--tinta);text-wrap:balance}
-.con-escena .proyector{height:185vh;height:185svh}.con-escena .proyector .foso{position:sticky;top:0}
+.soy{position:absolute;z-index:3;left:50%;bottom:clamp(20px,3.4svh,46px);translate:-50% 0;width:min(92vw,34em);text-align:center;font:400 clamp(19px,1.62vw,29px)/1.42 var(--fo);color:var(--tinta);text-wrap:balance}
 .marca img{transition:opacity 1.6s cubic-bezier(.3,0,.3,1)}.con-escena .proyector:not(.prendio) :is(.lampara,.halo){opacity:0}.con-escena .proyector:not(.prendio) .letras{opacity:.2}
-/* La cinta: seis fotogramas en el mismo lugar; uno se apaga y prende el siguiente */
-.cinta{position:relative;background:#0B0A09;padding:clamp(40px,8vh,90px) 0}
-.toma{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;max-width:960px;margin:0 auto 60px;padding:0 var(--pag)}
-.fotograma{position:relative;display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#15120F;box-shadow:0 0 0 1px #F4EFE61f,0 0 90px #FF6A2A1c}
-.fotograma img{width:100%;height:100%;object-fit:cover}
-.ver{position:absolute;left:18px;bottom:18px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px 0 17px;border-radius:99px;background:var(--mant);color:#14110E;font-weight:600;font-size:15.5px;font-variant-numeric:tabular-nums}.ver svg{width:11px;fill:currentColor}
-.fotograma:hover .ver{background:#FFF0B4}
-.pie-toma p{margin-top:16px!important;font-size:clamp(18px,1.5vw,27px);line-height:1.46;color:#D8D0C3;text-wrap:pretty}
-.con-escena .cinta{height:600vh;height:600svh;margin-top:-143vh;margin-top:-143svh;padding:0;background:none}.con-escena .cinta.espera .foso :is(.grano),.con-escena .cinta.espera .foso::before{opacity:0}.con-escena .cinta .foso{background:none}.con-escena .cinta .foso{position:sticky;top:0}html:not(.con-escena) .cinta .foso{height:auto;min-height:0;overflow:visible;contain:none}
-.con-escena .toma{display:block;position:absolute;inset:0;margin:0;padding:0;max-width:none;pointer-events:none}.con-escena .toma.va>*{pointer-events:auto}.con-escena .fotograma{opacity:0;transition:opacity .16s linear}.con-escena .va .fotograma{opacity:1;transition:opacity .5s .15s ease-out}.con-escena .pie-toma{opacity:0;transition:opacity .13s linear}.con-escena .va .pie-toma{opacity:1;transition:opacity .4s .24s ease-out}
-.con-escena .toma picture{visibility:hidden;transition:visibility 0s .2s}.con-escena :is(.va,.junto) picture{visibility:visible;transition:none}.con-escena .junto .fotograma{opacity:.004}
-.con-escena .cinta .foso{--fh:min(70svh,60vw)}.con-escena .fotograma{position:absolute;height:var(--fh);width:calc(var(--fh)*.8);left:calc(50% - var(--fh)*.8 - 3vw);top:calc(50% + var(--nav)/2 - var(--fh)/2);box-shadow:0 0 0 1px #F4EFE61f}
-/* El resplandor es uno solo y fijo, detrás de los seis: como sombra de cada uno, Safari lo calculaba al aparecer y se trababa */
-.con-escena .cinta .foso::before{content:"";position:absolute;height:calc(var(--fh) + 240px);width:calc(var(--fh)*.8 + 240px);left:calc(50% - var(--fh)*.8 - 3vw - 120px);top:calc(50% + var(--nav)/2 - var(--fh)/2 - 120px);background:radial-gradient(closest-side,#FF6A2A1a 60%,#FF6A2A0e 76%,#FF6A2A05 89%,#FF6A2A00)}
-.con-escena .pie-toma{position:absolute;top:calc(50% + var(--nav)/2);width:min(36vw,560px);translate:0 -50%;left:calc(50% + 3vw)}
 /* La hoja de contactos */
 .archivo,.lecturas,.origen{position:relative;max-width:1560px;margin-inline:auto;padding:clamp(80px,14vh,170px) var(--pag) 0}
 .archivo h2{text-align:center}
@@ -61,8 +45,7 @@
   .visor{width:100vw;height:100dvh}.visor-c{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 20px 30px;align-content:start}.visor video{width:min(100%,calc(60dvh*var(--r,.5625)));margin-inline:auto}.cierra-v{top:12px;right:12px;width:46px;height:46px}.visor.es-ancho .visor-c{padding-top:86px}.visor-d{display:flex;flex-direction:column}.visor-q{order:2}.visor-f{order:1}
 }
 @media(max-width:860px){.tira{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.tira{gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}html:not(.con-escena) .toma{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.tira{gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}}
 @media(max-aspect-ratio:1/1){
-  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 62%,#0B0A09 82%)}.mesa .foto{bottom:9%}.mesa img{object-position:50% 100%}
-  .con-escena .cinta .foso{--fh:min(52svh,94vw)}.con-escena .toma{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:16px;padding:calc(var(--nav) + 3svh) 22px calc(clamp(24px,4svh,50px) + var(--mas,0px))}.con-escena .fotograma{position:relative;left:auto;top:auto;justify-self:center;align-self:start;height:min(100%,var(--fh));width:auto}.con-escena .cinta .foso::before{top:calc(var(--nav) + 3svh - 120px);left:calc(50% - var(--fh)*.4 - 120px)}.con-escena .toma .pie-toma{position:static;width:auto;translate:none;min-height:26svh}
+  .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 52%,#0B0A0926 60%,#0B0A0970 69%,#0B0A09bd 77%,#0B0A09ec 85%,#0B0A09 91%)}.mesa .foto{bottom:9%}.mesa img{object-position:50% 100%}
 }
