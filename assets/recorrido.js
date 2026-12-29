@@ -148,11 +148,11 @@
       return () => { if (!v) return; if (visible && !menos.matches && !document.hidden && !ahorra) { if (!pasa && v.paused) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } } else if (!v.paused) v.pause(); };
     },
     proyector(el, vh, r) {   // The Lawyerist: la lámpara prende despacio; al bajar se apaga, y después el cuarto queda a oscuras
-      const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el) }), ve = r.top < vh * .55 && r.bottom > 0 && p < .3;
-      return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .2, .5)); ver(q.s, 1 - tramo(p, .14, .4)); ver(q.m, 1 - lento(tramo(p, .42, .9))); };
+      const p = con() ? avance(r, vh) : 0, q = el._q || (el._q = { m: $('.mesa', el), n: $('.marca', el), s: $('.soy', el), g: $('.grano', el) }), ve = r.top < vh * .55 && r.bottom > 0 && p < .35;
+      return () => { el.classList.toggle('prendio', ve); if (!con()) return; ver(q.n, 1 - tramo(p, .32, .47)); ver(q.s, 1 - tramo(p, .26, .43)); ver(q.m, 1 - lento(tramo(p, .36, .49))); ver(q.g, p < .49 ? .17 : 0); };
     },
-    cinta(el, vh, r) {   // seis fotogramas en el mismo lugar, uno por uno
-      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el)), u = paso(avance(r, vh), ps.length); return () => turnar(el, u, ps);
+    cinta(el, vh, r) {   // seis fotogramas en el mismo lugar, uno por uno. El primero se prende donde se apagó la lámpara
+      if (!con()) return; const ps = el._ps || (el._ps = $$('.toma', el)), espera = r.top > 1, u = espera ? -1 : paso(avance(r, vh), ps.length); return () => { el.classList.toggle('espera', espera); turnar(el, u, ps); };
     },
   };
   let escenas = [], lado = innerWidth;
@@ -304,7 +304,7 @@
     if (id && ORDEN.some(o => o[0] === id)) llegar(id);
     const c = casas.find(x => x.id === 'cierre'), n = casas[casas.indexOf(c) + 1], ci = !!c && c.y - y <= nav + 8 && !(n && n.y - y <= nav + 8), co = !ci && id === 'inicio' && con() && $$('.cuartos', anillo || document).find(x => { const q = x.getBoundingClientRect(); return q.top <= nav && q.bottom > nav + 8; });
     const tono = ci ? c.el : co ? 'cuartos' : actual === 'lawyerist' ? 'law' : '';   // la barra se oscurece cuando lo que tiene debajo es oscuro
-    if (ci !== enCierre) { enCierre = ci; rotular(); }
+    if (ci !== enCierre) { enCierre = ci; rotular(); trazo.classList.toggle('sin', ci); }
     if (tono !== tonoDe) { tonoDe = tono; barra.classList.toggle('es-noche', !!tono); pintar(); }
     raton.ax += (raton.x - raton.ax) * .09; raton.ay += (raton.y - raton.ay) * .09; if (Math.abs(raton.x - raton.ax) + Math.abs(raton.y - raton.ay) > .004) pedir();
   }
