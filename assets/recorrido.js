@@ -284,6 +284,7 @@
     raton.ax += (raton.x - raton.ax) * .09; raton.ay += (raton.y - raton.ay) * .09; if (Math.abs(raton.x - raton.ax) + Math.abs(raton.y - raton.ay) > .004) pedir();
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
+  ['pageswap', 'pagereveal'].forEach(n => addEventListener(n, e => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } }));   // si el navegador cancela el fundido entre páginas, la página llega igual
   addEventListener('scroll', pedir, { passive: true });
   let ancho = innerWidth; addEventListener('resize', () => { if (!tallar() && innerWidth === ancho) return; if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } alto(); medir(); subrayar(); });
   const alto = () => {
