@@ -88,8 +88,14 @@
 
   /* Varias piezas en el mismo lugar, una a la vez. u: en cuál va (0, 1, 2…). Al pasar de una a otra el cambio corre solo, en medio segundo (recorrido.css):
      quien se detiene a media bajada nunca se queda con dos láminas mezcladas ni con la pantalla a oscuras */
+  /* Con internet lento la primera lámina baja sola: las demás esperan a que esté, o a que hagan falta. Y ninguna toma su turno sin haber llegado */
+  const pronto = () => raiz.classList.add('pronto'), suya = p => $$('img', p).find(i => i.offsetWidth);
   function turnar(el, u, piezas) {
     const va = el._va !== undefined && Math.abs(u - el._va) < .53 ? el._va : Math.round(u); if (el._va === va) return false;
+    if (el._va !== undefined) {
+      pronto(); const i = suya(piezas[va]);
+      if (i && !i.complete) { if (!i._oye) { i._oye = 1; ['load', 'error'].forEach(t => i.addEventListener(t, () => { i._oye = 0; pedir(); }, { once: true })); } return false; }
+    }
     el._va = va; piezas.forEach((p, i) => { p.classList.toggle('va', i === va); p.classList.toggle('junto', Math.abs(i - va) === 1); }); return true;   // junto: la vecina, pintada debajo para que su turno no se trabe
   }
   const con = () => raiz.classList.contains('con-escena');
@@ -457,7 +463,10 @@
   tema(valido(elegido) ? elegido : sistema.matches ? 'dark' : 'light');
   if (entrada) {
     if ('scrollRestoration' in history && !/reload/.test((performance.getEntriesByType('navigation')[0] || {}).type || '')) history.scrollRestoration = 'auto';
-    vida(entrada); if (pie) vida(pie); raiz.classList.add('listo'); medir(); subrayar(); rotular();
+    vida(entrada); if (pie) vida(pie); raiz.classList.add('listo');
+    const turno1 = $('.turno.va', entrada), primera = turno1 && suya(turno1);
+    if (!primera || primera.complete) pronto(); else { ['load', 'error'].forEach(t => primera.addEventListener(t, pronto, { once: true })); setTimeout(pronto, 9000); }
+    medir(); subrayar(); rotular();
     if (location.hash.length > 1) requestAnimationFrame(() => ir(decodeURIComponent(location.hash.slice(1))));
     // Primero se pinta la portada; los planos de la sala llegan apenas termina de cargar o con el primer gesto
     let ya = false; const empezar = () => { if (ya) return; ya = true; tarde(anillo); medir(); quieta().then(afinarPlanos); };

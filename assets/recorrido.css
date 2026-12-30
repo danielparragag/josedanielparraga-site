@@ -190,7 +190,7 @@ html:not(.con-js) .vidrio button{display:none}
  /* la lámina ocupa media pantalla, hasta el borde, y el texto pasa al lado */
 .servicios{padding:clamp(10px,2vh,30px) 0 0;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}.serv-lista{padding:0 var(--pag) 0 clamp(32px,5.4vw,100px);max-width:760px}
 .guia{overflow:hidden;background:#D6D3CE;isolation:isolate;position:sticky;top:var(--nav);height:min(calc(100svh - var(--nav)),60vw);align-self:start}
-.guia .turno,.rotonda .turno{position:absolute;inset:0;opacity:0;transition:opacity .3s .34s linear}:is(.guia,.rotonda) .turno.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
+.con-js:not(.pronto) .turno:not(.va) .foto{display:none}.guia .turno,.rotonda .turno{position:absolute;inset:0;opacity:0;transition:opacity .3s .34s linear}:is(.guia,.rotonda) .turno.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
 .serv{min-height:82svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
 .serv h3{font-size:clamp(30px,3.1vw,46px);line-height:1.06;letter-spacing:-.036em;font-weight:650;text-wrap:balance}
 .serv .que{margin-top:16px!important;font-size:clamp(18px,1.5vw,20.5px);line-height:1.48;color:var(--gris);max-width:27em}
