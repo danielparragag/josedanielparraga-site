@@ -147,7 +147,8 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 @media(hover:hover) and (pointer:fine){.edificio:not(.apagado):has(.pieza:hover) .pieza:not(:hover)::before{opacity:.52;transition:opacity .35s ease-out}.edificio:not(.apagado):has(.pieza:hover) .pieza:hover::before{transition:opacity .35s ease-out}}
 .pieza:focus-visible{outline-offset:-4px;outline-color:#E2A574}
 /* la lámpara o la ventana de cada lámina se prende al llegar. Solo cambia la luz: nada se mueve */
-.lamina{position:relative;overflow:hidden}
+:root{--espera-lam:#A3A29E}[data-theme=dark]{--espera-lam:#4A453E}   /* el gris medio de las láminas, mientras cargan */
+.lamina{position:relative;overflow:hidden;background:var(--espera-lam)}.l-biblio{--espera-lam:#5F6F65}[data-theme=dark] .l-biblio{--espera-lam:#3E3F35}
 .lamina::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),#0A090800 0,#0A090866 45%,#0A090899 90%);transition:opacity 1.1s cubic-bezier(.2,.65,.3,1)}[data-theme=dark] .lamina::after,.es-oscura .lamina::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,45%),#0A090800 0,#0A0908B0 38%,#0A0908E8 80%)}
 .con-escena .apagado::after{opacity:1}.con-escena .edificio.apagado::after{opacity:1}.l-sala{--lx:26%;--ly:24%}.l-set{--lx:18%;--ly:16%}.l-biblio{--lx:50%;--ly:74%}
 /* Abogados: la sala ocupa media pantalla, hasta el borde; al lado, en qué ayuda el estudio */
@@ -156,7 +157,7 @@ html:not(.con-escena) [data-escena=patio] .tabla{bottom:auto;top:calc(var(--alto
 .areas a{display:block;padding:clamp(15px,2.3vh,21px) 0;border-top:1px solid var(--linea);text-decoration:none}.areas b{display:block;font-size:clamp(19px,1.6vw,23px);line-height:1.2;letter-spacing:-.022em;font-weight:600;text-decoration:underline transparent 1.5px;text-underline-offset:6px;transition:text-decoration-color .2s}.areas a:hover b{text-decoration-color:#CE8D58}.areas span{display:block;margin-top:5px;color:var(--gris);line-height:1.46}
 .b-abogado .acc{justify-content:flex-start;margin-top:20px;padding-top:26px;border-top:1px solid var(--linea)}
 /* Case Tracker: el video corre dentro del monitor. --vx, --vy, --va, --vh: dónde está el vidrio en la lámina */
-.monitor{position:relative;margin:clamp(34px,5.6vh,64px) calc(-1*var(--pag)) 0;overflow:hidden;background:#17130E;height:min(50vw,calc(100svh - var(--nav)))}
+.monitor{position:relative;margin:clamp(34px,5.6vh,64px) calc(-1*var(--pag)) 0;overflow:hidden;background:var(--espera-lam);height:min(50vw,calc(100svh - var(--nav)))}
 .plano{--vx:21.72%;--vy:9.4%;--va:56.56%;--vh:63.98%;position:absolute;left:0;right:0;top:0;aspect-ratio:2}
 .vidrio{position:absolute;left:var(--vx);top:var(--vy);width:var(--va);height:var(--vh);display:grid;place-items:center;overflow:hidden}
 .vidrio video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#F4F3EE}.con-js .monitor:not(.prendido) video{opacity:0}
@@ -190,7 +191,7 @@ html:not(.con-js) .vidrio button{display:none}
  /* la lámina ocupa media pantalla, hasta el borde, y el texto pasa al lado */
 .servicios{padding:clamp(10px,2vh,30px) 0 0;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}.serv-lista{padding:0 var(--pag) 0 clamp(32px,5.4vw,100px);max-width:760px}
 @media(min-width:821px){.guia .turno:is(:first-child,:last-child) img{object-position:100% 50%}}   /* la taza, entera */
-.guia{overflow:hidden;background:#D6D3CE;isolation:isolate;position:sticky;top:var(--nav);height:min(calc(100svh - var(--nav)),60vw);align-self:start}
+.guia{overflow:hidden;background:var(--espera-lam);isolation:isolate;position:sticky;top:var(--nav);height:min(calc(100svh - var(--nav)),60vw);align-self:start}
 .con-js:not(.pronto) .turno:not(.va) .foto{display:none}.guia .turno,.rotonda .turno{position:absolute;inset:0;opacity:0;transition:opacity .3s .34s linear}:is(.guia,.rotonda) .turno.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
 .serv{min-height:82svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
 .serv h3{font-size:clamp(30px,3.1vw,46px);line-height:1.06;letter-spacing:-.036em;font-weight:650;text-wrap:balance}
