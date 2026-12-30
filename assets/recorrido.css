@@ -238,7 +238,7 @@ html:not(.con-js) .elige{display:none}
 .film video{width:100%;height:100%;object-fit:cover;display:block}
 .ver-pieza{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 22px;border:0;border-radius:99px;background:#fff;color:#14161A;font-size:15.5px;font-weight:600;white-space:nowrap}.ver-pieza svg{width:11px;fill:currentColor}
  /* cada lámina tiene la forma del video que muestra: vertical, apaisado y clase */
-.formatos ul{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.7778fr) minmax(0,1.3333fr);gap:clamp(22px,2.6vw,40px)}.figura{position:relative;overflow:hidden;margin:0 0 20px}.f-uno .figura{aspect-ratio:3/4}.f-dos .figura{aspect-ratio:16/9}.f-tres .figura{aspect-ratio:4/3}.formatos p{max-width:24em}
+.formatos{max-width:none;padding-inline:0}.formatos ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.3333fr);gap:clamp(5px,.5vw,12px)}.formatos :is(h3,p){margin-inline:clamp(20px,1.9vw,44px)!important}.figura{position:relative;overflow:hidden;margin:0 0 20px}.f-uno .figura{aspect-ratio:1}.f-dos .figura{aspect-ratio:1.7}.f-tres .figura{aspect-ratio:4/3}.formatos p{max-width:24em}
 .opciones{display:flex;flex-wrap:wrap;gap:10px}.opciones label{position:relative;cursor:pointer}.opciones input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.opciones span{display:flex;align-items:center;min-height:50px;padding:0 22px;border:1.5px solid var(--tinta);border-radius:99px;font-weight:600;transition:background-color .15s,color .15s}
 .opciones input:checked+span{background:var(--boton);color:var(--boton-t)}.opciones input:focus-visible+span{outline:2px solid #B9783F;outline-offset:3px}
 
@@ -269,7 +269,7 @@ html:not(.con-js) .elige{display:none}
   .escenario{--w:calc(min(100svh,1440px)*1.36);aspect-ratio:1;top:calc(51% - .464*var(--w))}.pantalla{left:var(--xc);width:var(--ac)}
   .servicios{display:block}.serv-lista{padding:0 var(--pag);max-width:none}.serv{min-height:56svh;padding:34px 0;scroll-margin-top:calc(var(--nav) + clamp(36svh,69vw,46svh))}
   .guia{top:var(--nav);height:clamp(36svh,69vw,46svh);border-radius:0;z-index:2}
-  .formatos ul{grid-template-columns:minmax(0,1fr);gap:48px;max-width:460px;margin-inline:auto!important}.f-uno .figura{width:62%}
+  .formatos ul{grid-template-columns:minmax(0,1fr);gap:46px}.formatos .figura{max-height:64svh;width:100%}.formatos :is(h3,p){margin-inline:var(--pag)!important}
   .pasos>li,.preg>div{grid-template-columns:minmax(0,1fr)}.armador{grid-template-columns:minmax(0,1fr)}.carta-t{min-height:0}
   .reparto,.reparto tbody,.reparto tr,.reparto tbody :is(th,td){display:block;width:auto}.reparto thead{display:none}.reparto tbody tr{padding:22px 0;border-top:1px solid var(--linea)}.reparto tbody tr:last-child{border-bottom:1px solid var(--linea)}.reparto tbody tr>:is(th,td){padding:0;border:0!important}.reparto tbody td{display:grid;grid-template-columns:5.6em minmax(0,1fr);margin-top:10px}.reparto tbody td::before{content:attr(data-de);color:var(--tinta);font-weight:600}
   .quien{grid-template-columns:minmax(0,1fr)}.retrato{max-width:380px;width:100%;margin-inline:auto!important}
@@ -314,7 +314,7 @@ html:not(.con-js) .elige{display:none}
   .preg dt{font-size:calc(20*var(--u))}.carta-t{font-size:calc(22*var(--u))}.armador legend{font-size:calc(19*var(--u))}
   .tarjetones{max-width:calc(1280*var(--u))}.tarjeton{width:calc(400*var(--u));padding:calc(34*var(--u)) calc(36*var(--u)) calc(38*var(--u));font-size:calc(17*var(--u))}
   .tit{font-size:calc(46*var(--u))}.banda .tit{font-size:calc(64*var(--u))}.edificio{width:min(100%,calc(1240*var(--u)));height:min(calc(100svh - var(--nav) - clamp(250px,33svh,390px)),calc(760*var(--u)))}.lado .lamina{min-height:min(72svh,calc(760*var(--u)))}.lista{max-width:calc(700*var(--u))}.areas b{font-size:calc(23*var(--u))}.hace{max-width:calc(1160*var(--u))}.hace h3{font-size:calc(26*var(--u))}.monitor .ver{min-height:calc(62*var(--u));padding:0 calc(34*var(--u));font-size:calc(18*var(--u))}.mandos-v button{font-size:calc(15*var(--u))}.rotulo{width:calc(680*var(--u))}
-  .opciones span{min-height:calc(50*var(--u));padding:0 calc(22*var(--u))}.formatos ul{gap:calc(40*var(--u))}
+  .opciones span{min-height:calc(50*var(--u));padding:0 calc(22*var(--u))}.formatos p{max-width:none}
 }
 
 /* ── En papel: solo la casa que se está leyendo y el contacto, en negro sobre blanco */
