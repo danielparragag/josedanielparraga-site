@@ -1,4 +1,4 @@
-/* Isonomy. Cinco páginas; cada una termina en el contacto y el pie. */
+/* Isonomy. Cinco páginas. El Inicio termina en el contacto; las demás, en su última sección y el pie. */
 :root{color-scheme:light;--tinta:#14161A;--gris:#5B5955;--cobre:#8A5326;--claro:#EBC9A8;--linea:#14161A24;--papel:#FFFFFF;--boton:#14161A;--boton-t:#FFFFFF;--nav:72px;--sombra:#0E0C0B;--negro:#121316;--pag:clamp(20px,5vw,72px);--ancho:1160px;
   --f-inicio:#F4F3F1;--f-abogados:#FFFFFF;--f-academy:#D3E1D6;--f-marketing:#E3E1DE;--f-lawyerist:#0B0A09;
   --letra:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI","Helvetica Neue",Arial,sans-serif;--legal:"Times New Roman",Times,"Liberation Serif",serif}
@@ -187,10 +187,11 @@ html:not(.con-js) .vidrio button{display:none}
 .logo-law{height:auto}
 
 /* ── Abogados: al leer cada área, la lámina de al lado se funde con la que le toca */
-.servicios{max-width:1280px;margin-inline:auto;padding:clamp(10px,2vh,30px) var(--pag) clamp(40px,8vh,100px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,120px)}
-.guia{overflow:hidden;border-radius:2px;background:#D6D3CE;isolation:isolate;position:sticky;top:calc(var(--nav) + 3.5svh);height:min(calc(100svh - var(--nav) - 7svh),760px);align-self:start}
+ /* la lámina ocupa media pantalla, hasta el borde, y el texto pasa al lado */
+.servicios{padding:clamp(10px,2vh,30px) 0 0;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}.serv-lista{padding:0 var(--pag) 0 clamp(32px,5.4vw,100px);max-width:760px}
+.guia{overflow:hidden;background:#D6D3CE;isolation:isolate;position:sticky;top:var(--nav);height:min(calc(100svh - var(--nav)),60vw);align-self:start}
 .guia .turno,.rotonda .turno{position:absolute;inset:0;opacity:0;transition:opacity .3s .34s linear}:is(.guia,.rotonda) .turno.va{opacity:1;z-index:1;transition:opacity .55s cubic-bezier(.3,0,.3,1)}
-.serv{min-height:74svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
+.serv{min-height:82svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:28px 0}
 .serv h3{font-size:clamp(30px,3.1vw,46px);line-height:1.06;letter-spacing:-.036em;font-weight:650;text-wrap:balance}
 .serv .que{margin-top:16px!important;font-size:clamp(18px,1.5vw,20.5px);line-height:1.48;color:var(--gris);max-width:27em}
 .serv ul{margin:24px 0 16px!important;width:100%}.serv li{padding:13px 0;border-top:1px solid var(--linea);line-height:1.4}
@@ -246,7 +247,8 @@ html:not(.con-js) .elige{display:none}
 .casa-cierre .titulo .boton{min-height:60px;padding-inline:38px;font-size:18px;margin-top:28px}
 .contacto h2{font-size:clamp(38px,5.6vw,78px);line-height:1.03;letter-spacing:-.04em;font-weight:700;text-wrap:balance}.contacto .sub{margin:18px 0 32px!important}.contacto .boton{min-height:60px;padding-inline:38px;font-size:18px;margin-bottom:26px}.contacto .chico+.chico{margin-top:8px!important}.contacto b{color:var(--tinta);font-weight:600}
 .pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding:24px max(var(--pag),calc((100% - var(--ancho))/2));border-top:1px solid var(--linea);font-size:14px;color:var(--gris)}.pie nav{display:flex;flex-wrap:wrap;gap:0 26px}.pie a{color:inherit;text-underline-offset:5px;text-decoration-color:var(--linea)}
-.casa-cierre{padding-bottom:0}.anillo>.casa:not(.casa-inicio,.casa-cierre)>.casa-c{padding-bottom:46px}
+.es-pie{color:var(--tinta)}.es-pie::before{display:none}.con-js .casa:has(+.es-pie),.con-js .es-pie{position:relative;top:auto}
+.casa-cierre{padding-bottom:0}.anillo>.casa:not(.casa-inicio,.casa-cierre)>.casa-c{padding-bottom:clamp(20px,4vh,46px)}
 
 /* ── Privacidad y página no encontrada */
 .es-corta{padding-bottom:30px}.es-corta .chico{margin-top:14px!important}
@@ -265,8 +267,8 @@ html:not(.con-js) .elige{display:none}
   .monitor .ver{min-height:56px;font-size:17px}
   .b-abogado .acc{justify-content:center}
   .escenario{--w:calc(min(100svh,1440px)*1.36);aspect-ratio:1;top:calc(51% - .464*var(--w))}.pantalla{left:var(--xc);width:var(--ac)}
-  .servicios{display:block;padding-inline:0}.serv-lista{padding:0 var(--pag)}.serv{min-height:56svh;padding:34px 0;scroll-margin-top:calc(var(--nav) + clamp(36svh,69vw,46svh))}
-  .guia{top:var(--nav);height:clamp(36svh,69vw,46svh);border-radius:0;z-index:2;box-shadow:0 18px 30px -18px #0E0C0B80}
+  .servicios{display:block}.serv-lista{padding:0 var(--pag);max-width:none}.serv{min-height:56svh;padding:34px 0;scroll-margin-top:calc(var(--nav) + clamp(36svh,69vw,46svh))}
+  .guia{top:var(--nav);height:clamp(36svh,69vw,46svh);border-radius:0;z-index:2}
   .formatos ul{grid-template-columns:minmax(0,1fr);gap:48px;max-width:460px;margin-inline:auto!important}.f-uno .figura{width:62%}
   .pasos>li,.preg>div{grid-template-columns:minmax(0,1fr)}.armador{grid-template-columns:minmax(0,1fr)}.carta-t{min-height:0}
   .reparto,.reparto tbody,.reparto tr,.reparto tbody :is(th,td){display:block;width:auto}.reparto thead{display:none}.reparto tbody tr{padding:22px 0;border-top:1px solid var(--linea)}.reparto tbody tr:last-child{border-bottom:1px solid var(--linea)}.reparto tbody tr>:is(th,td){padding:0;border:0!important}.reparto tbody td{display:grid;grid-template-columns:5.6em minmax(0,1fr);margin-top:10px}.reparto tbody td::before{content:attr(data-de);color:var(--tinta);font-weight:600}
@@ -296,7 +298,7 @@ html:not(.con-js) .elige{display:none}
   .anochece::view-transition-group(barra),.amanece-ya::view-transition-group(barra){animation-duration:.5s}}
 @media(min-width:821px) and (max-height:799px){:root{--techo:calc(var(--nav) + 22px);--bajo:160px}.titulo .sub{margin-top:12px!important}.titulo .acc{margin-top:14px}}
 @media(max-width:820px) and (max-height:619px){.titulo{padding-top:calc(var(--nav) + 14px)}}
-@media(max-width:820px) and (min-width:560px) and (max-height:500px){.edificio{grid-template:"ab ap ac" 1fr "la ma ac" 1fr/1.15fr 1.15fr .8fr;height:calc(100svh - var(--nav) - 34px);aspect-ratio:auto}.lado,.b-marketing{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lado .lamina,.b-marketing .lamina{aspect-ratio:auto;min-height:calc(100svh - var(--nav))}.b-marketing .escenario{--w:max(50vw,100svh);top:calc(50% - .47*var(--w))}.pelicula{grid-auto-columns:200px}.l-biblio{aspect-ratio:2/1}.monitor .ver{min-height:48px}.servicios{display:grid;gap:30px;padding-inline:var(--pag)}.serv-lista{padding:0}.serv{min-height:74svh;padding:20px 0;scroll-margin-top:var(--nav)}.guia{top:calc(var(--nav) + 12px);height:calc(100svh - var(--nav) - 24px);border-radius:10px;box-shadow:none}}
+@media(max-width:820px) and (min-width:560px) and (max-height:500px){.edificio{grid-template:"ab ap ac" 1fr "la ma ac" 1fr/1.15fr 1.15fr .8fr;height:calc(100svh - var(--nav) - 34px);aspect-ratio:auto}.lado,.b-marketing{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lado .lamina,.b-marketing .lamina{aspect-ratio:auto;min-height:calc(100svh - var(--nav))}.b-marketing .escenario{--w:max(50vw,100svh);top:calc(50% - .47*var(--w))}.pelicula{grid-auto-columns:200px}.l-biblio{aspect-ratio:2/1}.monitor .ver{min-height:48px}.servicios{display:grid}.serv-lista{padding:0 var(--pag) 0 30px}.serv{min-height:74svh;padding:20px 0;scroll-margin-top:var(--nav)}.guia{top:var(--nav);height:calc(100svh - var(--nav));box-shadow:none}}
 @media(max-width:620px) and (max-height:799px){[data-escena=patio] .titulo .enlace{display:none}}
 /* ── Monitores grandes: a partir de 1920 todo crece con la pantalla. --u es un punto a 1920 y llega a 1,42 */
 @media(min-width:1921px) and (min-height:900px){
@@ -306,7 +308,7 @@ html:not(.con-js) .elige{display:none}
   .sub{font-size:calc(21.5*var(--u))}.chico{font-size:calc(15*var(--u))}
   .titulo{max-width:calc(15*var(--h1) + 2*var(--pag))}.titulo h2{font-size:var(--h1)}.titulo .sub{margin-top:calc(16*var(--u))!important}.titulo .acc{margin-top:calc(22*var(--u))}
   .portada{max-width:calc(1240*var(--u))}.portada h1{font-size:calc(70*var(--u))}
-  .servicios{max-width:calc(1280*var(--u));gap:calc(120*var(--u))}.guia{height:min(calc(100svh - var(--nav) - 7svh),calc(760*var(--u)))}
+  .serv-lista{max-width:calc(800*var(--u))}
   .serv h3,.ficha h2{font-size:calc(46*var(--u))}.serv .que{font-size:calc(20.5*var(--u))}
   :is(.pasos,.formatos,.tarjeton) h3,.reparto tbody th{font-size:calc(27*var(--u))}.quien{max-width:calc(1240*var(--u));gap:calc(120*var(--u))}
   .preg dt{font-size:calc(20*var(--u))}.carta-t{font-size:calc(22*var(--u))}.armador legend{font-size:calc(19*var(--u))}

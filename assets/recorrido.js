@@ -1,4 +1,4 @@
-/* Isonomy. Cada página empieza, se lee y termina en el contacto y el pie. La cámara solo se mueve en la entrada del Inicio.
+/* Isonomy. Cada página empieza, se lee y termina: el Inicio, en el contacto; las demás, en su última sección. La cámara solo se mueve en la entrada del Inicio.
    Sin este guion todo se lee igual. */
 (() => {
   const raiz = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -290,7 +290,7 @@
   /* ── Ir a una parte de la página */
   const ALIAS = { isonomy: 'que-es', casa: 'que-es', casos: 'abogado', areas: 'abogado', colega: 'aplicacion', 'cuarto-abogados': 'abogado', 'cuarto-aplicacion': 'aplicacion', 'cuarto-movimientos': 'aplicacion', 'cuarto-pantalla': 'aplicacion', 'cuarto-academy': 'academy', 'cuarto-marketing': 'marketing', 'cuarto-lawyerist': 'lawyerist' };
   function ir(ancla, foco) {
-    const k = ALIAS[ancla] || ancla, el = k ? anillo && $('#' + CSS.escape(k), anillo) : entrada, c = el && casas.find(x => x.el.contains(el)); if (!c) return false;
+    const k = ALIAS[ancla] || ancla, el = k ? anillo && ($('#' + CSS.escape(k), anillo) || (k === 'contacto' ? $('.mensaje', anillo) : null)) : entrada, c = el && casas.find(x => x.el.contains(el)); if (!c) return false;
     const g = el.matches('.serv') && $('.guia', c.el), y = el === c.el ? c.y : c.y + el.getBoundingClientRect().top - c.el.getBoundingClientRect().top - (el.matches('.teatro') ? 0 : barra.offsetHeight) - (g && g.offsetWidth > innerWidth * .9 ? g.offsetHeight : 0) - (el.matches('.serv,section') ? 0 : 24);
     const lejos = Math.abs(y - scrollY) > innerHeight * 1.2, salta = () => scrollTo({ top: Math.max(0, y), behavior: 'instant' }); quieto = performance.now() + 900;   // lejos no se corre la página: se funde con el destino
     if (menos.matches) salta(); else if (!lejos) scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); else if (document.startViewTransition) document.startViewTransition(() => { salta(); mover(); }).ready.catch(() => {}); else salta();
