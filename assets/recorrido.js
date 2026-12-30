@@ -385,6 +385,61 @@
     const cerca = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; cerca.disconnect(); v.poster = dePie ? v.dataset.fotoAlto : v.dataset.foto; m.classList.add('prendido'); }, { rootMargin: '90% 0px' });
     cerca.observe(m);
   }
+  /* Las fotos que se mueven: un solo video sin sonido por tira, que corre sobre la foto, vuelve a ella y pasa a la siguiente. Cada una se ve una vez; con el puntero encima se repite.
+     Con movimiento reducido o ahorro de datos quedan las fotos. El botón de pausa las detiene todas */
+  let sinClips = false; const tiras = [];
+  const sonando = () => $$('video').some(x => !x.paused && !x.muted);
+  function rodar(caja, dondePausa) {
+    const marcos = $$('[data-clip]', caja), ahorra = navigator.connection && navigator.connection.saveData;
+    if (!marcos.length || menos.matches || ahorra || !('IntersectionObserver' in window)) return;
+    const v = document.createElement('video'), ven = new Set(), vistos = new Set(), gira = 'gira' in marcos[0].dataset;
+    v.className = 'corre'; v.muted = true; v.playsInline = true; v.loop = gira; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+    let en = null, encima = null, espera = 0, turno = 0;
+    const apaga = () => { v.classList.remove('se-ve'); marcos.forEach(m => m.classList.remove('corriendo')); };
+    const suelta = () => { turno++; apaga(); v.pause(); if (!en) return; en = null; v.removeAttribute('src'); v.load(); };
+    const pon = m => {
+      const n = ++turno, sigue = () => {
+        if (n !== turno) return;
+        if (en !== m || !v.getAttribute('src')) { en = m; m.append(v); v.src = m.dataset.clip; }
+        vistos.add(m); v.play().catch(() => {});
+      };
+      if (en && en !== m) { apaga(); setTimeout(sigue, 260); } else sigue();   // primero se funde a la foto y después cambia de lugar
+    };
+    // que esté en pantalla y que nada la tape: el contacto sube por encima de la última sección
+    const asoma = m => { if (!m || !ven.has(m)) return false; const r = m.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 2, r.top + r.height / 2)); return !!e && (m.closest('li,.lamina') || m).contains(e); };
+    const decide = () => {
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        if (sinClips || document.hidden || sonando()) { v.pause(); if (sinClips && !gira) apaga(); if (!ven.size) suelta(); return; }
+        if (!marcos.some(asoma)) { vistos.clear(); suelta(); return; }
+        if (performance.now() - corre < 240) { decide(); return; }
+        if (encima) { if (en !== encima || v.paused) pon(encima); return; }
+        if (asoma(en) && !v.ended && !v.error) { if (v.paused) v.play().catch(() => {}); return; }
+        const k = marcos.indexOf(en), m = marcos.slice(k + 1).concat(marcos.slice(0, k + 1)).find(x => asoma(x) && !vistos.has(x));
+        if (m) pon(m); else if (en && !asoma(en)) suelta();
+      }, 200);
+    };
+    const acaba = () => !gira && v.duration - v.currentTime < .5;
+    v.addEventListener('playing', () => { if (en && !acaba()) { v.classList.add('se-ve'); en.classList.add('corriendo'); } });
+    v.addEventListener('timeupdate', () => { if (acaba()) apaga(); else if (!asoma(en)) decide(); });
+    v.addEventListener('ended', decide);
+    v.addEventListener('error', () => { if (v.getAttribute('src')) { apaga(); decide(); } });
+    if (!gira) marcos.forEach(m => {
+      const a = m.closest('a') || m;
+      a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { encima = m; decide(); } });
+      a.addEventListener('pointerleave', () => { if (encima === m) { encima = null; decide(); } });
+    });
+    const ojo = new IntersectionObserver(es => { es.forEach(e => { if (e.intersectionRatio >= .6) ven.add(e.target); else ven.delete(e.target); }); decide(); }, { threshold: [0, .6] });
+    marcos.forEach(m => ojo.observe(m));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pausa para-clips';
+    b.innerHTML = '<svg viewBox="0 0 12 14" aria-hidden="true"><path class="p1" d="M2 1h3v12H2zM7 1h3v12H7z"/><path class="p2" d="M1 1v12l10-6z"/></svg>';
+    const nombra = () => { b.classList.toggle('quieto', sinClips); b.setAttribute('aria-label', sinClips ? 'Volver a mover las imágenes' : 'Detener las imágenes en movimiento'); };
+    b.addEventListener('click', () => { sinClips = !sinClips; tiras.forEach(t => t(true)); });
+    nombra(); dondePausa(b);
+    tiras.push(cambio => { if (cambio) { nombra(); if (!sinClips) vistos.clear(); } if (cambio || en || ven.size) decide(); });
+  }
+  document.addEventListener('visibilitychange', () => tiras.forEach(t => t())); addEventListener('scroll', () => tiras.forEach(t => t()), { passive: true });
+  ['play', 'pause'].forEach(n => document.addEventListener(n, e => { if (!e.target.muted) tiras.forEach(t => t()); }, true));   // si suena otro video, las fotos se quedan quietas
   function vida(casa) {
     esperar(casa);
     $$('[data-escena]', casa).forEach(el => { const f = ESCENAS[el.dataset.escena]; if (!f) return; escenas.push([el, f]); if (pinto) preparar(el); });
@@ -392,6 +447,9 @@
       const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.src = b.dataset.video; v.setAttribute('aria-label', 'Garantía de la motivación'); b.parentElement.replaceChildren(v); v.play().then(() => v.focus()).catch(() => {});
     }));
     $$('.monitor', casa).forEach(proyectar);
+    $$('.pelicula', casa).forEach(t => rodar(t, b => { const a = $('.enlace', t.parentElement), j = document.createElement('div'); j.className = 'con-pausa'; a.before(j); j.append(a, b); }));
+    $$('.tira', casa).forEach(t => rodar(t, b => $('.mandos .busca', casa).after(b)));
+    $$('.b-marketing .lamina', casa).forEach(t => rodar(t, b => t.append(b)));
     $$('.armador', casa).forEach(escribir);
   }
   const tarde = e => { $$('[data-srcset]', e).forEach(x => { x.srcset = x.dataset.srcset; x.removeAttribute('data-srcset'); }); $$('img[data-src]', e).forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); };

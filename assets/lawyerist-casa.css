@@ -22,6 +22,7 @@
 .tira a{display:block;text-decoration:none;height:100%}
 .copia{display:block;position:relative;padding:28px 5px;background:#000;--p:repeating-linear-gradient(90deg,#0000 0 9px,#2A2520 9px 21px,#0000 21px 30px);overflow:hidden}
 .copia::before,.copia::after{content:"";position:absolute;left:0;right:0;height:13px;background:var(--p)}.copia::before{top:8px}.copia::after{bottom:8px}
+.copia .corre{inset:28px 5px;width:calc(100% - 10px);height:calc(100% - 56px)}
 .copia img{width:100%!important;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:3px;filter:brightness(.82);transition:filter .35s}
 .tira a:hover img,.tira a:focus-visible img{filter:brightness(1.14)}
 .tira :is(b,.que-es,small){display:block;padding:0 22px 0 6px}.tira b{margin-top:16px;font:400 clamp(20px,1.5vw,25px)/1.18 var(--fo);letter-spacing:-.01em}.que-es{margin-top:7px;font-size:15.5px;line-height:1.45;color:var(--gris)}.tira small{margin-top:9px;font-size:13.5px;color:#9A9184;font-variant-numeric:tabular-nums}
@@ -44,8 +45,9 @@
   .lecturas,.origen{grid-template-columns:minmax(0,1fr)}.lomo{max-width:440px;width:100%;margin-inline:auto}.origen figure{max-width:440px}
   .visor{width:100vw;height:100dvh}.visor-c{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px 20px 30px;align-content:start}.visor video{width:min(100%,calc(60dvh*var(--r,.5625)));margin-inline:auto}.cierra-v{top:12px;right:12px;width:46px;height:46px}.visor.es-ancho .visor-c{padding-top:86px}.visor-d{display:flex;flex-direction:column}.visor-q{order:2}.visor-f{order:1}
 }
+.mandos .para-clips{order:2}
 @media(max-width:860px){.tira{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.tira{gap:34px 0}.copia{padding:22px 4px}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.temas{gap:2px 18px}}
+@media(max-width:620px){.tira{gap:34px 0}.copia{padding:22px 4px}.copia .corre{inset:22px 4px;width:calc(100% - 8px);height:calc(100% - 44px)}.copia::before{top:5px}.copia::after{bottom:5px}.tira .que-es{display:none}.tira b{font-size:18.5px;margin-top:12px;padding-right:10px}.busca input{width:86vw}.mandos:has(.para-clips) .busca input{width:calc(86vw - 58px)}.mandos .para-clips{order:0;margin-left:-4px}.mandos .temas{order:1}.temas{gap:2px 18px}}
 @media(max-aspect-ratio:1/1){
   .marca{width:88vw;top:28%}.sombra-l{background:radial-gradient(ellipse 90% 18% at 50% 28%,#080706b0,#08070600),linear-gradient(#0B0A0900 52%,#0B0A0926 60%,#0B0A0970 69%,#0B0A09bd 77%,#0B0A09ec 85%,#0B0A09 91%)}.mesa .foto{bottom:9%}.mesa img{object-position:50% 100%}
 }
