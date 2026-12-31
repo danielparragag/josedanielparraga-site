@@ -144,16 +144,20 @@
      Ahí cada escena se dibuja en un solo lienzo: las láminas se bajan al acercarse, con su sombra ya fundida, y se sueltan al alejarse */
   const hojas = new Map(), pintores = []; let corre = -1e4, turnos = Promise.resolve();
   const turno = () => performance.now() - corre > 500 ? null : (turnos = turnos.then(() => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); })));
-  const bajar = u => { const i = new Image(); i.src = u; return i.decode().then(() => i); };
+  // Fuera de Safari la lámina se descomprime en otro hilo y llega lista: con new Image() el lienzo la volvía a descomprimir en el principal y el teléfono se trababa al abrir
+  const aparte = !/Apple/.test(navigator.vendor) && 'createImageBitmap' in self && 'fetch' in self;
+  const deImagen = u => { const i = new Image(); i.src = u; return i.decode().then(() => i); };
+  const bajar = u => aparte ? fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b)).catch(() => deImagen(u)) : deImagen(u);
   function hoja(u, s, q) {   // q: las partes con dibujo. Se guardan solo esas: el resto del plano es aire
     let h = hojas.get(u); if (h) return h; h = { c: null }; hojas.set(u, h);
     h.p = Promise.all([bajar(u), s ? bajar(s).catch(() => null) : null]).then(async ([i, o]) => {
       const t = turno(); if (t) await t;
-      if (hojas.get(u) !== h) return; const w = i.naturalWidth, a = i.naturalHeight;
+      if (hojas.get(u) !== h) return; const w = i.naturalWidth || i.width, a = i.naturalHeight || i.height;
       h.c = (q || [[0, 0, 1, 1]]).map(([x0, y0, x1, y1]) => {
         const c = document.createElement('canvas'), l = Math.floor(x0 * w), t = Math.floor(y0 * a), r = Math.ceil(x1 * w), b = Math.ceil(y1 * a), x = (c.width = r - l, c.height = b - t, c.getContext('2d'));
         if (o) x.drawImage(o, -l, -t, w, a); x.drawImage(i, -l, -t, w, a); return { c, q: [l / w, t / a, r / w, b / a] };
       });
+      [i, o].forEach(m => m && m.close && m.close());
     }).catch(() => { if (hojas.get(u) === h) hojas.delete(u); });
     return h;
   }
