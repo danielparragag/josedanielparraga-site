@@ -119,7 +119,8 @@
     luz(el, vh, r) {   // al llegar a una lámina se prende su lámpara. No se mueve nada: solo cambia la luz
       return () => { el.classList.toggle('apagado', con() && r.top > vh * .74); };
     },
-    guia(el, vh) {   // la lámina del área que se está leyendo
+    guia(el, vh) {   // la lámina del área que se está leyendo; en el teléfono no hay guía: cada servicio trae la suya
+      if (!el.offsetWidth) return;
       const s = el._s || (el._s = $$('.serv', el.parentElement)), ps = el._ps || (el._ps = $$('.turno', el));
       const pie = el.getBoundingClientRect().bottom, medio = lado <= 900 && pie < vh * .8 ? (pie + vh) / 2 : vh * .54; let u = 0; s.forEach((x, i) => { if (i) u += entre((medio - x.getBoundingClientRect().top) / x.offsetHeight + .5); });
       return () => turnar(el, Math.min(3, u), ps);
@@ -288,7 +289,6 @@
     raton.ax += (raton.x - raton.ax) * .09; raton.ay += (raton.y - raton.ay) * .09; if (Math.abs(raton.x - raton.ax) + Math.abs(raton.y - raton.ay) > .004) pedir();
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(mover); };
-  ['pageswap', 'pagereveal'].forEach(n => addEventListener(n, e => { const v = e.viewTransition; if (v) { v.ready.catch(() => {}); v.finished.catch(() => {}); } }));   // si el navegador cancela el fundido entre páginas, la página llega igual
   addEventListener('scroll', pedir, { passive: true });
   let ancho = innerWidth; addEventListener('resize', () => { if (!tallar() && innerWidth === ancho) return; if (innerWidth !== ancho) { ancho = innerWidth; poner(false); } alto(); medir(); subrayar(); });
   const alto = () => {
@@ -340,8 +340,9 @@
   }
   /* El mensaje de WhatsApp se escribe con lo que la persona elige. No se guarda nada: solo cambia el enlace */
   const FRASES = {
-    caso: v => ['Hola, vengo de isonomy.ec y quisiera una consulta. Es sobre ', [v.asunto], '. ', [v.aviso === 'si' ? (v.dia ? 'Me llegó una notificación el ' + v.dia + '.' : 'Ya me llegó una notificación.') + ' Le puedo enviar el documento.' : 'Todavía no me ha llegado ninguna notificación.'], ' Esto es lo que pasó:'],
-    video: v => ['Hola, vengo de isonomy.ec. Soy abogado y quiero grabar ', [v.format || 'un video, pero todavía no sé de qué tipo'], '. Quisiera saber cómo trabajan y cuánto cuesta.'],
+    // nada viene marcado: cada frase entra solo cuando la persona la elige
+    caso: v => ['Hola, vengo de isonomy.ec y quisiera una consulta.', ...(v.asunto ? [' Es sobre ', [v.asunto], '.'] : []), ...(v.aviso ? [' ', [v.aviso === 'si' ? (v.dia ? 'Me llegó una notificación el ' + v.dia + '.' : 'Ya me llegó una notificación.') + ' Le puedo enviar el documento.' : 'Todavía no me ha llegado ninguna notificación.']] : []), ' Esto es lo que pasó:'],
+    video: v => ['Hola, vengo de isonomy.ec. Soy abogado y quiero grabar ', ...('format' in v ? [[v.format || 'un video, pero todavía no sé de qué tipo']] : ['un video']), '. Quisiera saber cómo trabajan y cuánto cuesta.'],
   };
   function escribir(f) {
     const p = $('.carta-t', f), a = $('.carta .boton', f), dia = $('[name=dia]', f), hace = FRASES[f.dataset.arma]; let antes = $$('mark', p).map(m => m.textContent); if (!hace) return;
@@ -349,7 +350,7 @@
     const pon = () => {
       const v = {}; $$('input:checked', f).forEach(i => { v[i.name] = i.value; });
       if (dia) { dia.parentElement.hidden = v.aviso !== 'si'; const d = dia.value && dia.validity.valid && new Date(dia.value + 'T12:00'); v.dia = d && !isNaN(d) ? d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
-      let k = 0; const ps = hace(v).map(x => { if (!Array.isArray(x)) return x; const m = document.createElement('mark'); m.textContent = x[0]; if (antes[k] !== x[0]) m.className = 'nuevo'; antes[k++] = x[0]; return m; });
+      let k = 0; if (!Object.keys(v).some(n => n !== 'dia')) antes = []; const ps = hace(v).map(x => { if (!Array.isArray(x)) return x; const m = document.createElement('mark'); m.textContent = x[0]; if (antes[k] !== x[0]) m.className = 'nuevo'; antes[k++] = x[0]; return m; });
       p.replaceChildren(...ps); a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(p.textContent + (f.dataset.arma === 'caso' ? ' ' : ''));
     };
     f.addEventListener('change', pon); if (dia) dia.addEventListener('input', pon); pon();
@@ -361,7 +362,8 @@
     const ahorra = navigator.connection && navigator.connection.saveData, src = dePie ? v.dataset.alto : v.getAttribute('src');
     let visible = false, detenido = false, espera = 0;
     v.removeAttribute('src'); v.controls = false; v.muted = true;
-    const carga = () => { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = src; } };
+    const APP = partes[0] ? +partes[0].dataset.t + 4 : 0;   // sin sonido empieza donde ya se ve la aplicación, justo en un fotograma clave (el capítulo abre con 2,5 s de título); el principio, con sonido
+    const carga = () => { if (v.getAttribute('src')) return; v.addEventListener('loadedmetadata', () => { if (!m.classList.contains('oye')) v.currentTime = APP; }, { once: true }); v.preload = 'auto'; v.src = src; };
     const solo = () => {   // arranca sin sonido cuando la persona se detiene frente a él
       clearTimeout(espera);
       if (m.classList.contains('oye')) return;
