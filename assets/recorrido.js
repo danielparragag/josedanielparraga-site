@@ -341,7 +341,7 @@
   /* El mensaje de WhatsApp se escribe con lo que la persona elige. No se guarda nada: solo cambia el enlace */
   const FRASES = {
     // nada viene marcado: cada frase entra solo cuando la persona la elige
-    caso: v => ['Hola, vengo de isonomy.ec y quisiera una consulta.', ...(v.asunto ? [' Es sobre ', [v.asunto], '.'] : []), ...(v.aviso ? [' ', [v.aviso === 'si' ? (v.dia ? 'Me llegó una notificación el ' + v.dia + '.' : 'Ya me llegó una notificación.') + ' Le puedo enviar el documento.' : 'Todavía no me ha llegado ninguna notificación.']] : []), ' Esto es lo que pasó:'],
+    caso: v => ['Hola, vengo de isonomy.ec y quisiera una consulta.', ...(v.asunto && v.asunto !== 'otro tema' ? [' Es sobre ', [v.asunto], '.'] : []), ...(v.aviso ? [' ', [v.aviso === 'si' ? (v.dia ? 'Me llegó una notificación o una demanda el ' + v.dia + '.' : 'Ya me llegó una notificación o una demanda.') + ' Le puedo enviar el documento.' : 'Todavía no me ha llegado ninguna notificación ni demanda.']] : []), ' Esto es lo que pasó:'],
     video: v => ['Hola, vengo de isonomy.ec. Soy abogado y quiero grabar ', ...('format' in v ? [[v.format || 'un video, pero todavía no sé de qué tipo']] : ['un video']), '. Quisiera saber cómo trabajan y cuánto cuesta.'],
   };
   function escribir(f) {
