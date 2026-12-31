@@ -206,13 +206,13 @@ html:not(.con-js) .vidrio button{display:none}
 .reparto{width:100%;border-collapse:collapse;text-align:left}.reparto :is(th,td){padding:clamp(18px,2.6vh,26px) clamp(20px,3vw,48px) clamp(18px,2.6vh,26px) 0;vertical-align:baseline;line-height:1.5;font-weight:400;border-top:1px solid var(--linea)}.reparto tr>:last-child{padding-right:0}.reparto tbody tr:last-child>*{border-bottom:1px solid var(--linea)}
 .reparto thead :is(th,td){border:0;padding-block:0 14px;font-weight:600}.reparto tbody th{width:24%;font-size:clamp(21px,1.85vw,27px);letter-spacing:-.028em;font-weight:600;line-height:1.15}.reparto tbody td{width:38%;color:var(--gris)}
 /* ── El mensaje se escribe con lo que la persona elige */
-.armador{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}.armador fieldset+fieldset{margin-top:clamp(26px,4vh,40px)!important}.armador legend{padding:0;margin-bottom:14px;font-weight:600;font-size:clamp(17px,1.35vw,19px)}
+.armador{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}.armador fieldset+fieldset{margin-top:clamp(26px,4vh,40px)!important}.armador legend{padding:0;text-wrap:balance;margin-bottom:14px;font-weight:600;font-size:clamp(17px,1.35vw,19px)}
 .armador [hidden]{display:none!important}.cuando{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;font-weight:600}.cuando input{min-height:50px;padding:0 16px;border:1.5px solid var(--linea);border-radius:3px;background:none;color:var(--tinta);font:inherit;font-weight:400}
 .carta{--tinta:#14161A;--gris:#5B5955;padding:clamp(26px,2.6vw,40px);background:#FBFAF7;color:var(--tinta);border-radius:3px;box-shadow:0 0 0 1px #0E0C0B14,0 1px 1px #0E0C0B1c,0 24px 44px -26px #0E0C0B66}[data-theme=dark] .carta{--tinta:#1B1712;--gris:#51483B;background:#EFE1C8;box-shadow:none}
 .carta-t{min-height:6.4em;font-size:clamp(19px,1.55vw,22px);line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}.carta-t mark{background:linear-gradient(#CE8D58,#CE8D58) 0 100%/100% 2px no-repeat;color:inherit;padding-bottom:1px}.carta-t mark.nuevo{animation:escribe .5s cubic-bezier(.3,.1,.2,1)}@keyframes escribe{from{background-size:0 2px;color:#8A5326}}
 .carta .boton{background:#14161A;color:#fff!important;margin:22px 0 14px}.carta .boton:hover{background:#33353A}.carta b{white-space:nowrap}
 html:not(.con-js) .elige{display:none}
-.quien{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(36px,7vw,120px);align-items:center;max-width:1240px;margin-inline:auto;padding:clamp(72px,12vh,150px) var(--pag) clamp(64px,10vh,120px)}
+.quien{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(36px,7vw,120px);align-items:center;max-width:calc(1160px + 2*var(--pag));margin-inline:auto;padding:clamp(72px,12vh,150px) var(--pag) clamp(64px,10vh,120px)}
 .retrato{position:relative;border-radius:2px;overflow:hidden;aspect-ratio:4/5}.retrato img{width:100%!important;height:100%;object-fit:cover;object-position:46% 30%}
 .retrato::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #0E0C0B22,inset 0 3px 5px #0E0C0B33,inset 0 22px 44px -10px #0E0C0B55,inset 16px 0 38px -18px #0E0C0B55}
 .ficha h2{font-size:clamp(29px,3.1vw,46px);line-height:1.06;letter-spacing:-.034em;font-weight:650}.cargo{margin-top:8px!important;color:var(--cobre);font-weight:600}
@@ -313,7 +313,7 @@ html:not(.con-js) .elige{display:none}
   .portada{max-width:calc(1240*var(--u))}.portada h1{font-size:calc(70*var(--u))}
   .serv-lista{max-width:calc(800*var(--u))}
   .serv h3,.ficha h2{font-size:calc(46*var(--u))}.serv .que{font-size:calc(20.5*var(--u))}
-  :is(.pasos,.formatos,.tarjeton) h3,.reparto tbody th{font-size:calc(27*var(--u))}.quien{max-width:calc(1240*var(--u));gap:calc(120*var(--u))}
+  :is(.pasos,.formatos,.tarjeton) h3,.reparto tbody th{font-size:calc(27*var(--u))}.quien{max-width:calc(1160*var(--u) + 2*var(--pag));gap:calc(120*var(--u))}
   .preg dt{font-size:calc(20*var(--u))}.carta-t{font-size:calc(22*var(--u))}.armador legend{font-size:calc(19*var(--u))}
   .tarjetones{max-width:calc(1280*var(--u))}.tarjeton{width:calc(400*var(--u));padding:calc(34*var(--u)) calc(36*var(--u)) calc(38*var(--u));font-size:calc(17*var(--u))}
   .tit{font-size:calc(46*var(--u))}.banda .tit{font-size:calc(64*var(--u))}.b-util .tit{font-size:calc(46*var(--u))}.edificio{width:min(100%,calc(1240*var(--u)));height:min(calc(100svh - var(--nav) - clamp(250px,33svh,390px)),calc(760*var(--u)))}.lado .lamina{min-height:min(72svh,calc(760*var(--u)))}.lista{max-width:calc(700*var(--u))}.areas b{font-size:calc(23*var(--u))}.hace{max-width:calc(1160*var(--u))}.hace h3{font-size:calc(26*var(--u))}.monitor .ver{min-height:calc(62*var(--u));padding:0 calc(34*var(--u));font-size:calc(18*var(--u))}.mandos-v button{font-size:calc(15*var(--u))}.rotulo{width:calc(680*var(--u))}
